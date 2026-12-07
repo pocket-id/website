@@ -21,15 +21,15 @@ client:
 
 ## Verify emails in Pocket ID
 
-1. In Pocket ID, open **Administration → Application Configuration → Email** and turn on **Emails verified by default**.
-2. Open **Administration → Users** and select the user account.
-   Make sure the email address is marked as verified.
-   If the icon next to the email isn't green, click it to mark the email as verified.
+1. In Pocket ID, open **Administration → Configuration → Email** and turn on **Treat new addresses as verified**.
+2. Open **Administration → Users** and open the user.
+   On the **General** tab, make sure **Email address is verified** is ticked, then click **Save**.
+   The checkbox only shows while **Email verification** on the **Email** tab isn't **Off**.
 
 :::note
 Beszel requires the OAuth provider to return a valid, verified email address to create new users.
 If you see an error like `Failed to create record. { "email": "cannot be blank" }`, your OAuth provider isn't returning a usable email.
-Make sure **Emails verified by default** is turned on in Pocket ID, or that your identity provider returns a verified email in its `userinfo` response.
+Make sure **Treat new addresses as verified** is turned on in Pocket ID, or that your identity provider returns a verified email in its `userinfo` response.
 :::
 
 ## Configure Beszel
@@ -45,9 +45,9 @@ Make sure **Emails verified by default** is turned on in Pocket ID, or that your
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
    - **Display Name**: a name of your choice, such as `Pocket`.
-   - **Auth URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **Fetch user info from**: `User info URL`, then enter the **Userinfo URL** from Pocket ID.
+   - **Auth URL**: the **Authorization** endpoint from Pocket ID.
+   - **Token URL**: the **Token** endpoint from Pocket ID.
+   - **Fetch user info from**: `User info URL`, then enter the **Userinfo** endpoint from Pocket ID.
    - Leave **Support PKCE** turned on.
 9. Save the settings.
 10. Turn **Hide collection create and edit controls** from step 2 back on, then sign in with Pocket ID to test it.

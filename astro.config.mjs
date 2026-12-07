@@ -22,7 +22,28 @@ export default defineConfig({
 		'/docs/advanced/nginx-reverse-proxy': { status: 308, destination: '/docs/setup/reverse-proxy' },
 		// Addresses of the SvelteKit site that search engines still have indexed
 		'/docs/changelog': { status: 308, destination: '/changelog' },
-		'/api.md': { status: 308, destination: '/docs/api' }
+		'/api.md': { status: 308, destination: '/docs/api' },
+		// Pages that the v3 rewrite merged into others
+		'/docs/configuration/allowed-groups': {
+			status: 308,
+			destination: '/docs/setup/connect-an-app#who-can-sign-in'
+		},
+		'/docs/configuration/appdashboard': {
+			status: 308,
+			destination: '/docs/guides/oidc-clients#show-the-app-on-my-apps'
+		},
+		'/docs/configuration/analytics': { status: 308, destination: '/docs/advanced/hardening' },
+		'/docs/advanced/custom-keys': { status: 308, destination: '/docs/advanced/hardening' },
+		'/docs/setup/data-export-import': { status: 308, destination: '/docs/setup/backups' },
+		'/docs/setup/major-releases/migrate-v1': {
+			status: 308,
+			destination: '/docs/setup/upgrade-to-v3'
+		},
+		'/docs/setup/major-releases/migrate-v2': {
+			status: 308,
+			destination: '/docs/setup/upgrade-to-v3'
+		},
+		'/docs/advanced/mcp': { status: 308, destination: '/docs/guides/mcp' }
 	},
 	env: {
 		schema: {
@@ -89,17 +110,14 @@ export default defineConfig({
 				// Names the pages use for languages Shiki knows under another name
 				shiki: { langAlias: { env: 'dotenv', conf: 'nginx', cfg: 'ini', Yaml: 'yaml' } },
 				styleOverrides: {
-					borderRadius: '0.75rem',
+					borderRadius: '1rem',
 					borderColor: 'var(--sl-color-hairline)',
 					codeBackground: 'var(--code-bg)',
 					codeFontSize: '0.8125rem',
 					codeLineHeight: '1.65',
 					frames: {
 						shadowColor: 'transparent',
-						editorBackground: 'var(--code-bg)',
-						terminalBackground: 'var(--code-bg)',
 						editorTabBarBackground: 'var(--code-chrome)',
-						editorActiveTabBackground: 'var(--code-bg)',
 						editorTabBarBorderBottomColor: 'var(--sl-color-hairline)',
 						terminalTitlebarBackground: 'var(--code-chrome)',
 						terminalTitlebarDotsForeground: 'transparent',
@@ -114,58 +132,77 @@ export default defineConfig({
 			editLink: { baseUrl: 'https://github.com/pocket-id/website/edit/main/' },
 			lastUpdated: false,
 			sidebar: [
-				// The sidebar follows a reader's path: get it running, manage who gets in, connect apps, run it in production, look things up
+				// The sidebar follows a reader's path: get it running, bring people in, connect apps, build on it, run it in production, look things up
 				{
 					label: 'Getting started',
 					items: [
 						'docs/introduction',
 						'docs/setup/installation',
 						'docs/setup/reverse-proxy',
+						'docs/setup/first-admin',
 						'docs/setup/connect-an-app'
 					]
 				},
 				{
-					label: 'Users and access',
+					label: 'People',
 					items: [
 						'docs/setup/user-management',
 						'docs/guides/sign-in-methods',
-						'docs/configuration/allowed-groups',
-						'docs/configuration/appdashboard',
-						'docs/configuration/ldap',
-						'docs/configuration/scim'
+						'docs/configuration/email',
+						'docs/configuration/ldap'
 					]
 				},
 				{
-					label: 'Apps and APIs',
+					label: 'Apps',
 					items: [
-						'docs/guides/scopes-and-claims',
+						// The guides for each app are reached from the overview and the header, since listing about a hundred of them would bury the rest of the sidebar
+						{ label: 'Client examples', link: '/docs/client-examples' },
+						'docs/guides/oidc-clients',
 						'docs/advanced/callback-url-wildcards',
+						'docs/guides/scopes-and-claims',
+						'docs/guides/proxy-services',
+						'docs/configuration/scim',
 						'docs/guides/oidc-client-authentication',
-						'docs/guides/client-id-metadata-documents',
-						'docs/guides/apis',
-						'docs/guides/proxy-services'
+						'docs/guides/client-id-metadata-documents'
 					]
+				},
+				{
+					label: 'APIs and automation',
+					items: [
+						'docs/guides/apis',
+						'docs/api',
+						'docs/guides/mcp',
+						{ label: 'API endpoints', link: '/docs/api/endpoints' }
+					]
+				},
+				{
+					label: 'Make it yours',
+					items: ['docs/configuration/appearance', 'docs/configuration/features']
 				},
 				{
 					label: 'Self-hosting',
 					items: [
-						'docs/configuration/environment-variables',
+						'docs/setup/upgrade-to-v3',
 						'docs/setup/upgrading',
-						'docs/setup/data-export-import',
+						'docs/setup/backups',
+						'docs/setup/database',
+						'docs/advanced/high-availability',
 						'docs/advanced/hardening',
-						'docs/advanced/custom-keys',
-						'docs/configuration/analytics'
+						'docs/advanced/monitoring'
 					]
 				},
 				{
 					label: 'Troubleshooting',
 					items: ['docs/troubleshooting/common-issues', 'docs/troubleshooting/account-recovery']
 				},
-				// The guides for each app are reached from the overview and the header, since listing nearly a hundred of them would bury the rest of the sidebar
-				{ label: 'Client examples', link: '/docs/client-examples' },
 				{
 					label: 'Reference',
-					items: ['docs/api', { label: 'API endpoints', link: '/docs/api/endpoints' }, 'changelog']
+					items: [
+						'docs/configuration/environment-variables',
+						'docs/reference/cli',
+						'docs/reference/oidc',
+						'changelog'
+					]
 				},
 				{
 					label: 'Helping out',

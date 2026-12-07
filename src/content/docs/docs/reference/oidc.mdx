@@ -1,0 +1,175 @@
+---
+title: OIDC endpoints
+description: Every URL, flow, token and key Pocket ID offers to the apps that sign in with it.
+seoTitle: Pocket ID OIDC endpoints, discovery, PKCE and token lifetimes
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Most apps only need the discovery URL, a client ID and a secret.
+The rest of this page is for the app that wants a single endpoint, or for the day you want to know exactly what Pocket ID does.
+
+<Screenshot name="oidc-client-details" alt="A new client's one-time client secret above its Connection details card, with the client ID, discovery URL, issuer and endpoints" caption="A client's Connection details card, with Show all endpoints open." />
+
+Every client under **Administration → OIDC clients** has this card, with a copy button on each row.
+The **Issuer**, **Discovery URL** and **JWKS** are also under **Administration → Configuration → OIDC → Endpoints**.
+
+## Start with the discovery URL
+
+The issuer is your `APP_URL`, and the discovery document sits right under it.
+Give an app this URL and it finds everything else by itself.
+
+```bash
+curl https://id.example.com/.well-known/openid-configuration
+```
+
+The same document is also served at `/.well-known/oauth-authorization-server` for OAuth 2.0 clients that look there (RFC 8414).
+
+## Every endpoint
+
+| Endpoint | Method | URL |
+| --- | --- | --- |
+| Discovery | GET | `https://id.example.com/.well-known/openid-configuration` |
+| OAuth server metadata | GET | `https://id.example.com/.well-known/oauth-authorization-server` |
+| JWKS | GET | `https://id.example.com/.well-known/jwks.json` |
+| Authorization | GET, POST | `https://id.example.com/authorize` |
+| Token | POST | `https://id.example.com/api/oidc/token` |
+| Userinfo | GET, POST | `https://id.example.com/api/oidc/userinfo` |
+| End session | GET, POST | `https://id.example.com/api/oidc/end-session` |
+| Introspection | POST | `https://id.example.com/api/oidc/introspect` |
+| Pushed authorization requests (PAR) | POST | `https://id.example.com/api/oidc/par` |
+| Device authorization | POST | `https://id.example.com/api/oidc/device/authorize` |
+| Device page (for people) | browser | `https://id.example.com/device` |
+
+The authorization endpoint sits at `/authorize`, not under `/api`.
+There's no token revocation endpoint.
+
+### Browser URLs and server URLs
+
+Some endpoints are opened by the browser, others are called by the app's server.
+If your apps reach Pocket ID over an internal address, set [`INTERNAL_APP_URL`](/docs/configuration/environment-variables#core) and the discovery document uses it for the server-side ones.
+
+| Base | Endpoints |
+| --- | --- |
+| `APP_URL`, always | issuer, authorization, end session, device authorization |
+| `INTERNAL_APP_URL`, when set | token, userinfo, introspection, PAR, JWKS |
+
+## What Pocket ID supports
+
+People sign in through the authorization code flow.
+There's no implicit flow, no hybrid flow and no password grant.
+
+| What | Values |
+| --- | --- |
+| Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials` |
+| Response types | `code` |
+| Response modes | `query` (default), `fragment`, `form_post` |
+| Client authentication | `client_secret_basic`, `client_secret_post`, `none` for public clients, and a JWT client assertion for [federated credentials](/docs/guides/oidc-client-authentication) |
+| PKCE methods | `S256`, `plain` |
+| `prompt` values | `none`, `login`, `consent`, `select_account` |
+| Request objects | Unsigned only (`alg: none`), and `request_uri` only takes a URI from the PAR endpoint |
+| Subject type | `public` |
+
+The token, userinfo, introspection and end session endpoints and the three `/.well-known` documents send `Access-Control-Allow-Origin: *`, so a browser-only app can call them directly.
+
+### Who can use which grant
+
+A client registered through a [client ID metadata document](/docs/guides/client-id-metadata-documents) only gets the grants its document lists.
+
+| Grant | Who can use it |
+| --- | --- |
+| Authorization code | every client |
+| Refresh token | every client |
+| Device code | every client, unless its **Allow device code sign-in** switch is off |
+| Client credentials | confidential clients only |
+
+The device flow is for TVs and command-line tools.
+They show a `user_code` and the address `https://id.example.com/device`, then poll the token endpoint every 5 seconds for up to 15 minutes.
+
+Client credentials tokens have no person behind them, so their `sub` is `client-<client ID>`, with no user claims and no refresh token.
+
+### PKCE
+
+Public clients must always use PKCE.
+For a confidential client it's the **PKCE** switch on the client's **Security** card.
+With the switch on, a request without `code_challenge` fails with `invalid_request`.
+
+### Pushed authorization requests
+
+Any client may use PAR.
+The `request_uri` it gets back works once, for 90 seconds.
+Turn on **Requires pushed authorization requests** on a client and a plain `/authorize` call from it is refused.
+
+## Tokens and how long they last
+
+Which claims go into which token is on [Scopes and claims](/docs/guides/scopes-and-claims), and how `aud` is set for your own APIs is on [Protect your own API](/docs/guides/apis).
+
+| Token | Format | Lifetime | Can you change it? |
+| --- | --- | --- | --- |
+| ID token | JWT | 1 hour | No |
+| Access token | JWT, header `typ: at+jwt` (RFC 9068) | 60 minutes | Per client |
+| Refresh token | Opaque | 30 days of inactivity | Per client |
+| Authorization code | Opaque | 15 minutes | No |
+| Device code and user code | Opaque, user code 8 characters | 15 minutes | No |
+| PAR `request_uri` | Opaque | 90 seconds | No |
+
+The two per-client values are **Access token lifetime** and **Refresh token inactivity timeout**, on the client's **General → Advanced → Token lifetimes**.
+There's no instance-wide setting, and [Change token lifetimes](/docs/guides/oidc-clients#change-token-lifetimes) has the details.
+
+:::caution[A signed JWT stays valid until it expires]
+An API that only checks the access token's signature keeps accepting it until `exp`, even after Pocket ID revoked it.
+Userinfo and introspection check the real state, so call one of them if that matters, or keep the access token lifetime short.
+:::
+
+### Refresh tokens rotate
+
+Every refresh hands out a new refresh token and retires the old one.
+The old one keeps working for one more minute, so a retry doesn't sign anyone out.
+After that, using it fails with `invalid_grant` and revokes what was issued from it.
+Whether a refresh token outlives the Pocket ID session depends on `offline_access`, which [Scopes and claims](/docs/guides/scopes-and-claims) explains.
+
+## Signing keys and the JWKS
+
+One key signs every ID token and access token.
+Pocket ID creates it as RS256 on first start, stores it encrypted in the database and publishes the public half at `/.well-known/jwks.json`.
+
+| Algorithm | Key |
+| --- | --- |
+| `RS256` (default) | RSA 2048 |
+| `RS384` | RSA 3072 |
+| `RS512` | RSA 4096 |
+| `ES256` | ECDSA P-256 |
+| `ES384` | ECDSA P-384 |
+| `ES512` | ECDSA P-521 |
+| `EdDSA` | Ed25519 |
+
+To switch algorithms, generate a new key with [`pocket-id key-rotate`](/docs/reference/cli#key-rotate).
+There's no way to bring your own key file.
+
+:::caution[Old tokens stop verifying after a rotation]
+The JWKS never holds the old key next to the new one.
+Every ID token and access token signed with the old key fails verification, and apps that cache the JWKS may need a restart.
+:::
+
+## Userinfo and introspection
+
+Userinfo takes the access token as `Authorization: Bearer <token>` and returns `sub` plus the claims released for the granted scopes.
+It needs a token that was granted `openid`, and turns it away once its user is disabled or no longer in the client's allowed groups.
+
+Introspection takes a `token` form field, either an access or a refresh token.
+
+| The caller authenticates with | Example |
+| --- | --- |
+| HTTP Basic | client ID and client secret |
+| Bearer token | an access token of the same client |
+| Federated assertion | the assertion as Bearer token, plus the `client_id` form field |
+
+A client can only introspect its own tokens.
+For anyone else's, and for any token that's no longer valid, the answer is `{"active": false}`.
+
+## Good to know
+
+- A scope the client can't have is dropped silently instead of failing the request, so the app gets tokens without it.
+- `claims_supported` in the discovery document is a fixed list that doesn't show `locale`, custom claims or anything a claim mapping adds.
+- Federated client assertions work at the token endpoint, but aren't listed in `token_endpoint_auth_methods_supported`.
+- Back-channel logout is supported with `sid`, and you set its URL per client, see [Sign people out of the app too](/docs/guides/oidc-clients#sign-people-out-of-the-app-too).

@@ -23,17 +23,17 @@ export const sharedHead = (site: URL | string): HeadTag[] => [
 	{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 	// iOS uses this for bookmarks on the home screen, and would otherwise take a screenshot of the page
 	{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-	// Every page sets its text in Geist, so fetching it with the HTML keeps the fallback font from swapping in late and shifting the layout
-	{
+	// Every page sets its text in DM Sans and its title in Young Serif, so fetching them with the HTML keeps the fallback font from swapping in late and shifting the layout
+	...['DMSans-latin', 'YoungSerif-latin'].map((font): HeadTag => ({
 		tag: 'link',
 		attrs: {
 			rel: 'preload',
-			href: '/fonts/Geist/geist.woff2',
+			href: `/fonts/${font}.woff2`,
 			as: 'font',
 			type: 'font/woff2',
 			crossorigin: 'anonymous'
 		}
-	},
+	})),
 	// Umami counts page views without cookies
 	{
 		tag: 'script',

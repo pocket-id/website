@@ -1,135 +1,189 @@
 ---
-title: APIs and permissions
-seoTitle: Protect your own APIs with Pocket ID access tokens
-description: Let applications get access tokens for your APIs with only the permissions they need.
+title: Protect your own API
+description: Let your apps get access tokens from Pocket ID for an HTTP API you run yourself.
+seoTitle: Protect your own API with OAuth access tokens
 ---
 
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
 import ApiAccessFlow from '../../../../components/diagrams/ApiAccessFlow.astro';
 
-Pocket ID can issue access tokens that an application can use to call your API. This is useful when, for example, a web app signs a user in and then needs to load data from its backend.
-
-You define:
-
-- the **API** that will receive the token;
-- the **permissions** that can be included in the token; and
-- which **OIDC clients** may request those permissions.
-
-Your API can then trust the token without creating its own login session.
-
-:::note
-An API in this guide means a service that you built or operate. It is different from the built-in Pocket ID API and its API keys.
-:::
-
-## A simple example
-
-Imagine you have an order management app:
-
-- the frontend is an OIDC client named `Orders App`;
-- the backend is an API identified by `https://api.orders.example.com`; and
-- the API has the permissions `read:orders` and `write:orders`.
-
-The frontend asks Pocket ID for an access token for the Orders API. The token says which API it is for and which actions are allowed. The backend checks the token before returning or changing any orders.
+Say you run an orders service, and the Orders App calls its API for whoever is signed in.
+Pocket ID hands the app an access token for that API, and the API checks the token before it answers.
+All the API needs is Pocket ID's public signing keys.
 
 <ApiAccessFlow />
 
+Want to script Pocket ID itself instead?
+That's the [REST API](/docs/api).
+
+## What an API is in Pocket ID
+
+An API here is a record of your service, not a proxy in front of it.
+Pocket ID never calls it.
+It has two parts, and both end up in the token:
+
+| Part | Example | In the token |
+| --- | --- | --- |
+| **Resource URI** | `https://api.orders.example.com` | `aud` |
+| **Permissions** | `read:orders`, `write:orders` | `scope` |
+
+The resource URI is only a name, usually the API's URL.
+It has to match what the app asks for and what your API expects.
+
 ## Create an API
 
-1. Open **Administration → APIs**.
-2. Select **Add API**.
-3. Enter a friendly name, such as `Orders API`.
-4. Enter a unique resource, such as `https://api.orders.example.com`.
-5. Save the API.
+<Steps>
 
-The resource is the permanent identifier for your API. It usually looks like a URL, but it does not need to be a page that exists. Choose it carefully because it cannot be changed later. Pocket ID removes trailing slashes, so `https://api.orders.example.com` and `https://api.orders.example.com/` identify the same resource. Issued tokens use the version without the trailing slash in their `aud` claim.
+1. Turn on **APIs** under **Administration → Configuration → Features**, if it isn't on yet.
+2. Open **Administration → APIs** and click **Add API**.
+3. Enter a **Name**, which people see on the consent screen.
+4. Enter the **Resource URI**, such as `https://api.orders.example.com`, and click **Add API**.
+5. On the **Permissions** tab, click **Add permission** and fill in **Key**, **Name** and **Description**, with **Add another** for each further one.
+6. Click **Save** in the bar at the bottom.
 
-## Add permissions
+</Steps>
 
-Open the API you created and add the actions that clients may request. Each permission has:
+<Screenshot name="api-permissions" alt="The Permissions tab of the Orders API with read:orders and write:orders, each with an icon, a name and a description" />
 
-- a **permission key** used in token requests, such as `read:orders`;
-- a friendly **name** shown to users, such as `Read orders`; and
-- an optional **description** explaining what it allows.
+The **Key** is what apps ask for and what your API checks.
+**Name**, **Description** and the icon are for people on the consent screen.
+Pocket ID keeps a few keys for itself: `openid`, `profile`, `email`, `email_verified`, `groups` and `offline_access`.
 
-Keep each permission focused on one action. This lets you give every client only the access it needs.
+:::caution[The resource URI is for good]
+It can't be changed later, because every token already issued carries it.
+To move to a new one, create a new API.
+Renaming a permission's key is risky too: Pocket ID treats it as a new permission, so every app loses the old one.
+:::
 
-<Screenshot name="api-permissions" alt="The Orders API with the resource https://api.orders.example.com and the permissions read:orders and write:orders" />
+## Decide which apps may ask
 
-## Allow an OIDC client to use the API
+A new API is closed: no app can get a token for it yet.
+You open it per app, and separately for the two ways an app can act.
 
-1. Open **Administration → OIDC Clients**.
-2. Select the client that will call the API and go to its **Access** tab.
-3. Under **API access**, click **Add API** and choose the API.
-4. Select the permissions the client may request.
-5. Save the changes.
+<Options>
+	<Option title="On behalf of people" when="a person signs in to the app, and the app calls the API for them.">
+		The authorization code or device code flow, with a token for that person.
+	</Option>
+	<Option title="As itself" when="a service or script calls the API with no one signed in.">
+		The client credentials grant. Only confidential clients can use it.
+	</Option>
+</Options>
 
-There are two access types:
+<Steps>
 
-- **User-delegated access**: the client calls the API on behalf of the signed-in user. This is the usual choice for web, mobile, and desktop apps.
-- **Client access (M2M)**: the client calls the API as itself, without a user. This is useful for background jobs and server-to-server integrations.
+1. Open the API and go to the **Clients** tab.
+2. Click **Add client…** and pick the app.
+3. In **Access for Orders App**, turn on **On behalf of people**, **As itself** or both, and tick the permissions for each.
+4. Click **Save access**.
 
-Public clients cannot use client access because they cannot safely keep a client secret.
+</Steps>
 
-## Allow metadata-document clients to use the API
+<Screenshot name="api-client-access" alt="The Access for Orders App sheet with On behalf of people and As itself turned on and a checkbox per permission in each column" caption="Each column is its own grant, so a permission ticked only for people can't be requested by the app as itself." narrow />
 
-You can grant user-delegated access to every client registered through a [Client ID Metadata Document](/docs/guides/client-id-metadata-documents):
+You can also start from the app: on its **Access** tab, open **Advanced** and click **Add API…**.
+[Apps that register themselves](/docs/guides/client-id-metadata-documents) get access all at once on the API's **Metadata documents** tab.
 
-1. Open **Administration → APIs** and select the API.
-2. Under **API access**, select **Metadata document clients**.
-3. Enable **Allow all metadata document clients**.
-4. Select the permissions these clients may request.
-5. Save the API.
+Taking access away stops new tokens right away.
+Tokens already out keep working until they expire, after 60 minutes unless you changed the app's **Access token lifetime** in its [client settings](/docs/guides/oidc-clients).
 
-The grant applies to current and future metadata-document clients. It does not grant client access (M2M), because these clients are public. Manage this API-wide grant on the API rather than on an individual client.
+## Get a token
 
-## Request an access token for a user
+<Tabs>
+<TabItem label="For a person">
 
-Use your application's normal authorization code flow. Add the API resource and the permissions you need to the authorization request:
+The app adds two things to its normal sign-in request: `resource` with the resource URI, and the permission keys in `scope`.
 
 ```text
-resource=https://api.orders.example.com
-scope=openid read:orders
+https://id.example.com/authorize
+  ?client_id=<client id>
+  &response_type=code
+  &redirect_uri=https://orders.example.com/callback
+  &scope=openid read:orders write:orders
+  &resource=https://api.orders.example.com
+  &state=<random>
 ```
 
-Most OIDC libraries let you add `resource` as an extra authorization parameter. Continue using the regular Pocket ID discovery URL and the authorization code flow as before.
+The code exchange stays the same and doesn't need `resource` again.
+The person sees the API and its permissions on the consent screen:
 
-The user may be asked to approve the requested permission. After sign-in, use the returned **access token** when calling the API:
+<Screenshot name="consent-api" alt="The Allow access screen for the Orders App, with the Orders API and its resource URI on top and Read orders and Write orders below, each with its icon and description" />
 
-```http
-Authorization: Bearer <access-token>
-```
+A few rules:
 
-Do not send the ID token to the API. The ID token tells the client who signed in; the access token grants access to the API.
+- One API per request.
+- Every scope has to be one the app may ask for, or the whole request fails.
+- A permission key sent without `resource` fails with `invalid_scope`.
 
-## Request a token without a user
+With `resource` in the request, every problem comes back as the same `invalid_request`: *The 'resource' or 'scope' parameter is invalid.*
+That's on purpose, so nobody can probe which APIs exist.
+Set `LOG_LEVEL=debug` to see the real reason in Pocket ID's log.
 
-A confidential client can use the client credentials grant for background jobs or server-to-server calls:
+</TabItem>
+<TabItem label="As the app itself">
+
+The app calls the token endpoint directly with its client ID and secret:
 
 ```bash
-curl --request POST "https://id.example.com/api/oidc/token" \
-  --form "grant_type=client_credentials" \
-  --form "client_id=<client-id>" \
-  --form "client_secret=<client-secret>" \
-  --form "resource=https://api.orders.example.com" \
-  --form "scope=read:orders"
+curl https://id.example.com/api/oidc/token \
+  -u "<client id>:<client secret>" \
+  -d grant_type=client_credentials \
+  -d resource=https://api.orders.example.com \
+  -d scope=read:orders
 ```
 
-Replace the URL and credentials with your own values. The requested permission must be enabled under **Client access (M2M)** for that OIDC client.
+Leave out `scope` and the token gets every permission the app has under **As itself**.
+There's no refresh token, so when the token runs out, the app asks again.
 
-If you do not want to store a client secret, see [OIDC Client Authentication](/docs/guides/oidc-client-authentication) for other supported authentication methods.
+If it goes wrong, the `error` says why:
 
-## Validate the token in your API
+| `error` | Meaning |
+| --- | --- |
+| `invalid_target` | No API has this resource URI, or it isn't a valid URI |
+| `access_denied` | The app has no **As itself** access to the API |
+| `invalid_scope` | That permission isn't ticked under **As itself** |
 
-Use a standard JWT or OAuth library in your backend. Before accepting a request, verify that:
+</TabItem>
+</Tabs>
 
-- the token's signature is valid using the keys published by Pocket ID;
-- the issuer (`iss`) is your Pocket ID instance;
-- the audience (`aud`) contains your API's resource;
-- the token has not expired; and
-- the token contains the permission required for the action.
+## Check the token in your API
 
-For example, an endpoint that returns orders should require `read:orders`, while an endpoint that changes an order should require `write:orders`.
+The app sends the token as `Authorization: Bearer <token>`.
+It's a signed JWT, so your API can check it on its own.
+Here's the one from the client credentials example, decoded:
 
-:::caution
-Checking only that the token is signed is not enough. Always check the audience and the required permission too.
-:::
+```json
+{
+	"iss": "https://id.example.com",
+	"sub": "client-4b8e3c2a-1f6d-4a7e-9c21-5d0b8f3e6a19",
+	"aud": ["https://api.orders.example.com"],
+	"client_id": "4b8e3c2a-1f6d-4a7e-9c21-5d0b8f3e6a19",
+	"scope": "read:orders",
+	"scp": ["read:orders"],
+	"iat": 1765108800,
+	"exp": 1765112400,
+	"jti": "9a1d6c0e-73b2-4f58-8e0a-2c4f7b1d5e63"
+}
+```
+
+Accept it only when all five checks pass:
+
+| Check | Passes when |
+| --- | --- |
+| Signature | It verifies with a key from `https://id.example.com/.well-known/jwks.json` |
+| `iss` | It's `https://id.example.com` |
+| `aud` | It contains your resource URI. Treat it as a list: it also holds `https://id.example.com` when the token carries `openid`, `profile`, `email` or `groups` |
+| `exp` | It's in the future |
+| `scope` | It contains the permission this endpoint needs. `scp` has the same scopes as an array |
+
+`sub` tells you who's calling: the person's user ID, or `client-` plus the client ID for a token the app got for itself.
+
+Don't use Pocket ID's introspection endpoint for this.
+It only tells a client about its *own* tokens, so a token issued to the Orders App looks inactive to any other client.
+
+## Pocket ID is an API too
+
+The **APIs** list always starts with **Pocket ID**, marked **Built-in**, with the resource URI `https://id.example.com/api`.
+Give an app access to it the same way, and it can call Pocket ID with a token instead of an API key, as the [REST API](/docs/api#use-oauth-for-a-service) page shows.

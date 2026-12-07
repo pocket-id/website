@@ -20,11 +20,11 @@ Replace `patchmon.example.com` with the domain of your PatchMon frontend and `id
 This example uses the Docker Compose deployment of PatchMon.
 See the [official docs](https://docs.patchmon.net/books/patchmon-application-documentation/page/setting-up-oidc-sso-single-sign-on-integration) for more information.
 
-1. Add or edit the following lines in your PatchMon `.env` file, with the **OIDC Discovery URL**, **Client ID** and **Client secret** from Pocket ID:
+1. Add or edit the following lines in your PatchMon `.env` file, with the **Discovery URL**, **Client ID** and **Client secret** from Pocket ID:
 
    ```ini
    OIDC_ENABLED=true
-   OIDC_ISSUER_URL=<your OIDC-Discovery-URL from above>
+   OIDC_ISSUER_URL=<discovery-url>
    OIDC_CLIENT_ID=<client-id>
    OIDC_CLIENT_SECRET=<client-secret>
    OIDC_REDIRECT_URI=https://patchmon.example.com/api/v1/auth/oidc/callback
@@ -45,7 +45,7 @@ Group matching is case-insensitive, so `patchmon admins` matches `PatchMon Admin
 
 ### Create groups in Pocket ID
 
-1. In Pocket ID, open **Administration → User Groups** and click **Add Group** to create a group for every role you want to use.
+1. In Pocket ID, open **Administration → Groups** and click **Add group** to create a group for every role you want to use.
 2. Add users to the groups depending on the permissions you want them to have.
 
 You only need to define the groups you intend to use.

@@ -44,10 +44,9 @@ networks:
 
 :::caution
 The username in Pocket ID must match the username in FreshRSS **exactly**, including case.
-As of version `0.24` of Pocket ID, all usernames must be entirely lowercase, while FreshRSS allows uppercase.
 If a Pocket ID username is `amanda` and your FreshRSS username is `Amanda`, you will get a 403 error in FreshRSS and be unable to log in.
 As of version `1.25` of FreshRSS, you can't change your username in the GUI.
-To change your FreshRSS username to lowercase or to match your Pocket ID username, go to your FreshRSS volume location.
+To change your FreshRSS username to match your Pocket ID username, go to your FreshRSS volume location.
 In `data/users/`, rename the folder for your user to the matching username in Pocket ID, then restart the FreshRSS container to apply the changes.
 :::
 

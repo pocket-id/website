@@ -1,0 +1,171 @@
+---
+title: Callback URLs
+description: Where Pocket ID may send people after they sign in, what counts as a match, and which wildcards work.
+seoTitle: Callback URLs, redirect URIs and wildcards
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Screenshot from "../../../../components/Screenshot.astro";
+import Sequence from "../../../../components/diagrams/Sequence.astro";
+
+After you sign in, Pocket ID sends you back to the app with a one-time code.
+The app says where to, and that address is the callback URL (some apps call it the redirect URI).
+Pocket ID only goes there if the URL is on the client's list.
+
+<Sequence
+  caption="Pocket ID only sends the browser back to a callback URL it knows."
+  actors={[
+    { id: "browser", title: "Browser", sub: "you" },
+    { id: "app", title: "Immich", sub: "photos.example.com" },
+    { id: "pid", title: "Pocket ID", key: true },
+  ]}
+  messages={[
+    { from: "browser", to: "app", label: "you click Sign in" },
+    { from: "app", to: "pid", label: "sends you, with its callback URL" },
+    { from: "pid", to: "pid", label: "is this URL on the list?", key: true },
+    {
+      from: "pid",
+      to: "browser",
+      label: "back to that URL, with a code",
+      key: true,
+    },
+    { from: "browser", to: "app", label: "hands over the code" },
+  ]}
+/>
+
+## Why the callback URL has to match
+
+The code is what the app trades for your tokens.
+If Pocket ID sent it to whatever address a request named, a crafted sign-in link could deliver your code to someone else's server.
+So every client has a list of URLs it may use, and anything else is refused.
+
+## Add the app's callback URL
+
+Most apps show their callback URL on their OIDC settings page or in their docs.
+The [client examples](/docs/client-examples) list it for about a hundred apps.
+
+<Steps>
+
+1. Open **Administration → OIDC clients** and click the app.
+2. On the **General** tab, find the **Redirects** card.
+3. Paste the URL into **Callback URLs** and click **Add**, once for each URL the app uses.
+4. Click **Save** in the bar at the bottom of the page.
+
+</Steps>
+
+<Screenshot
+  name="oidc-client-redirects"
+  alt="The Redirects card of the Immich client with three callback URLs"
+/>
+
+## What counts as a match
+
+Without wildcards, the app has to send the same URL that's on the list.
+Pocket ID compares them as URLs, not as text, so a couple of spellings of the same address still match.
+Say the list has `https://photos.example.com/callback`:
+
+| The app sends                                 | Match                                      |
+| --------------------------------------------- | ------------------------------------------ |
+| `https://photos.example.com/callback`         | Yes                                        |
+| `https://PHOTOS.example.com/callback`         | Yes, the host isn't case sensitive         |
+| `https://photos.example.com:443/callback`     | Yes, 443 is the default port for https     |
+| `https://photos.example.com/callback/`        | No, the trailing slash counts              |
+| `http://photos.example.com/callback`          | No, http isn't https                       |
+| `https://photos.example.com/callback?lang=en` | No, a query on only one side never matches |
+| `https://photos.example.com/auth/callback`    | No, a different path                       |
+
+### Apps on your own machine
+
+Desktop and command-line apps often open their callback on a random port on your computer.
+So for `http://localhost`, `http://127.0.0.1` and `http://[::1]`, a URL registered _without_ a port matches any port: `http://localhost/callback` accepts `http://localhost:3000/callback`.
+That's only for http, and only for those three hosts.
+
+## Wildcards
+
+When an app uses a lot of callback URLs, say one per subdomain, a pattern saves you listing them all.
+There are two wildcards, `*` and `**`, and what they match depends on where they sit.
+
+| Part of the URL               | `*` matches                   | `**` matches           |
+| ----------------------------- | ----------------------------- | ---------------------- |
+| Scheme, host, port, user info | Any characters, dots included | Not supported          |
+| Path                          | One segment, or part of one   | Any number of segments |
+| Query value                   | Any characters except `/`     | Not supported          |
+
+Some examples:
+
+| Pattern                                        | What it matches                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `https://*.example.com/callback`               | Any subdomain, even `a.b.example.com`, but not `example.com` itself |
+| `https://photos.example.com/*`                 | `/callback`, but not `/auth/callback`                               |
+| `https://photos.example.com/**`                | `/auth/callback`, and no path at all                                |
+| `https://photos.example.com/**/callback`       | `/auth/oidc/callback`                                               |
+| `https://photos.example.com/api/*/callback`    | `/api/v1/callback`, but not `/api/v1/x/callback`                    |
+| `https://photos.example.com/cb*`               | `/cb-1`, but not `/cb`                                              |
+| `https://photos.example.com:*/callback`        | `:8443`, and no port at all                                         |
+| `*://photos.example.com/callback`              | Both `http://` and `https://`                                       |
+| `https://photos.example.com/callback?tenant=*` | `?tenant=family`, but not `?tenant=a/b` or `?tenant=family&lang=en` |
+
+:::danger[Keep patterns narrow]
+A pattern like `*` or `https://*/**` lets the client send codes to almost any address, which switches this whole check off.
+A host wildcard is wider than it looks too: `https://*.example.com/callback` also matches subdomains of subdomains.
+:::
+
+A few rules that catch people out:
+
+- With a query in the pattern, the app has to send exactly those parameter names, no more and no fewer, in any order.
+- Only `*` and `**` are wildcards, so regex syntax like `(…)`, `+` or `[a-z]`, and `:name`, only match those exact characters.
+- `javascript:` and `data:` URLs never match, not even `*`.
+
+The same patterns work in **Allowed metadata document URLs**, for [apps that register themselves](/docs/guides/client-id-metadata-documents).
+
+### Patterns Pocket ID won't save
+
+| Pattern                               | Why                                                                          |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `/callback`, `*.example.com/callback` | No scheme. Every callback URL starts with one, like `https://` or `myapp://` |
+| `javascript:…`, `data:…`              | These schemes are never allowed                                              |
+| `https://exa[mple.com/callback`       | Not a valid URL                                                              |
+
+Custom schemes for mobile apps, like `myapp://callback`, are fine.
+
+## Logout callback URLs
+
+Some apps also sign you out of Pocket ID when you sign out of them.
+Pocket ID ends your session, and then sends you on to a logout callback URL.
+The list is under **General → Advanced → Sign-out → Logout callback URLs**, with the same editor and the same wildcard rules.
+
+| The app asks for                | Where you end up                                |
+| ------------------------------- | ----------------------------------------------- |
+| A URL that's on the list        | That URL                                        |
+| No URL at all                   | The first URL on the list                       |
+| Anything, but the list is empty | Pocket ID's sign-in page, signed out            |
+| A URL that's _not_ on the list  | Pocket ID's **Sign out?** page, still signed in |
+
+That last case shows no error, so people have to click **Sign out** themselves.
+For the other direction, where Pocket ID tells the app to sign someone out, see [back-channel logout](/docs/guides/oidc-clients#sign-people-out-of-the-app-too).
+
+## When sign-in fails with "not registered for this client"
+
+When the callback URL doesn't match, Pocket ID stops at **Sign-in failed** and quotes the URL the app sent.
+
+<Screenshot
+  name="callback-url-error"
+  alt="The Sign-in failed page saying the redirect_uri 'https://photos.example.com/auth/login' is not registered for this client"
+/>
+
+<Steps>
+
+1. Copy the URL between the quotes.
+2. Compare it with the client's **Callback URLs**, looking for http instead of https, a trailing slash, a port or an internal hostname.
+3. If the URL is the one you want people sent to, add it to the list and click **Save**.
+4. Sign in to the app again.
+
+</Steps>
+
+### The app sends http instead of https
+
+If the app sends an `http://` URL although you open it over https, it usually doesn't know it sits behind a reverse proxy.
+Fix that in the app, often with a setting for its public URL, rather than adding the http address.
+
+Pocket ID refuses plain http callback URLs to anything but localhost or a loopback address, even ones on the list.
+Only an app that can't do https needs [`ALLOW_INSECURE_CALLBACK_URLS=true`](/docs/configuration/environment-variables).

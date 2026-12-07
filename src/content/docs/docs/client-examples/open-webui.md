@@ -10,7 +10,7 @@ client:
 
 _(Optional)_ This step is recommended if you want Open WebUI to manage roles and groups.
 
-1. In Pocket ID, open **Administration → User Groups** and click **Add Group**.
+1. In Pocket ID, open **Administration → Groups** and click **Add group**.
 2. Create a group for users and a group for admins, for example with the **Name** `users` and `admins`.
 
 ::create-client

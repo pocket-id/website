@@ -40,8 +40,7 @@ const comments = [
 		url: 'https://www.reddit.com/r/selfhosted/comments/1q287q1/comment/nxc388t/'
 	}
 ];
-const card =
-	'flex h-60 w-[min(80vw,23rem)] shrink-0 flex-col justify-between gap-4 rounded-3xl border border-surface-border bg-surface p-6 no-underline [box-shadow:var(--surface-shadow)] transition-colors hover:border-gray-4';
+const card = 'flex h-60 w-[min(80vw,23rem)] shrink-0 flex-col justify-between gap-4 rounded-[1.75rem] bg-tray p-6 transition-colors hover:bg-chip';
 const initial = (name: string) => name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase();
 ---
 
@@ -53,15 +52,15 @@ const initial = (name: string) => name.replace(/[^A-Za-z]/g, '').charAt(0).toUpp
 				comments.map((c) => (
 					<a href={c.url} class={card} aria-hidden={copy === 1 ? 'true' : undefined} tabindex={copy === 1 ? -1 : undefined}>
 						<div>
-							<span class="block h-6 font-display text-5xl leading-[0.9] text-gray-4" aria-hidden="true">“</span>
-							<blockquote class="m-0 mt-2 line-clamp-4 border-0 p-0 text-[0.9375rem] leading-relaxed text-gray-2">{c.text}</blockquote>
+							<span class="block h-6 font-display text-5xl leading-[0.9] text-ink-subtle" aria-hidden="true">“</span>
+							<blockquote class="mt-2 line-clamp-4 text-[0.9375rem] leading-relaxed text-ink">{c.text}</blockquote>
 						</div>
 						<span class="flex items-center gap-3">
 							{/* An initial in the display face, the way the app draws avatars */}
-							<span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted font-display text-base text-fg">{initial(c.author)}</span>
+							<span class="grid size-9 shrink-0 place-items-center rounded-full bg-canvas font-display text-base text-ink">{initial(c.author)}</span>
 							<span class="min-w-0 leading-tight">
-								<span class="block truncate text-sm font-semibold text-fg">u/{c.author}</span>
-								<span class="block text-xs text-gray-3">on r/selfhosted</span>
+								<span class="block truncate text-sm font-semibold text-ink">u/{c.author}</span>
+								<span class="block text-xs text-ink-muted">on r/selfhosted</span>
 							</span>
 						</span>
 					</a>

@@ -61,7 +61,7 @@ Security:
 
 ## Configure Caddy
 
-Then set up your Caddy proxy with caddy-security and Pocket ID by following the [Pocket ID documentation](/docs/guides/proxy-services#caddy).
+Then set up your Caddy proxy with caddy-security and Pocket ID by following the [Pocket ID documentation](/docs/guides/proxy-services#set-up-the-proxy).
 
 :::note
 You need two different OIDC clients in Pocket ID: one for caddy-security and one for RDPGW.

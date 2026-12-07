@@ -19,6 +19,6 @@ client:
    - `OIDC_CLIENT_ID`: The **Client ID** from Pocket ID.
    - `OIDC_CLIENT_SECRET`: The **Client secret** from Pocket ID.
    - `OIDC_REDIRECT_URI`: The callback URL configured in Pocket ID, in the format `https://romm.example.com/api/oauth/openid`.
-   - `OIDC_SERVER_APPLICATION_URL`: The authorization URL for your Pocket ID instance, for example `https://id.example.com`.
+   - `OIDC_SERVER_APPLICATION_URL`: The **Issuer** from Pocket ID, for example `https://id.example.com`.
 2. Set up your email address in RomM.
    This email has to match your user email in Pocket ID.

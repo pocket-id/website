@@ -52,7 +52,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 		margin: -0.25rem;
 		min-width: 0;
 	}
-	/* On wide screens with a sidebar, the links start where the content column does */
+	/* On wide screens with a sidebar, the links start where the page's card does */
 	@media (min-width: 50rem) {
 		:global(:root[data-has-sidebar]) .title-wrapper {
 			flex-shrink: 0;
@@ -61,26 +61,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 	}
 	.header-nav {
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.125rem;
 	}
 	.header-link {
 		display: inline-flex;
 		align-items: center;
 		height: 2.25rem;
-		padding: 0 0.875rem;
-		border-radius: 999px;
-		color: var(--sl-color-gray-2);
+		padding: 0 0.75rem;
+		border-radius: 0.625rem;
+		color: var(--sl-color-gray-3);
 		font-size: var(--sl-text-sm);
 		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
-		transition:
-			background-color 0.15s ease,
-			color 0.15s ease;
+		transition: color 0.12s ease;
 	}
 	.header-link:hover,
 	.header-link[aria-current='page'] {
-		background-color: var(--surface-muted);
 		color: var(--sl-color-white);
 	}
 	.header-end {
@@ -93,8 +90,5 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 	.right-group {
 		align-items: center;
 		gap: 0.75rem;
-	}
-	.header-end :global(site-search) {
-		flex: 0 1 20rem;
 	}
 </style>

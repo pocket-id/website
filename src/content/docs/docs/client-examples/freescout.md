@@ -32,9 +32,9 @@ After creating the OAuth provider in FreeScout, replace the callback URL with th
    - **Logout URI**: leave the generated value provided by FreeScout.
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
-   - **Authorization URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **User Info URL**: the **Userinfo URL** from Pocket ID.
+   - **Authorization URL**: the **Authorization** URL from Pocket ID.
+   - **Token URL**: the **Token** URL from Pocket ID.
+   - **User Info URL**: the **Userinfo** URL from Pocket ID.
    - **User Info Method**: `POST`
    - **Proxy URL, Field Mappings, Scopes**: leave blank unless your environment needs them.
 4. Save the settings and sign in with Pocket ID to test it.

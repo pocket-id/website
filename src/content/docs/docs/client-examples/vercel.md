@@ -29,14 +29,14 @@ Vercel connects to it for OIDC discovery and token exchange, and Pocket ID conne
 ## Create groups in Pocket ID
 
 These groups control who can sign in and which Vercel role each user receives.
-In Pocket ID, open **Administration → User Groups** and click **Add Group** to create two groups:
+In Pocket ID, open **Administration → Groups** and click **Add group** to create two groups:
 
 1. **Vercel Users** grants standard access to the Vercel team.
-   - **Friendly Name**: `Vercel Users`
+   - **Friendly name**: `Vercel Users`
    - **Name**: `vercel-user`
    - Later, when configuring Directory Sync, you map this group to a Member or Developer role on Vercel.
 2. **Vercel Admins** grants admin access to the Vercel team.
-   - **Friendly Name**: `Vercel Admins`
+   - **Friendly name**: `Vercel Admins`
    - **Name**: `vercel-admin`
    - Later, when configuring Directory Sync, you map this group to an Owner role on Vercel.
 
@@ -53,13 +53,13 @@ Add your own Pocket ID account to both groups so you can test the connection.
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `Vercel` and add the **Login redirect URL** you copied from Vercel as the callback URL.
-3. Click **Create** and copy the **Client ID** and the **Client secret**.
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `Vercel` and enter the **Login redirect URL** you copied from Vercel as the **Callback URL**.
+3. Click **Create client** and copy the **Client ID** and the **Client secret**.
    The client secret is only shown once.
-4. On the client's **General** tab, set **Client Launch URL** to `https://vercel.com/login?saml=<team_slug>`, turn on **PKCE** and save.
-   The launch URL makes the Vercel tile in Pocket ID's **My Apps** open Vercel with your team slug pre-filled.
-5. On the client's **Access** tab, select the **Vercel Users** group under **Allowed User Groups** so that only members of that group can sign in.
+4. On the client's **General** tab, set **Launch URL** under **Application** to `https://vercel.com/login?saml=<team_slug>`, turn on **PKCE** under **Security** and click **Save**.
+   The launch URL makes the Vercel tile in Pocket ID's **My apps** open Vercel with your team slug pre-filled.
+5. On the client's **Access** tab, tick the **Vercel Users** group under **Allowed groups** and click **Save**, so that only members of that group can sign in.
 
 ## Finish the SSO setup in Vercel
 
@@ -70,7 +70,7 @@ Add your own Pocket ID account to both groups so you can test the connection.
 ### Test SSO
 
 Sign out of Vercel and sign back in through Pocket ID (or use a private browser window).
-In Pocket ID's **My Apps** view, the **Vercel** tile takes you straight to Vercel with the team slug pre-filled.
+In Pocket ID's **My apps** view, the **Vercel** tile takes you straight to Vercel with the team slug pre-filled.
 
 ## Configure Directory Sync (SCIM)
 
@@ -82,10 +82,12 @@ In Pocket ID's **My Apps** view, the **Vercel** tile takes you straight to Verce
 
 ### In Pocket ID
 
-1. Open the `Vercel` OIDC client and go to its **SCIM Provisioning** tab.
-2. Set **SCIM Endpoint** to the SCIM endpoint from Vercel.
-3. Set **SCIM Token** to the bearer token from Vercel.
-4. Click **Enable**.
+1. Open **Administration → Configuration → Features** and turn on **SCIM provisioning**, as [SCIM provisioning](/docs/configuration/scim#set-it-up) explains.
+   The **SCIM** tab on your clients only shows while it's on.
+2. Open the `Vercel` OIDC client and go to its **SCIM** tab.
+3. Set **SCIM endpoint** to the SCIM endpoint from Vercel.
+4. Set **SCIM token** to the bearer token from Vercel.
+5. Click **Enable provisioning**.
 
 ### Back in Vercel
 
@@ -97,6 +99,6 @@ Users who belong to the mapped groups are now provisioned into your Vercel team 
 
 :::note
 Directory Sync runs periodically (roughly once an hour).
-To provision users immediately, click **Sync now** on the **SCIM Provisioning** tab of the `Vercel` client in Pocket ID.
+To provision users immediately, click **Sync now** on the **SCIM** tab of the `Vercel` client in Pocket ID.
 Users should appear in Vercel within a few minutes.
 :::

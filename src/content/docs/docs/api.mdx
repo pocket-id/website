@@ -1,0 +1,188 @@
+---
+title: REST API
+description: Script Pocket ID itself, from adding users to setting up clients, with an API key or an OAuth token.
+seoTitle: Pocket ID REST API and API keys
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import Options from '../../../components/Options.astro';
+import Option from '../../../components/Option.astro';
+
+Pocket ID's web interface runs on a REST API, and you can call it too.
+All a script needs is a credential, and there are three kinds.
+
+<Options columns={3}>
+	<Option title="API key" tag="Most scripts" when="a script or Terraform works on your behalf.">
+		A personal key with the permissions you pick.
+	</Option>
+	<Option title="OAuth token" when="a service of your own runs with no person involved.">
+		Short-lived tokens from the client credentials grant.
+	</Option>
+	<Option title="STATIC_API_KEY" when="you set up a fresh instance from code, before anyone has an account.">
+		One key from the environment with every admin permission.
+	</Option>
+</Options>
+
+This page is about Pocket ID's *own* API.
+For tokens to an API you wrote, see [Protect your own API](/docs/guides/apis).
+
+## Create an API key
+
+API keys live in your account, so every user can make one.
+A key acts as you, and never with more than you have.
+
+<Steps>
+
+1. Open **My account → Developers** and click **Manage** next to **API keys**.
+2. Click **Create API key**.
+3. Give it a **Name**, like `Terraform`, and pick a date for **Expires on**.
+4. Choose its **Permissions**, then click **Create API key**.
+5. Click **Copy API key** and store it somewhere safe.
+   Pocket ID only keeps a hash, so you won't see the key again.
+
+</Steps>
+
+<Screenshot name="api-key-create" alt="The Create API key sheet named Terraform, with Custom permissions: Users set to Write" narrow />
+
+Don't see **Developers**?
+Then an admin has to turn on **API keys** under **Administration → Configuration → Features**.
+
+### Pick the permissions
+
+| Preset | What the key can do |
+| --- | --- |
+| **Full access** | Everything you can do through the API. The default for a new key. |
+| **Read only** | See everything you can see, change nothing. |
+| **Custom** | Only the areas you pick, each set to **None**, **Read** or **Write**. Write includes read. |
+
+A few rules hold for every key:
+
+- **Admin access** is as good as full access.
+  A key with it could issue a login code for your account, which is why Pocket ID warns with **This key can gain full access**.
+- Keys follow their owner.
+  Demote an admin and their keys lose the admin permissions at once.
+  Disable the user and their keys stop working.
+- A key can't create, edit or rotate keys, so a leaked key can't mint new ones.
+
+### Rotate a key before it expires
+
+Every key has an expiry date, and there's no "never".
+Pocket ID emails you a week before a key runs out, as long as [email](/docs/configuration/email) is set up.
+You can turn that off under **My account → Preferences → API key expiry warnings**.
+
+Rotating gives you a new key while the old one keeps working for a grace period, so you can swap it in without downtime.
+
+<Steps>
+
+1. In the key's row, pick **Rotate…**.
+2. Choose the new **Expires on** date and a **Grace period**: **None**, **1 hour**, **1 day**, **1 week** or **1 month**.
+3. Click **Rotate key** and copy the new key.
+
+</Steps>
+
+Until then, the row shows *Old key works until* with the date, and rotating again ends the old key right away.
+Once a key has expired, the row offers **Renew…** instead: the same thing, without a grace period.
+
+## Call the API
+
+Send the key in the `X-API-Key` header.
+Everything an admin manages lives under `/api/admin/`:
+
+```bash
+curl -H "X-API-Key: $POCKET_ID_API_KEY" https://id.example.com/api/admin/users
+```
+
+Routes about your own account stay outside it, like `/api/users/me`.
+So one rule at your reverse proxy can [keep the admin API private](/docs/advanced/hardening#keep-the-admin-api-private).
+
+To change one field, send a `PATCH` with only that field.
+This disables Alex's account:
+
+```bash
+curl -X PATCH https://id.example.com/api/admin/users/<user id> \
+  -H "X-API-Key: $POCKET_ID_API_KEY" \
+  -H "Content-Type: application/merge-patch+json" \
+  -d '{"disabled": true}'
+```
+
+### Conventions
+
+| What | How |
+| --- | --- |
+| Pagination | `pagination[page]` starts at 1. `pagination[limit]` is 20 by default and 100 at most. |
+| Sorting | `sort[column]=createdAt&sort[direction]=desc`. The direction is `asc` unless you say otherwise. |
+| Filtering | `filters[isAdmin]=true` for an exact match. `filters[field][0]`, `filters[field][1]` and so on mean "any of these". |
+| Search | `search=jason` does a free-text match on most lists. |
+| List response | `data` holds the items, `pagination` holds `totalPages`, `totalItems`, `currentPage` and `itemsPerPage`. |
+| Updates | `PUT` replaces the whole object. `PATCH` is a JSON merge patch: objects merge, arrays are replaced, `null` clears a field. |
+| Errors | [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details (`application/problem+json`): `detail` is the message and `code` the stable error code to check. Invalid fields are listed in `errors`, and a 403 with code `forbidden` names the missing permission in `details.required_scope`. |
+| Rate limit | 100 requests per second, with bursts of up to 300. |
+
+A filter or sort column a list doesn't support is ignored, not rejected, so a filter that seems to do nothing is usually one that list doesn't have.
+
+## Use OAuth for a service
+
+An API key belongs to a person and goes when their account does.
+For a service of your own, a token from the client credentials grant often fits better.
+Pocket ID lists its own API under **APIs** as **Pocket ID**, and you give a client access to it like to [any other API](/docs/guides/apis).
+
+<Steps>
+
+1. Turn on the **APIs** feature and [add an OIDC client](/docs/guides/oidc-clients) for the service.
+   It can't be a public client.
+2. Open **Administration → APIs → Pocket ID → Clients** and click **Add client…**.
+3. Pick the service's client, switch on **As itself** and tick only the permissions it needs.
+4. Click **Save access** and confirm with your passkey.
+
+</Steps>
+
+The service then asks for a token and sends it as a bearer token:
+
+```bash
+TOKEN=$(curl -s -u "$CLIENT_ID:$CLIENT_SECRET" https://id.example.com/api/oidc/token \
+  -d grant_type=client_credentials \
+  -d resource=https://id.example.com/api \
+  -d scope=users:read | jq -r .access_token)
+
+curl -H "Authorization: Bearer $TOKEN" https://id.example.com/api/admin/users
+```
+
+Without `scope`, the token gets every permission you ticked.
+A client acting as itself has no account, so only admin permissions are on offer.
+
+:::danger[Admin access for a client]
+A client with **Admin access** under **As itself** can make itself an admin without anyone signing in.
+Only grant it to clients you fully trust.
+:::
+
+Apps that act for a signed-in person use **On behalf of people** instead, as [Protect your own API](/docs/guides/apis#get-a-token) shows.
+
+## Provision with STATIC_API_KEY
+
+When you set up a new instance from code, there's no account yet to make a key with.
+That's what `STATIC_API_KEY` is for.
+Set it to a secret of at least 16 characters, or point `STATIC_API_KEY_FILE` at a file, restart Pocket ID and send it in `X-API-Key` like any other key.
+
+- It holds every admin permission, **Admin access** included.
+- It belongs to no user, so account routes like `/api/users/me` answer with 403.
+- It never expires.
+  To change it, change the variable and restart.
+- It doesn't show up in the UI, but the audit log lists its actions under *Static API key*.
+
+Treat it like a root password.
+
+## Every endpoint
+
+<CardGrid>
+	<LinkCard
+		title="Endpoint reference"
+		href="/docs/api/endpoints"
+		description="Every route, grouped by area, with the permission it needs."
+	/>
+	<LinkCard
+		title="OpenAPI spec"
+		href="/openapi.json"
+		description="The same API as OpenAPI 3.1, for code generators and API clients."
+	/>
+</CardGrid>

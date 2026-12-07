@@ -1,0 +1,306 @@
+---
+title: Environment variables
+description: Every variable Pocket ID reads, with its default and what it does.
+seoTitle: Pocket ID environment variables reference
+---
+
+import Screenshot from "../../../../components/Screenshot.astro";
+
+Most people set three of these and never look at the rest.
+They're all here for the day you need one.
+
+```env title=".env"
+APP_URL=https://id.example.com
+# Generate the key with: openssl rand -base64 32
+ENCRYPTION_KEY=your-random-key
+TRUST_PROXY=true
+```
+
+- Pocket ID reads them once at start, so a change needs a restart.
+- It also reads a `.env` file from its working directory, but real environment variables win.
+- `ENCRYPTION_KEY`, `DB_CONNECTION_STRING`, `STATIC_API_KEY`, `S3_SECRET_ACCESS_KEY`, `MAXMIND_LICENSE_KEY`, `AUDIT_LOG_STREAM_KEY`, `FRANCIS_HOST_PSK`, `FRANCIS_CA`, `SMTP_PASSWORD` and `LDAP_BIND_PASSWORD` can also come from a file: set `<NAME>_FILE` to its path, see [Keep secrets in files](/docs/advanced/hardening#keep-secrets-in-files).
+
+## Core
+
+| Variable             | Default                 | Description                                                                                                                        |
+| -------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`            | `http://localhost:1411` | The public address, without a path; passkeys only work when it matches the browser's address bar                                   |
+| `ENCRYPTION_KEY`     | none, required          | At least 16 bytes that protect the signing keys and stored secrets; `ENCRYPTION_KEY_FILE` is read as is, trailing newline included |
+| `INTERNAL_APP_URL`   | `APP_URL`               | The address your apps' servers use for token, userinfo and key requests, when it differs from the public one                       |
+| `STATIC_API_KEY`     | none                    | An admin API key that belongs to no user, sent as `X-API-Key`; at least 16 characters                                              |
+| `UI_CONFIG_DISABLED` | `false`                 | Makes the whole admin configuration read-only, see [below](#overriding-the-ui-configuration)                                       |
+| `APP_ENV`            | `production`            | Run mode; leave it unless you work on Pocket ID itself                                                                             |
+
+To change the key without losing data, use [`encryption-key-rotate`](/docs/reference/cli).
+
+## Database
+
+| Variable               | Default | Description                                                                               |
+| ---------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `DB_CONNECTION_STRING` | `data`  | A `postgres://` or `postgresql://` URL for PostgreSQL; anything else is the SQLite folder |
+| `ALLOW_DOWNGRADE`      | `false` | Lets an older version roll the database back after a newer one updated it                 |
+
+Which one to pick is on [Database and storage](/docs/setup/database).
+
+### SQLite
+
+For SQLite, `DB_CONNECTION_STRING` names a _folder_, not a file.
+Pocket ID keeps `pocket-id.db` and `francis.db` in it.
+A value that points at a file, like `data/pocket-id.db`, is usually left over from v2 and stops the start, see [Upgrade to v3](/docs/setup/upgrade-to-v3).
+
+:::danger[Keep the folder on a local disk]
+Network drives like NFS, SMB or FUSE mounts are unsupported and can corrupt the database.
+When Pocket ID finds its folder on one (it checks on Linux), admins see **SQLite database on a network drive** on every settings page.
+Move the folder to a local disk, or switch to [PostgreSQL](/docs/setup/database).
+:::
+
+If you know the risk and want the banner gone, set this exact phrase:
+
+```env
+DISMISS_SQLITE_STORAGE_WARNING=I accept the risks
+```
+
+It only hides the banner.
+The drive is no safer.
+
+## File storage
+
+| Variable                              | Default        | Description                                                                                                                               |
+| ------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `FILE_BACKEND`                        | `filesystem`   | Where uploads like logos and profile pictures go: `filesystem`, `shared-filesystem` (one folder every replica mounts), `database` or `s3` |
+| `UPLOAD_PATH`                         | `data/uploads` | The upload folder; with `s3`, the key prefix in the bucket (empty by default)                                                             |
+| `CACHE_PATH`                          | `cache`        | Files Pocket ID can download or render again, like the GeoLite database; doesn't need to persist                                          |
+| `S3_BUCKET`                           | none           | Bucket name                                                                                                                               |
+| `S3_REGION`                           | none           | Region                                                                                                                                    |
+| `S3_ENDPOINT`                         | none           | Endpoint URL, for S3-compatible stores                                                                                                    |
+| `S3_ACCESS_KEY_ID`                    | none           | Access key ID                                                                                                                             |
+| `S3_SECRET_ACCESS_KEY`                | none           | Secret access key                                                                                                                         |
+| `S3_FORCE_PATH_STYLE`                 | `false`        | Path-style addressing, which a lot of S3-compatible stores need                                                                           |
+| `S3_DISABLE_DEFAULT_INTEGRITY_CHECKS` | `false`        | Only uses checksums when an operation needs them, for stores that don't support the default ones                                          |
+
+## Ports and TLS
+
+| Variable                        | Default   | Description                                                       |
+| ------------------------------- | --------- | ----------------------------------------------------------------- |
+| `PORT`                          | `1411`    | TCP port                                                          |
+| `HOST`                          | `0.0.0.0` | Address to listen on                                              |
+| `UNIX_SOCKET`                   | none      | Listen on this Unix socket instead of TCP                         |
+| `UNIX_SOCKET_MODE`              | none      | Permissions of the socket, in octal like `0660`                   |
+| `SYSTEMD_SOCKET`                | `false`   | Use the socket systemd hands over (socket activation, Linux only) |
+| `TLS_CERT`, `TLS_KEY`           | none      | Serve HTTPS with this PEM certificate and key                     |
+| `TLS_CERT_FILE`, `TLS_KEY_FILE` | none      | Serve HTTPS from these PEM files, reloaded when they change       |
+
+Most setups leave TLS to the [reverse proxy](/docs/setup/reverse-proxy).
+
+## Reverse proxy
+
+| Variable            | Default | Description                                                                                                                 |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `TRUST_PROXY`       | `false` | `true` trusts every proxy, or list the IPs and CIDR ranges to trust; without it, every request seems to come from the proxy |
+| `TRUSTED_PLATFORM`  | none    | Take the client IP from this one header, like `CF-Connecting-IP`                                                            |
+| `PROXY_PROTOCOL`    | `false` | Accept the PROXY protocol from these addresses, in the same format as `TRUST_PROXY`                                         |
+| `LOCAL_IPV6_RANGES` | none    | Comma-separated IPv6 ranges that count as your local network                                                                |
+
+## Security
+
+| Variable                       | Default | Description                                                                                         |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| `ALLOWED_FRAME_ANCESTORS`      | none    | Comma-separated origins, like `https://dashboard.example.com`, that may show Pocket ID in an iframe |
+| `ALLOW_INSECURE_CALLBACK_URLS` | `false` | Allows `http://` callback URLs to hosts other than localhost or a loopback address                  |
+| `DISABLE_RATE_LIMITING`        | `false` | Turns off all rate limits                                                                           |
+
+The why behind these is on [Security](/docs/advanced/hardening).
+
+## Sign-in locations
+
+| Variable                      | Default                           | Description                                                                               |
+| ----------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `MAXMIND_LICENSE_KEY`         | none                              | MaxMind key to download the GeoLite2 City database; without it, sign-ins show no location |
+| `GEOLITE_DB_PATH`             | `<CACHE_PATH>/GeoLite2-City.mmdb` | Where the database file lives                                                             |
+| `GEOLITE_DB_URL`              | MaxMind's download URL            | Download source for a mirror; `%s` becomes the license key                                |
+| `CLOUDFLARE_LOCATION_HEADERS` | `false`                           | Use Cloudflare's `CF-IPCountry` and `CF-IPCity` headers instead of GeoLite                |
+
+## Outbound requests
+
+Pocket ID can always reach public addresses.
+These lists also open private ones, each for one kind of request.
+They take IPs, CIDR ranges, hostnames (`*.example.com` for subdomains) and the keywords `private`, `loopback` and `none`.
+
+| Variable                                    | Default            | Used when Pocket ID fetches               |
+| ------------------------------------------- | ------------------ | ----------------------------------------- |
+| `OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO`        | none               | A client logo from a URL                  |
+| `OUTBOUND_ALLOWED_HOSTS_CLIENT_METADATA`    | none               | A client ID metadata document             |
+| `OUTBOUND_ALLOWED_HOSTS_LDAP_PICTURE`       | none               | A profile picture URL from LDAP           |
+| `OUTBOUND_ALLOWED_HOSTS_SCIM`               | `private,loopback` | A SCIM endpoint                           |
+| `OUTBOUND_ALLOWED_HOSTS_BACKCHANNEL_LOGOUT` | `private,loopback` | A client's back-channel logout URL        |
+| `OUTBOUND_ALLOWED_HOSTS_FEDERATED_JWKS`     | `private,loopback` | The keys for federated client credentials |
+
+A logo served from your LAN, for example, needs `OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO=private`.
+
+## External services
+
+| Variable                 | Default                                                                      | Description                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `ICON_LIBRARY_URL`       | [selfh.st icons](https://cdn.jsdelivr.net/gh/selfhst/icons@main) on jsDelivr | Icon collection for client logos; `disabled` hides the icon picker                         |
+| `FIDO_MDS_URL`           | `https://mds.fidoalliance.org`                                               | FIDO metadata, only fetched while **Authenticator verification** isn't **Not required**    |
+| `FIDO_CMDS_URL`          | `https://c-mds.fidoalliance.org/`                                            | Names and icons of passkey providers; with `disabled`, passkeys get generic names          |
+| `VERSION_CHECK_DISABLED` | `false`                                                                      | Stops asking GitHub whether an update exists                                               |
+| `ANALYTICS_DISABLED`     | `false`                                                                      | Stops the anonymous daily heartbeat, which sends only the version and a random instance ID |
+
+For an offline install, set the three URLs to `disabled`, both switches to `true`, and leave out `MAXMIND_LICENSE_KEY`.
+[Turn off outbound connections](/docs/advanced/hardening#turn-off-outbound-connections) lists what each one contacts.
+
+## High availability
+
+| Variable                  | Default                       | Description                                                                              |
+| ------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- |
+| `HA_ENABLED`              | `false`                       | Lets several replicas share one PostgreSQL database                                      |
+| `CLUSTER_ADDRESS`         | `127.0.0.1`, detected with HA | The address the other replicas reach this one at                                         |
+| `CLUSTER_PORT`            | `1414`                        | UDP port for traffic between replicas                                                    |
+| `FRANCIS_RUNTIME_ADDRESS` | `embedded`                    | `embedded`, or the comma-separated `host:port` list of a standalone Francis runtime      |
+| `FRANCIS_HOST_PSK`        | none                          | Pre-shared key for the standalone runtime, at least 16 bytes                             |
+| `FRANCIS_HOST_JWT_FILE`   | none                          | Token file for the standalone runtime instead of the key, read again on every connection |
+| `FRANCIS_CA`              | none                          | The runtime's CA in PEM; without it, Pocket ID trusts the first certificate it sees      |
+
+How to run several replicas is on [High availability](/docs/advanced/high-availability).
+
+## Logs and monitoring
+
+| Variable                        | Default         | Description                                                                                                                                                    |
+| ------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOG_LEVEL`                     | `info`          | `debug`, `info`, `warn` or `error`; `debug` also logs every SQL statement                                                                                      |
+| `LOG_JSON`                      | `false`         | One JSON object per line instead of text                                                                                                                       |
+| `LOG_QUERY_ARGS`                | `false`         | Adds SQL parameter values to debug logs and traces, which can include personal data and secrets                                                                |
+| `AUDIT_LOG_RETENTION_DAYS`      | `90`            | Days before audit log entries are deleted                                                                                                                      |
+| `AUDIT_LOG_STREAM_URL`          | none            | HTTP collector, like a SIEM, that every audit log entry is sent to, see [Send the audit log to a SIEM](/docs/advanced/monitoring#send-the-audit-log-to-a-siem) |
+| `AUDIT_LOG_STREAM_KEY`          | none            | Sent as is in the auth header, so include the scheme, like `Bearer …`                                                                                          |
+| `AUDIT_LOG_STREAM_AUTH_HEADER`  | `Authorization` | Header the key is sent in, like `DD-API-KEY`                                                                                                                   |
+| `AUDIT_LOG_STREAM_FORMAT`       | `ndjson`        | `ndjson` for one entry per line, `json` for one object with an `events` array                                                                                  |
+| `OTEL_TRACES_EXPORTER`          | `none`          | `otlp` or `console` to export traces                                                                                                                           |
+| `OTEL_METRICS_EXPORTER`         | `none`          | `otlp`, `prometheus` or `console` to export metrics                                                                                                            |
+| `OTEL_LOGS_EXPORTER`            | `none`          | `otlp` or `console` to export logs as well                                                                                                                     |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`   | none            | Collector URL, like `http://otel-collector:4318`                                                                                                               |
+| `OTEL_EXPORTER_PROMETHEUS_HOST` | `localhost`     | Address of the `/metrics` endpoint; use `0.0.0.0` in a container                                                                                               |
+| `OTEL_EXPORTER_PROMETHEUS_PORT` | `9464`          | Port of the `/metrics` endpoint                                                                                                                                |
+
+The other standard `OTEL_*` variables work as usual, and [Audit log and monitoring](/docs/advanced/monitoring) puts them to use.
+
+## Overriding the UI configuration
+
+Every setting under **Administration → Configuration** has a variable too.
+Set one, and it wins over whatever is saved in the UI.
+That setting gets a lock, and everything else stays editable.
+
+<Screenshot
+  name="config-env-lock"
+  alt="The Application card on the General tab, with Application name locked and the tooltip Set by an environment variable"
+  caption="APP_NAME is set in the environment, so only Application name is locked."
+/>
+
+- Booleans take `true` or `false`, and nothing else.
+- A bad value stops the start, and the log names every variable that's wrong.
+- In v2 these variables only applied with `UI_CONFIG_DISABLED` set.
+  Now they always do, so remove any you don't mean.
+
+`UI_CONFIG_DISABLED=true` goes all the way.
+Every tab turns read-only under **Configuration is managed by environment variables**, and anything without a variable uses its default.
+Values saved in the UI earlier are ignored, not deleted.
+
+### General
+
+| Variable                 | Default             | Setting                                                                               |
+| ------------------------ | ------------------- | ------------------------------------------------------------------------------------- |
+| `APP_NAME`               | `Pocket ID`         | **Application name**, up to 30 characters                                             |
+| `HOME_PAGE_URL`          | `/settings/account` | **Home page**: `/settings/account` (**My account**) or `/settings/apps` (**My apps**) |
+| `ALLOW_OWN_ACCOUNT_EDIT` | `true`              | **Self-service account editing**                                                      |
+
+### Features
+
+| Variable           | Default | Setting                                                                  |
+| ------------------ | ------- | ------------------------------------------------------------------------ |
+| `ENABLED_FEATURES` | unset   | The whole tab, as a JSON array of feature IDs, like `["ldap","apiKeys"]` |
+
+The IDs are `ldap`, `scim`, `customClaims`, `cimd` (client ID metadata documents), `federatedCredentials`, `claimMappings`, `apis` and `apiKeys`.
+A feature that's already in use stays on.
+Without the variable and with `UI_CONFIG_DISABLED=true`, only features already in use are on.
+
+### Sign-up
+
+| Variable                        | Default    | Setting                                                                                                                |
+| ------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ALLOW_USER_SIGNUPS`            | `disabled` | **Who can sign up**: `disabled` (**Only admins**), `withToken` (**People with a signup token**) or `open` (**Anyone**) |
+| `SIGNUP_DEFAULT_USER_GROUP_IDS` | `[]`       | **Default groups**, as a JSON array of group IDs                                                                       |
+| `SIGNUP_DEFAULT_CUSTOM_CLAIMS`  | `[]`       | **Default custom claims**, as a JSON array of `{"key": "…", "value": "…"}`                                             |
+
+### Sign-in
+
+| Variable                                           | Default    | Setting                                                                                                                   |
+| -------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `SESSION_DURATION`                                 | `1440`     | **Session duration** in minutes, from 1 to 525600                                                                         |
+| `WEBAUTHN_USER_VERIFICATION`                       | `required` | **User verification**: `required` or `preferred`                                                                          |
+| `WEBAUTHN_ALLOW_SYNCED_PASSKEYS`                   | `true`     | **Allow synced passkeys**                                                                                                 |
+| `WEBAUTHN_AUTHENTICATOR_ATTACHMENT`                | `any`      | **Allowed authenticator type**: `any`, `platform` (**Device passkeys only**) or `cross-platform` (**Security keys only**) |
+| `WEBAUTHN_ATTESTATION`                             | `none`     | **Authenticator verification**: `none`, `verified`, `l1`, `l2` or `l3`                                                    |
+| `EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED` | `false`    | **Login codes requested by people**; needs emails on                                                                      |
+| `DEVICE_LOGIN_ENABLED`                             | `true`     | **Sign-in with another device**                                                                                           |
+
+### Email
+
+| Variable                | Default    | Setting                                                                 |
+| ----------------------- | ---------- | ----------------------------------------------------------------------- |
+| `SMTP_ENABLED`          | `false`    | Turns emails on (**Enable emails…**); needs `SMTP_HOST` and `SMTP_FROM` |
+| `SMTP_HOST`             | none       | **Host**                                                                |
+| `SMTP_PORT`             | none       | **Port**                                                                |
+| `SMTP_FROM`             | none       | **From address**                                                        |
+| `SMTP_USER`             | none       | **Username**                                                            |
+| `SMTP_PASSWORD`         | none       | **Password**, never written to the database when it comes from here     |
+| `SMTP_TLS`              | `none`     | **Encryption**: `none`, `starttls` or `tls`                             |
+| `SMTP_SKIP_CERT_VERIFY` | `false`    | **Skip certificate verification**                                       |
+| `REQUIRE_USER_EMAIL`    | `true`     | **Require an email address**                                            |
+| `EMAIL_VERIFICATION`    | `disabled` | **Email verification**: `disabled`, `optional` or `required`            |
+| `EMAILS_VERIFIED`       | `false`    | **Treat new addresses as verified**                                     |
+
+Setting up the mail server itself is on [Email](/docs/configuration/email).
+
+### LDAP
+
+| Variable                                 | Default                      | Setting                                                                  |
+| ---------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ |
+| `LDAP_ENABLED`                           | `false`                      | Turns LDAP on (**Enable LDAP…**)                                         |
+| `LDAP_URL`                               | none                         | **Server URL**                                                           |
+| `LDAP_BIND_DN`                           | none                         | **Bind DN**                                                              |
+| `LDAP_BIND_PASSWORD`                     | none                         | **Bind password**, never written to the database when it comes from here |
+| `LDAP_BASE`                              | none                         | **Base DN**                                                              |
+| `LDAP_SKIP_CERT_VERIFY`                  | `false`                      | **Skip certificate verification**                                        |
+| `LDAP_USER_SEARCH_FILTER`                | `(objectClass=person)`       | **User search filter**                                                   |
+| `LDAP_USER_GROUP_SEARCH_FILTER`          | `(objectClass=groupOfNames)` | **Group search filter**                                                  |
+| `LDAP_SOFT_DELETE_USERS`                 | `true`                       | **Keep people removed from LDAP**                                        |
+| `LDAP_ALLOW_PROFILE_PICTURE_OVERRIDE`    | `false`                      | **Allow profile picture override**                                       |
+| `LDAP_ATTRIBUTE_USER_UNIQUE_IDENTIFIER`  | none                         | Attribute for **User ID**                                                |
+| `LDAP_ATTRIBUTE_USER_USERNAME`           | none                         | Attribute for **Username**                                               |
+| `LDAP_ATTRIBUTE_USER_EMAIL`              | none                         | Attribute for **Email**                                                  |
+| `LDAP_ATTRIBUTE_USER_FIRST_NAME`         | none                         | Attribute for **First name**                                             |
+| `LDAP_ATTRIBUTE_USER_LAST_NAME`          | none                         | Attribute for **Last name**                                              |
+| `LDAP_ATTRIBUTE_USER_DISPLAY_NAME`       | `cn`                         | Attribute for **Display name**                                           |
+| `LDAP_ATTRIBUTE_USER_PROFILE_PICTURE`    | none                         | Attribute for **Profile picture**                                        |
+| `LDAP_ATTRIBUTE_USER_LANGUAGE`           | `preferredLanguage`          | Attribute for **Language**                                               |
+| `LDAP_ATTRIBUTE_GROUP_MEMBER`            | `member`                     | Attribute for **Group members**                                          |
+| `LDAP_ATTRIBUTE_GROUP_UNIQUE_IDENTIFIER` | none                         | Attribute for **Group ID**                                               |
+| `LDAP_ATTRIBUTE_GROUP_NAME`              | none                         | Attribute for **Group name**                                             |
+| `LDAP_ADMIN_GROUP_NAME`                  | none                         | **Admin group**                                                          |
+
+### OIDC
+
+| Variable                         | Default | Setting                                                             |
+| -------------------------------- | ------- | ------------------------------------------------------------------- |
+| `AUTO_CREATE_OIDC_CLIENT_SECRET` | `true`  | **Create a secret for new clients**                                 |
+| `CIMD_URL_ALLOWLIST`             | `[]`    | **Allowed metadata document URLs**, as a JSON array of URL patterns |
+
+### Appearance
+
+| Variable     | Default | Setting                                           |
+| ------------ | ------- | ------------------------------------------------- |
+| `APPEARANCE` | `{}`    | The whole tab except the images, as a JSON object |
+
+Logos, backgrounds and the other images are uploads, so no variable sets them.
+What each option does is on [Appearance](/docs/configuration/appearance).

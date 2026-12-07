@@ -1,0 +1,51 @@
+---
+// A short looping recording of Pocket ID in the reader's theme, from public/video/<name>-desktop-<theme>.mp4 and the matching -phone files on narrow screens
+// The first frame is a .webp next to each video, which stays as a still image for readers who prefer reduced motion
+import { card, figcaption } from './figure';
+
+interface Props {
+	name: string;
+	alt: string;
+	caption?: string;
+}
+const { name, alt, caption } = Astro.props;
+---
+
+<figure class={card}>
+	<picture>
+		<source media="(max-width: 47.99rem)" srcset={`/video/${name}-phone-light.webp`} data-clip-theme="light" />
+		<img src={`/video/${name}-desktop-light.webp`} alt={alt} class="clip-still block h-auto w-full" data-clip-still />
+	</picture>
+	<video class="clip-video hidden h-auto w-full" data-clip={name} muted loop playsinline aria-label={alt}></video>
+	{caption && <figcaption class={figcaption}>{caption}</figcaption>}
+</figure>
+
+<script>
+	// Picks the recording for the theme and width, swaps it when either changes, and never loads one under reduced motion
+	const wide = window.matchMedia('(min-width: 48rem)');
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const update = () => {
+		const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+		const size = wide.matches ? 'desktop' : 'phone';
+		for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-clip]')) {
+			const figure = video.closest('figure');
+			const img = figure?.querySelector<HTMLImageElement>('[data-clip-still]');
+			const source = figure?.querySelector<HTMLSourceElement>('source[data-clip-theme]');
+			const base = `/video/${video.dataset.clip}`;
+			if (img) img.src = `${base}-desktop-${theme}.webp`;
+			if (source) source.srcset = `${base}-phone-${theme}.webp`;
+			if (still.matches) continue;
+			const src = `${base}-${size}-${theme}.mp4`;
+			if (video.getAttribute('src') !== src) {
+				video.poster = `${base}-${size}-${theme}.webp`;
+				video.src = src;
+				video.play().catch(() => {});
+			}
+			video.classList.remove('hidden');
+			img?.closest('picture')?.classList.add('hidden');
+		}
+	};
+	update();
+	wide.addEventListener('change', update);
+	new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>

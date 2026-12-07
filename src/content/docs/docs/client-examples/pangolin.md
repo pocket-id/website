@@ -27,8 +27,8 @@ Pangolin shows the ID for `<identity-provider-id>` only after you create the ide
    - **OAuth2/OIDC Configuration**
      - **Client ID**: the **Client ID** from Pocket ID.
      - **Client Secret**: the **Client secret** from Pocket ID.
-     - **Authorization URL**: the **Authorization URL** from Pocket ID.
-     - **Token URL**: the **Token URL** from Pocket ID.
+     - **Authorization URL**: the **Authorization** from Pocket ID.
+     - **Token URL**: the **Token** from Pocket ID.
    - **Token Configuration**
      - **Identifier Path**: one of `email`, `preferred_username` or `sub` (Advanced)
      - **Email Path**: `email`
@@ -46,8 +46,8 @@ Once you have created a user, sign out of Pangolin and sign in with Pocket ID to
 
 See [Pangolin's docs on auto provisioning](https://docs.pangolin.net/manage/identity-providers/auto-provisioning) for more advanced setups.
 
-1. In Pocket ID, open **Administration → User Groups**, click **Add Group** and create a group:
-   - **Friendly Name**: `Admin` (or anything you want)
+1. In Pocket ID, open **Administration → Groups**, click **Add group** and create a group:
+   - **Friendly name**: `Admin` (or anything you want)
    - **Name**: `admin` (or anything you want)
 2. Add the desired admin users to the group.
 3. In Pangolin, under **Server Admin → Identity Providers**, edit the Pocket ID provider and make sure **Auto Provision Users** is enabled and the **Scopes** include `groups`.

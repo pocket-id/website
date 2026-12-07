@@ -16,12 +16,12 @@ OpenCloud enforces a few constraints on external OIDC providers:
   There are no confidential clients.
 - Desktop and mobile clients use **predefined, hardcoded `client_id` values** (`OpenCloudDesktop`, `OpenCloudAndroid`, `OpenCloudIOS`).
   These must be registered in Pocket ID with those exact IDs; see [Create the desktop and mobile clients](#create-the-desktop-and-mobile-clients).
-- The provider must include a **role claim** in the access token.
+- The provider must include a **role claim** in the userinfo response.
   OpenCloud maps claim values to its internal roles (`opencloudAdmin`, `opencloudSpaceAdmin`, `opencloudUser`, `opencloudGuest`).
 
 ## Create groups in Pocket ID
 
-In Pocket ID, open **Administration → User Groups** and click **Add Group** to create the following four groups.
+In Pocket ID, open **Administration → Groups** and click **Add group** to create the following four groups.
 They are used both for access control and role assignment.
 
 | Name | Purpose |
@@ -31,8 +31,8 @@ They are used both for access control and role assignment.
 | `opencloud_users` | Maps to the `opencloudUser` role |
 | `opencloud_guests` | Maps to the `opencloudGuest` role |
 
-After creating each group, open it and go to **Custom Claims**.
-Add a claim with the key `opencloud_role` and the value from the table below:
+Turn on **Custom claims** under **Administration → Configuration → Features**.
+Then open each group, go to its **Custom claims** tab and add a claim with the key `opencloud_role` and the value from the table below:
 
 | Group | Claim key | Claim value |
 |---|---|---|
@@ -48,17 +48,20 @@ Users without a group can authenticate but receive an error inside OpenCloud.
 
 This is the client for the OpenCloud web frontend.
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `OpenCloud`, choose **Public Client** as the client type and add the callback URLs:
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `OpenCloud`, pick **Public** as the **Client type** and enter `https://opencloud.example.com/` as the **Callback URL**.
+3. Click **Create client** and copy the **Client ID** (a UUID).
+   You need it to [configure OpenCloud](#configure-opencloud).
+4. Under **Redirects**, add the other callback URLs to **Callback URLs**:
    ```
-   https://opencloud.example.com/
    https://opencloud.example.com/oidc-callback.html
    https://opencloud.example.com/oidc-silent-redirect.html
    ```
-3. Click **Create** and copy the **Client ID** (a UUID).
-   You need it to [configure OpenCloud](#configure-opencloud).
-4. On the client's **General** tab, add `https://opencloud.example.com` under **Logout Callback URLs**, turn on **PKCE** and save.
-5. On the client's **Access** tab, select the four OpenCloud groups under **Allowed User Groups**.
+5. Open **Advanced** and add `https://opencloud.example.com` to **Logout callback URLs** under **Sign-out**.
+6. Click **Save**.
+7. On the **Access** tab, tick the four OpenCloud groups under **Allowed groups** and click **Save**.
+
+Public clients always use PKCE, so there is nothing to turn on.
 
 **No client secret is needed.**
 OpenCloud's web frontend is a public SPA and never sends a `client_secret`.
@@ -70,34 +73,28 @@ You must register clients in Pocket ID with those exact IDs instead of the auto-
 
 ### Desktop
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `OpenCloud Desktop`, choose **Public Client** as the client type and add the callback URLs:
-   ```
-   http://127.0.0.1
-   http://localhost
-   ```
-3. Click **Set custom client ID** and enter `OpenCloudDesktop`.
-4. Click **Create**.
-5. On the client's **General** tab, turn on **PKCE** and save.
-6. On the client's **Access** tab, select the four OpenCloud groups under **Allowed User Groups**.
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `OpenCloud Desktop`, pick **Public** as the **Client type** and enter `http://127.0.0.1` as the **Callback URL**.
+3. Click **Set a custom client ID** and enter `OpenCloudDesktop`.
+4. Click **Create client**.
+5. Under **Redirects**, add `http://localhost` to **Callback URLs** and click **Save**.
+6. On the **Access** tab, tick the four OpenCloud groups under **Allowed groups** and click **Save**.
 
 ### Android
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `OpenCloud Android`, choose **Public Client** as the client type and add the callback URL `oc://android.opencloud.eu`.
-3. Click **Set custom client ID** and enter `OpenCloudAndroid`.
-4. Click **Create**.
-5. On the client's **General** tab, turn on **PKCE** and save.
-6. On the client's **Access** tab, select the four OpenCloud groups under **Allowed User Groups**.
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `OpenCloud Android`, pick **Public** as the **Client type** and enter `oc://android.opencloud.eu` as the **Callback URL**.
+3. Click **Set a custom client ID** and enter `OpenCloudAndroid`.
+4. Click **Create client**.
+5. On the **Access** tab, tick the four OpenCloud groups under **Allowed groups** and click **Save**.
 
 ### iOS
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `OpenCloud iOS`, choose **Public Client** as the client type and add the callback URL `oc://ios.opencloud.eu`.
-3. Click **Set custom client ID** and enter `OpenCloudIOS`.
-4. Click **Create**.
-5. On the client's **General** tab, turn on **PKCE** and save.
-6. On the client's **Access** tab, select the four OpenCloud groups under **Allowed User Groups**.
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `OpenCloud iOS`, pick **Public** as the **Client type** and enter `oc://ios.opencloud.eu` as the **Callback URL**.
+3. Click **Set a custom client ID** and enter `OpenCloudIOS`.
+4. Click **Create client**.
+5. On the **Access** tab, tick the four OpenCloud groups under **Allowed groups** and click **Save**.
 
 ## Configure OpenCloud
 
@@ -163,7 +160,7 @@ directives:
 ### "Logging you in — Please wait, you are being redirected" (stuck)
 
 The OIDC callback is reached, but the token exchange fails silently.
-**Verify that the Pocket ID client has both Public Client and PKCE turned on.**
+**Verify that the Pocket ID client's Client type is Public, which always uses PKCE.**
 A confidential client without PKCE causes the redirect to complete but the code exchange to fail, because the browser never sends a `client_secret`.
 
 ### "This could be because of a routine safety log out, or because your account is either inactive or not yet authorized for use"

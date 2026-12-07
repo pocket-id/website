@@ -1,5 +1,5 @@
 ---
-// The landing page's footer, with the mark, the license and a few places people look for next
+// The footer closes the page with one more gray tray: the mark, the license and a few places people look for next
 import Logo from '../brand/Logo.astro';
 
 const links = [
@@ -10,27 +10,33 @@ const links = [
 ];
 ---
 
-<footer class="border-t border-hairline">
-	<div class="mx-auto flex max-w-[76rem] flex-col gap-6 px-5 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-			<a href="/" class="inline-flex items-center gap-2.5 text-fg no-underline">
-				<Logo class="h-6 w-auto" />
-				<span class="font-display text-[1.25rem] leading-none">Pocket ID</span>
-			</a>
-			<p class="m-0 text-xs text-gray-3">Open source under the BSD 2-Clause license.</p>
+<footer class="mx-auto max-w-[108rem] px-[clamp(0.5rem,1.2vw,1.25rem)] pb-[clamp(0.5rem,1.2vw,1.25rem)]">
+	<div class="rounded-[clamp(1.5rem,3vw,2.5rem)] bg-tray px-6 py-10 sm:px-10 sm:py-12">
+		<div class="mx-auto flex max-w-[73rem] flex-col gap-8 md:flex-row md:items-end md:justify-between">
+			<div>
+				<a href="/" class="inline-flex items-center gap-2.5 rounded-full text-ink">
+					<Logo class="h-7 w-auto" />
+					<span class="font-display text-2xl leading-none">Pocket ID</span>
+				</a>
+				<p class="mt-4 text-sm text-ink-muted">Open source under the BSD 2-Clause license.</p>
+				<p class="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted">
+					<img src="/img/landing/oidc-certified.webp" alt="" width="46" height="24" class="h-6 w-auto rounded-sm" />
+					OpenID Connect Certified™
+				</p>
+			</div>
+			<nav aria-label="Footer">
+				<ul class="flex flex-wrap gap-x-7 gap-y-2">
+					{
+						links.map((l) => (
+							<li>
+								<a class="text-sm font-medium text-ink-muted transition-colors hover:text-ink" href={l.href}>
+									{l.text}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
 		</div>
-		<nav aria-label="Footer">
-			<ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
-				{
-					links.map((l) => (
-						<li class="m-0">
-							<a class="text-sm text-gray-3 no-underline transition-colors hover:text-fg" href={l.href}>
-								{l.text}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</nav>
 	</div>
 </footer>

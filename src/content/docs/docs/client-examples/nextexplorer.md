@@ -1,17 +1,17 @@
 ---
 title: nextExplorer
 description: Sign in to the nextExplorer file manager with Pocket ID.
+client:
+  callbackUrls:
+    - https://nextexplorer.example.com/callback
+  values:
+    - clientId
+    - clientSecret
 ---
 
-Replace `id.example.com` with the domain of your Pocket ID instance.
+Replace `nextexplorer.example.com` with the domain of your nextExplorer instance and `id.example.com` with the domain of your Pocket ID instance.
 
-## Create the client in Pocket ID
-
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `nextExplorer`.
-3. Click **Create** and copy the **Client ID** and the **Client secret**.
-   The client secret is only shown once.
-4. On the client's **Access** tab, select the groups that may sign in under **Allowed User Groups**, or choose **All Users**.
+::create-client
 
 ## Configure nextExplorer
 

@@ -1,62 +1,184 @@
 ---
 title: LDAP
-seoTitle: Sync users and groups from LDAP to Pocket ID
-description: Sync users and groups from lldap, OpenLDAP, Active Directory or another LDAP server, set up in the admin UI or with environment variables.
+description: Sync people and groups from your LDAP directory into Pocket ID.
+seoTitle: Sync users and groups from LDAP
 ---
 
+import { Steps } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
+import Flow from '../../../../components/diagrams/Flow.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
 
-Pocket ID can sync users and groups from an LDAP server, such as lldap, OpenLDAP or Active Directory.
-The sync only reads from LDAP: users still sign in with passkeys, and Pocket ID doesn't serve LDAP to other apps.
+If your people already live in lldap or another LDAP directory, there's no need to add them twice.
+Pocket ID reads them from there and keeps up with changes on its own.
 
-- Pocket ID syncs a few seconds after it starts and then every hour, and **Sync now** starts one right away.
-- Synced users and groups are read-only in Pocket ID, so change them in LDAP.
-- By default, users who disappear from LDAP are disabled rather than deleted, which **Keep disabled users from LDAP** controls.
+<Flow
+	caption="People and groups go one way: from the directory into Pocket ID, which signs them in to your apps"
+	nodes={[
+		{ id: 'dir', title: 'LDAP directory', sub: 'lldap, OpenLDAP…' },
+		{ id: 'pid', title: 'Pocket ID', sub: 'users and groups', tone: 'key' },
+		{ id: 'apps', title: 'Your apps', sub: 'Immich, Jellyfin…' }
+	]}
+	edges={[
+		{ from: 'dir', to: 'pid', label: 'hourly sync', key: true },
+		{ from: 'pid', to: 'apps', label: 'sign-in' }
+	]}
+/>
+
+The sync only reads, and nothing is ever written back.
+There's one directory per Pocket ID.
+
+## People still sign in with passkeys
+
+Pocket ID never asks the directory for anyone's password, only who exists and which groups they're in.
+So a synced person signs in with a passkey, like everyone else.
+For the first sign-in, [give them a login code](/docs/setup/user-management#add-someone-yourself) and they add a passkey from there.
 
 ## Set up LDAP in the admin UI
 
-Open **Application Configuration → LDAP**, fill in the connection and the attribute mapping, and click **Enable**.
+LDAP is an [optional feature](/docs/configuration/features), so its tab stays hidden until you turn it on.
 
-<Screenshot name="ldap" alt="The LDAP settings with the LDAP URL, bind DN, bind password, base DN and search filters" />
+<Screenshot name="ldap" alt="The LDAP tab with the Status card showing Not connected and an Enable LDAP… button, above the Connection card with Server URL, Bind DN, Bind password, Base DN and Skip certificate verification" />
 
-| Setting | Example | Description |
+<Steps>
+
+1. Go to **Administration → Configuration → Features** and switch on **LDAP** under **Directory**.
+   It takes effect at once, without a save button.
+
+2. Open the new **Administration → Configuration → LDAP** tab.
+
+3. In **Connection**, fill in **Server URL** (`ldap://` or `ldaps://`), **Bind DN**, **Bind password** and **Base DN**.
+   A read-only service account is enough for the bind.
+
+4. Look over **Search**.
+   **User search filter** starts at `(objectClass=person)` and **Group search filter** at `(objectClass=groupOfNames)`.
+   Change them only if your directory uses other object classes.
+
+5. Fill in **Attribute mapping**, using the [table below](#map-the-attributes).
+
+6. In the **Status** card, click **Enable LDAP…** and confirm with **Enable LDAP**.
+
+</Steps>
+
+Pocket ID saves the settings and runs the first sync right away.
+You'll see *LDAP enabled and synced*, and the badge turns from **Not connected** to **Connected**.
+
+### Map the attributes
+
+The mapping tells Pocket ID which LDAP attribute holds what.
+The form's placeholders show the usual OpenLDAP names, and the middle column has the ones for lldap.
+
+| Pocket ID field | lldap | Notes |
 | --- | --- | --- |
-| **LDAP URL** | `ldaps://ldap.example.com:636` | The server's URL with its port |
-| **LDAP Bind DN** | `cn=pocket-id,ou=services,dc=example,dc=com` | The account Pocket ID searches LDAP with |
-| **LDAP Bind Password** | | That account's password |
-| **LDAP Base DN** | `dc=example,dc=com` | Where the search for users and groups starts |
-| **User Search Filter** | `(objectClass=person)` | Which entries are users |
-| **Groups Search Filter** | `(objectClass=groupOfNames)` | Which entries are groups |
+| **User ID** | `uuid` | Required, and must never change. A binary ID like Active Directory's `objectGUID` is turned into a UUID. |
+| **Username** | `uid` | Required. Letters, digits and `_ . @ -`, up to 50 characters. |
+| **Email** | `mail` | Required. Synced addresses count as verified. |
+| **First name** | `givenName` | Required. |
+| **Last name** | `sn` | |
+| **Display name** | `cn` (default) | Falls back to first and last name when empty. |
+| **Profile picture** | | A URL, binary or base64 image. A downloaded picture can be up to 2 MB, and a URL on your own network needs `OUTBOUND_ALLOWED_HOSTS_LDAP_PICTURE=private`. |
+| **Language** | | Default `preferredLanguage`. Only used until the person picks a language in Pocket ID. |
+| **Group members** | `member` (default) | Full DNs work, and so do bare usernames like posixGroup's `memberUid`. |
+| **Group ID** | `uuid` | Required, and must never change. |
+| **Group name** | `uid` | Required. |
+| **Admin group** | | The *name* of a group, like `pocketid_admins`. Its members become Pocket ID admins. |
 
-Under **Attribute Mapping**, map the LDAP attributes to Pocket ID's fields:
+Admin rights of synced people come only from **Admin group**, checked on every sync.
+Leave it empty and no synced person can be an admin, so keep a local admin account or fill it in before you enable LDAP.
 
-| Setting | Example | Description |
-| --- | --- | --- |
-| **User Unique Identifier Attribute** | `entryUUID`, `objectGUID` in AD | Identifies a user across syncs, so its value must never change |
-| **Username Attribute** | `uid`, `sAMAccountName` in AD | The username |
-| **User Mail Attribute** | `mail` | The email address |
-| **User First Name Attribute** | `givenName` | The first name |
-| **User Last Name Attribute** | `sn` | The last name |
-| **Display Name Attribute** | `cn` | The display name, `cn` by default |
-| **User Profile Picture Attribute** | `jpegPhoto` | A URL, binary image or base64 image |
-| **Group Members Attribute** | `member` | The attribute that lists a group's members |
-| **Group Unique Identifier Attribute** | `entryUUID` | Identifies a group across syncs, so its value must never change |
-| **Group RDN Attribute** | `cn` | The group's name, as used in its DN |
-| **Admin Group Name** | `pocket-id-admins` | Members of this group become Pocket ID admins |
+### Or set it with environment variables
 
-## Set up LDAP with environment variables
+Every LDAP setting has an environment variable, and a value set there locks the field in the admin UI.
+Here's the lldap setup from above:
 
-To keep the configuration in files, set `UI_CONFIG_DISABLED=true` and the `LDAP_*` variables from [Environment variables](/docs/configuration/environment-variables#overriding-the-ui-configuration), with `LDAP_ENABLED=true`.
-With the UI configuration disabled, every setting of **Application Configuration** comes from the environment.
+```env title=".env"
+LDAP_ENABLED=true
+LDAP_URL=ldap://lldap:3890
+LDAP_BIND_DN=uid=pocketid,ou=people,dc=example,dc=com
+LDAP_BIND_PASSWORD=change-me
+LDAP_BASE=dc=example,dc=com
+LDAP_ATTRIBUTE_USER_UNIQUE_IDENTIFIER=uuid
+LDAP_ATTRIBUTE_USER_USERNAME=uid
+LDAP_ATTRIBUTE_USER_EMAIL=mail
+LDAP_ATTRIBUTE_USER_FIRST_NAME=givenName
+LDAP_ATTRIBUTE_USER_LAST_NAME=sn
+LDAP_ATTRIBUTE_GROUP_UNIQUE_IDENTIFIER=uuid
+LDAP_ATTRIBUTE_GROUP_NAME=uid
+LDAP_ADMIN_GROUP_NAME=pocketid_admins
+```
 
-Since nobody has a passkey yet when you start this way, sign in as an admin from LDAP with a login code:
+`LDAP_ENABLED=true` shows the **LDAP** tab by itself, and the first sync runs a few seconds after Pocket ID starts.
+The password can come from a file with `LDAP_BIND_PASSWORD_FILE` instead.
+The rest are in [Environment variables](/docs/configuration/environment-variables).
 
-1. Make sure at least one user is in the group from `LDAP_ADMIN_GROUP_NAME`.
-2. Start Pocket ID and wait for `LDAP sync completed` in its logs.
-3. Create a login code for that user and open the link it prints:
+:::caution[No setup page while LDAP is on]
+On a brand-new instance with LDAP enabled, the page for creating the first admin stays closed, because the first admin comes from the directory.
+Put yourself in the admin group, create a sign-in link with `pocket-id one-time-access-token <username>` on the [command line](/docs/reference/cli#one-time-access-token), and add a passkey once you're in.
+:::
 
-   ```bash
-   docker compose exec pocket-id /app/pocket-id one-time-access-token <username or email>
-   ```
+## What synced people can change
 
-4. Add a passkey on your account page.
+Synced people and groups carry an **LDAP** badge, and the directory owns most of what's on them.
+
+| What | Who changes it |
+| --- | --- |
+| Name, username and email | The directory. The profile says *Managed by LDAP. Changes come from your directory.* |
+| Admin rights | The **Admin group** |
+| Group members | The directory |
+| Profile picture | The directory, unless **Allow profile picture override** is on. Then it's set in Pocket ID instead. |
+| Language | The person. Until they pick one, the directory's value is used. |
+| Passkeys | The person and admins, like on any account |
+| A group's **Allowed clients** and **Custom claims** | Admins, in Pocket ID |
+
+That last row is the handy one.
+Limit an OIDC client to an LDAP group under [Who can sign in](/docs/setup/connect-an-app#who-can-sign-in), and the directory decides who gets in.
+
+## When someone leaves the directory
+
+Someone leaves when the search stops returning them: deleted, moved out of the **Base DN**, or no longer matching the filter.
+What happens next depends on **Keep people removed from LDAP** in the **Synced people** card.
+
+<Options>
+	<Option title="Keep" tag="Default" when="people may come back, or you'd rather delete by hand.">
+		The account is disabled. If they come back with the same **User ID**, the next sync turns it on again, passkeys and all.
+	</Option>
+	<Option title="Delete" when="gone should mean gone.">
+		The account is deleted, passkeys included. If they come back, they start over as a new user.
+	</Option>
+</Options>
+
+Groups don't get that choice.
+A group that leaves the directory is deleted, along with the app access and custom claims you set on it.
+Local users and groups are never touched.
+
+:::caution[Check a filter before you change it]
+Pocket ID can't tell a typo from a real departure.
+If a changed filter or **Base DN** matches nobody, everyone it used to match is treated as gone, and deleted groups lose their app access for good.
+:::
+
+## How often it syncs
+
+- Right away when you enable LDAP, and whenever you click **Sync now**.
+- Every hour after that. The interval is fixed, and a restart doesn't trigger an extra sync.
+
+If you also use [SCIM provisioning](/docs/configuration/scim), each LDAP sync schedules a SCIM sync, so directory changes reach those apps too.
+
+## When something's off
+
+The **Status** badge only shows syncs you started on that page.
+A failed hourly sync only shows up in the server log, as `LDAP sync failed, will try again on the next run`.
+
+| What you see | What to check |
+| --- | --- |
+| **Last sync failed** with *An unknown error occurred* | The connection, bind or search failed. The server log has the real reason. |
+| Someone is missing | Look for a log line starting with *Skipping*. Usual causes: no **User ID**, a username Pocket ID doesn't accept, or a local account that already has that username. Rename or delete the local one first. |
+| Groups have no members | **Group members**, and whether those people match the **User search filter** |
+| Nobody is an admin | **Admin group** is empty, or that group doesn't match the **Group search filter** |
+| *Enter the password again when you change the server* | You changed **Server URL**. Type the **Bind password** again, so the stored one isn't sent to a new server. |
+
+## Turn LDAP off
+
+Click **Disable LDAP…** in the **Status** card and confirm with **Disable LDAP**.
+Nothing is deleted: people and groups from LDAP stay and become editable in Pocket ID.
+The settings stay too, so turning it back on picks up the same people.

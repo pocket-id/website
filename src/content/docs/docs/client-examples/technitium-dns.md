@@ -36,7 +36,7 @@ Technitium DNS SSO has the following characteristics:
 
 ## Create groups in Pocket ID
 
-In Pocket ID, open **Administration → User Groups** and click **Add Group** to create the following groups.
+In Pocket ID, open **Administration → Groups** and click **Add group** to create the following groups.
 Use these exact values for **Name**, because they're referenced in the Technitium group map.
 
 | Group name | Maps to Technitium group |
@@ -95,12 +95,12 @@ If the setting is correct but the button is still missing, reload the page or cl
 The user is not a member of any mapped group in Pocket ID.
 Add the user to one of the three Technitium groups (`technitium_admins`, `technitium_dns_admins`, or `technitium_dhcp_admins`).
 
-Also verify that **Allowed User Groups** on the client's **Access** tab in Pocket ID contains those three groups.
+Also verify that **Allowed groups** on the client's **Access** tab in Pocket ID contains those three groups.
 
 ### Authentication fails silently after redirect
 
 The client secret in Pocket ID does not match the one configured in Technitium.
-Add a new secret on the client's **Credentials** tab in Pocket ID with **Add client secret**, then update the Technitium SSO config with the new value.
+Add a new secret on the client's **Credentials** tab in Pocket ID with **Generate secret…**, then update the Technitium SSO config with the new value.
 
 ### Group mapping has no effect (user logs in but gets wrong permissions)
 

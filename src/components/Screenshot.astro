@@ -1,6 +1,7 @@
 ---
 // A screenshot of Pocket ID in the reader's theme, from the light and dark captures in src/assets/screens/<name>-light and -dark, as PNG or JPEG
 // The captures come from scripts/screenshots, which seeds a fresh instance with demo data
+// A narrow capture, like a dialog or a single card, sits centered on a tinted stage instead of being stretched to the column
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { card, figcaption } from './figure';
@@ -9,8 +10,9 @@ interface Props {
 	name: string;
 	alt: string;
 	caption?: string;
+	narrow?: boolean;
 }
-const { name, alt, caption } = Astro.props;
+const { name, alt, caption, narrow } = Astro.props;
 
 // A missing capture fails the build, so a page never ships with a broken image
 const screens = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*.{png,jpg}', { eager: true });
@@ -21,10 +23,15 @@ const pick = (theme: 'light' | 'dark') => {
 };
 const light = pick('light');
 const dark = pick('dark');
+const sizes = narrow ? '(min-width: 50rem) 28rem, 100vw' : '(min-width: 50rem) 46rem, 100vw';
+const widths = narrow ? [560, 1120] : [800, 1600];
+const img = narrow ? 'mx-auto block h-auto w-full max-w-[28rem]' : 'block h-auto w-full';
 ---
 
 <figure class={card}>
-	<Image src={light} alt={alt} class="block h-auto w-full dark:hidden" widths={[800, 1600]} sizes="(min-width: 50rem) 46rem, 100vw" />
-	<Image src={dark} alt={alt} class="block h-auto w-full light:hidden" widths={[800, 1600]} sizes="(min-width: 50rem) 46rem, 100vw" />
+	<div class={narrow ? 'bg-dg-zone px-4 py-6 sm:px-8' : undefined}>
+		<Image src={light} alt={alt} class:list={[img, 'dark:hidden']} widths={widths} sizes={sizes} />
+		<Image src={dark} alt={alt} class:list={[img, 'light:hidden']} widths={widths} sizes={sizes} />
+	</div>
 	{caption && <figcaption class={figcaption}>{caption}</figcaption>}
 </figure>

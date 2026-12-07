@@ -1,0 +1,290 @@
+---
+title: Common issues
+description: The errors people run into most, what causes each one and how to fix it.
+seoTitle: Pocket ID troubleshooting – common errors and how to fix them
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Search this page for the message you're seeing.
+Messages in `code` come from the server log, the others show up in the browser.
+
+## Find the real error first
+
+Some causes never reach the browser, only the log:
+
+```bash
+docker compose logs pocket-id
+```
+
+Set `LOG_LEVEL=debug` for more detail.
+When someone else hits an error, ask for the `X-Request-ID` header from their browser's network tab and search the log for it.
+
+:::tip[No shell in the container]
+The default image has no shell, so `docker compose exec pocket-id sh` won't work.
+Commands still run with the full path: `docker compose exec pocket-id /app/pocket-id <command>`.
+If you really need a shell, every release also has a `-debian` tag, like `v3-debian`.
+:::
+
+## Pocket ID won't start
+
+The container restarts in a loop, and the reason is in the last lines of the log.
+
+### `ENCRYPTION_KEY must be at least 16 bytes long`
+
+The variable never reached the container, or it's too short.
+Portainer stacks, Unraid templates and an `.env` file next to a different compose file are the usual suspects.
+Any random string of 16 bytes or more works, like the output of `openssl rand -base64 32`.
+
+### `APP_URL is not a valid URL` or `APP_URL must not contain a path`
+
+`APP_URL` (or `INTERNAL_APP_URL`) is missing its scheme, like `id.example.com`, or points below a path, like `https://example.com/auth`.
+
+Use the bare address with its scheme, like `https://id.example.com`.
+Pocket ID can't run under a path, so give it its own subdomain.
+
+### `DB_CONNECTION_STRING must be the folder of the SQLite databases instead of a database file`
+
+A connection string from v2 still points at the SQLite file itself.
+Point it at the folder, or drop the variable if the database sits in the default data folder, see [Upgrade to v3](/docs/setup/upgrade-to-v3).
+
+### `the SQLite database folder … isn't writable by user 65532:65532`
+
+The v3 image runs as user `65532:65532` and no longer changes the owner of mounted folders, so a bind mount like `./data:/app/data` keeps its owner from the host.
+
+Run `sudo chown -R 65532:65532 ./data`, or run Pocket ID as the folder's owner with `user:` in your compose file.
+`PUID` and `PGID` don't do anything in v3.
+
+### `it appears that there's already one instance of Pocket ID running`
+
+Another Pocket ID uses the same database, or the last one crashed less than 90 seconds ago and still looks alive.
+
+Stop the other instance, or after a crash, give it 90 seconds.
+Don't set `HA_ENABLED` for this.
+
+### Pocket ID is starting
+
+Pocket ID isn't ready yet, for example during a database migration after an update.
+Wait a moment and reload.
+
+### A critical error occurred
+
+The page couldn't load its configuration from the server.
+The browser console has the reason and a request ID to look up in the server log.
+
+## Passkeys
+
+Passkeys are tied to `APP_URL`, so the address in the browser has to match it exactly: same scheme, same host, same port.
+Most of the errors below come down to that one rule.
+
+### An unknown error occurred
+
+Pocket ID is open over plain `http://` on something other than `localhost`, and browsers turn passkeys off outside HTTPS.
+
+Put Pocket ID [behind HTTPS](/docs/setup/reverse-proxy) and set `APP_URL` to the `https://` address.
+
+### Passkeys can’t be used on the configured domain
+
+Pocket ID is open by IP address, like `https://192.168.1.5`, and passkeys need a domain name.
+Give Pocket ID one and set `APP_URL` to it.
+
+### Passkeys aren’t configured correctly for this domain
+
+The hostname in the browser isn't the one in `APP_URL`, often because `APP_URL` was never set or the domain changed.
+
+Set `APP_URL` to the address people actually type, and restart.
+After a domain change, everyone has to add a new passkey.
+
+### We couldn't verify your passkey
+
+Or, when adding a passkey, *We couldn't process the response from your passkey*.
+If the log shows `Error validating origin`, the hostname matches but the scheme or port doesn't, like `https://id.example.com:8443` while `APP_URL` has no port.
+
+Put the port in `APP_URL`, or serve Pocket ID on port 443 through your reverse proxy.
+
+### Your passkey couldn’t verify you
+
+**User verification** is set to **Required**, which is the default, and the security key has no PIN.
+New YubiKeys often don't have one.
+
+Set a FIDO2 PIN on the key, or set **User verification** to **Preferred** under **Administration → Configuration → Sign-in**.
+
+### The passkey prompt was canceled or timed out
+
+Or *The passkey prompt was closed before you finished.*
+The prompt was closed, the authenticator didn't answer, or this device has no passkey for this site.
+
+Try again.
+If one password manager keeps failing, try it on a passkey test site like webauthn.io.
+When it fails there too, the problem isn't Pocket ID.
+
+### Your passkey request has expired
+
+The passkey prompt was open for more than 60 seconds.
+Try again.
+
+### Synced passkeys are not allowed by your administrator
+
+Or a similar message about the passkey type, the authenticator or verified authenticators, when adding a passkey.
+An admin limited which passkeys can be added.
+
+Use a passkey that fits the rules, or relax them under **Administration → Configuration → Sign-in**, see [How people sign in](/docs/guides/sign-in-methods#admin-settings).
+
+### Passkeys can’t be verified right now
+
+**Authenticator verification** is on, and Pocket ID couldn't load the FIDO Alliance data it checks new passkeys against.
+Let the container reach the internet, or turn the setting off.
+
+Lost the only passkey and can't sign in at all? That's [Lost passkey](/docs/troubleshooting/account-recovery).
+
+## Signing in to an app
+
+Most of these show up on Pocket ID's **Sign-in failed** page, a few in the app's error page or its log.
+
+### You're not allowed to access this service
+
+The person isn't in any group that may use this app.
+New OIDC clients start with no allowed groups, so nobody gets in until you choose.
+
+On the client's **Access** tab, under **Who can sign in**, pick **All users**, or **Selected groups** and tick the person's group.
+
+<Screenshot name="oidc-client-allowed-groups" alt="The Who can sign in card on a client's Access tab, with Selected groups chosen and Admins and Family ticked" />
+
+### The redirect_uri '…' is not registered for this client.
+
+The app sent a callback URL that isn't in the client's **Callback URLs**.
+Usually the scheme, port or path is off, or the app builds `http://` URLs because it doesn't know it sits behind a proxy.
+
+Copy the exact URL from the message into **Callback URLs**, or fix the app's public URL setting.
+Patterns are in [Callback URLs](/docs/advanced/callback-url-wildcards).
+
+### The requested OAuth 2.0 Client does not exist.
+
+The client ID in the app is wrong.
+Copy it again from the OIDC client in Pocket ID.
+
+### This app has been disabled by an administrator
+
+Someone disabled the OIDC client.
+Open it and click **Enable client**.
+
+### OIDC interaction not found or expired
+
+Or *This sign-in link is incomplete. Start again from the app.*
+The sign-in started more than an hour ago, or the page came from a bookmark or the browser history.
+
+Start again from the app.
+
+### This client requires PKCE, but the 'code_challenge' parameter is missing.
+
+**PKCE** is on for the client, but the app doesn't use it.
+This error shows up in the app, not in Pocket ID.
+
+Turn PKCE on in the app, or, for a confidential client, turn **PKCE** off in Pocket ID.
+
+### Redirect URL is using an insecure protocol
+
+The callback URL starts with `http://` and points to a host other than localhost or a loopback address.
+Serve the app over HTTPS, or set `ALLOW_INSECURE_CALLBACK_URLS=true`.
+
+### You must verify your email address
+
+**Email verification** is set to **Required**, and this person hasn't confirmed their address yet.
+The **Verify email address** button on the error page takes them to their account to do that.
+
+### The app's log says the issuer doesn't match
+
+The wording depends on the app, like `issuer did not match`.
+The app loads Pocket ID's settings from an internal address, but the issuer in there is always `APP_URL`, and the two have to match.
+
+Give the app the public `APP_URL`, and if its server can't reach that address, add a DNS entry or an `extra_hosts` line.
+
+### Callback URL is invalid
+
+This one comes with **Sign-out failed**.
+The app sent people back to an address that isn't in the client's **Logout callback URLs**, so add it there.
+
+## Email
+
+Only the test email reports a failure in the browser.
+When any other email doesn't arrive, check the log.
+
+### Failed to send test email
+
+Pocket ID couldn't reach the mail server or sign in to it, and the log has the reason after `failed to send email`.
+
+Most often the **Encryption** doesn't match the port: **None** goes with 25, **StartTLS** with 587 and **TLS** with 465.
+After that, check the host and the credentials in [Email](/docs/configuration/email).
+
+### Emails are turned off
+
+That's the default.
+Set up the mail server under **Administration → Configuration → Email** and click **Enable emails…**.
+
+### Check your email, but nothing arrives
+
+The page says this whether or not sending worked, and whether or not the address belongs to an account.
+
+Look for `Failed to send one-time access token email` in the log, and check that the address is the one on the account.
+A person who turned off **Login codes by email** gets an email saying so instead of a code.
+
+### That code didn’t work
+
+The code expired or was already used.
+Codes people email themselves last 15 minutes and only work in the browser that asked for them.
+Ask for a new code in the same browser.
+
+## Sessions and IP addresses
+
+### Signed in, then straight back on the sign-in page
+
+Pocket ID is open over plain `http://` on something other than `localhost`.
+Its cookies are always secure-only, so the browser throws them away.
+
+Serve Pocket ID [over HTTPS](/docs/setup/reverse-proxy).
+
+### You’ve been signed out
+
+The session ended.
+It lasts the **Session duration** from sign-in, one day by default, set under **Administration → Configuration → Sign-in**.
+Without **Stay signed in**, it also ends after 20 minutes of doing nothing, or when the browser closes.
+
+Sign in again in the dialog, and you're back where you were.
+
+### Every audit log entry shows the same IP and “Internal Network”
+
+Pocket ID sees your reverse proxy's address instead of the visitor's.
+
+Set `TRUST_PROXY` to the proxy's address or range, like `TRUST_PROXY=172.18.0.0/16`, as shown in [See your visitors' real IP](/docs/setup/reverse-proxy#see-your-visitors-real-ip).
+
+### Please try again.
+
+Someone hit a rate limit, or a request timed out.
+When lots of people see it at once, they probably share one limit, and `TRUST_PROXY` fixes that as above.
+
+### Couldn’t save. Check your connection.
+
+You see this when saving a big image, like a background image under **Appearance**.
+Your reverse proxy refuses the upload before Pocket ID sees it: nginx stops at 1 MB by default, while Pocket ID takes images of up to 10 MB.
+
+Raise the proxy's limit, in nginx with `client_max_body_size 10m;`.
+
+## Database warnings
+
+### SQLite database on a network drive
+
+The data folder is on NFS, SMB or FUSE, which includes Unraid's `/mnt/user`, and SQLite can corrupt its database there.
+
+Move the data folder to a local disk, like the named volume in the shipped compose file, or switch to PostgreSQL.
+See [Database and storage](/docs/setup/database).
+
+### `database is locked`
+
+SQLite gave up waiting for its database file, usually because of slow storage, a busy host or a network drive.
+Same fix as above: a local disk, or PostgreSQL.
+
+### Database from a newer version
+
+A newer Pocket ID already updated this database, and an older one is running on it now.
+
+Update this instance again, or roll the database back as shown in [Go back to an older version](/docs/setup/upgrading#go-back-to-an-older-version).

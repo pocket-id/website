@@ -1,0 +1,137 @@
+---
+title: SCIM provisioning
+description: Create accounts in an app before people sign in, and remove them again when they leave.
+seoTitle: SCIM provisioning for users and groups
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+Most apps create an account the first time someone signs in through Pocket ID.
+That works, until you want to add someone to a team before they've ever signed in, or someone leaves and their account stays behind.
+With SCIM, Pocket ID tells the app about its people and groups ahead of time, and cleans up after them.
+
+<Flow
+	caption="Pocket ID does the calling: it sends people and groups to the app's SCIM endpoint."
+	nodes={[
+		{ id: 'people', title: 'Users and groups', sub: 'in Pocket ID' },
+		{ id: 'pid', title: 'Pocket ID', sub: 'SCIM client', tone: 'key' },
+		{ id: 'app', title: 'Your app', sub: 'SCIM endpoint', mono: 'app.example.com/scim/v2' }
+	]}
+	edges={[
+		{ from: 'people', to: 'pid' },
+		{ from: 'pid', to: 'app', label: 'SCIM 2.0', key: true }
+	]}
+/>
+
+It's set up per OIDC client.
+Pocket ID is the one sending: it has no SCIM endpoint of its own for other systems to call.
+
+## Before you start
+
+The app needs a SCIM 2.0 API for users and groups.
+Pocket ID uses `GET`, `POST`, `PUT` and `DELETE` on `/Users` and `/Groups`, and never `PATCH` or filters.
+The app's docs tell you its SCIM base URL and how to create a token.
+
+:::danger[Pocket ID takes over the app's accounts]
+Pocket ID matches accounts by its own user ID (`externalId`), not by username or email.
+Accounts you made in the app by hand don't match, so the first sync deletes them and creates new ones for your Pocket ID users.
+Only point SCIM at an app whose accounts you're happy to hand over to Pocket ID.
+:::
+
+## Set it up
+
+<Steps>
+
+1. Go to **Administration → Configuration → Features** and turn on **SCIM provisioning** under **Directory**.
+   With `UI_CONFIG_DISABLED=true`, add `scim` to [`ENABLED_FEATURES`](/docs/configuration/features) instead.
+
+2. In the app, copy its SCIM base URL and create a token.
+
+3. In Pocket ID, go to **Administration → OIDC clients** and open the app's client.
+
+4. On the **Access** tab, check [**Who can sign in**](/docs/setup/connect-an-app#who-can-sign-in).
+   Pocket ID sends exactly those people, so **Selected groups** with no group ticked empties the app.
+
+5. Switch to the **SCIM** tab and enter the **SCIM endpoint**.
+   That's the base URL, like `https://app.example.com/scim/v2`, without `/Users` at the end.
+
+6. Paste the app's token into **SCIM token**, which Pocket ID sends as a bearer token.
+   Leave it empty if the app doesn't use one.
+
+7. Click **Enable provisioning**.
+
+8. Click **Sync now**.
+   Enabling only saves the settings, so nothing reaches the app until the first sync.
+
+</Steps>
+
+<Screenshot
+	name="scim"
+	alt="The SCIM provisioning card of an OIDC client: a Synced badge, Sync now, the endpoint filled in and a saved token"
+	caption="The badge shows the last sync in which everything went through."
+/>
+
+The token is stored encrypted and never shown again.
+To replace it, type a new one over *Saved, enter a new token to replace it*.
+
+## Reaching the app
+
+If the app uses a self-signed certificate, turn on **Skip certificate verification** on the same card.
+It only applies to this one client.
+
+Apps on your LAN, on the same host and on public addresses work out of the box.
+Any other private or reserved address needs [`OUTBOUND_ALLOWED_HOSTS_SCIM`](/docs/configuration/environment-variables#outbound-requests).
+
+## Who and what gets sent
+
+| **Who can sign in** | Users sent | Groups sent |
+| --- | --- | --- |
+| **All users** | Everyone | All groups |
+| **Selected groups** | Members of the allowed groups | Only the allowed groups |
+
+Each user arrives with their username, first and last name, display name, email, and whether the account is active.
+Groups come with their name and members.
+Profile pictures, admin rights, custom claims and passkeys stay in Pocket ID.
+
+## When someone leaves
+
+This is the part SCIM is really for.
+
+| In Pocket ID | In the app |
+| --- | --- |
+| The user is disabled | The account is deactivated (`active: false`) and keeps its profile |
+| The user is deleted | The account is deleted |
+| The user is no longer in an allowed group | The account is deleted |
+| A group is deleted, or is no longer allowed | The group is deleted |
+| The user still has to [verify their email](/docs/configuration/email) | No account yet, and an existing one is deactivated |
+| The OIDC client is disabled | Nothing. Syncing pauses until you enable the client again |
+
+## When it syncs
+
+| Trigger | What happens |
+| --- | --- |
+| **Sync now** | This client syncs right away |
+| A change in Pocket ID | A sync runs 5 minutes after the last change, so a batch of edits becomes one sync |
+| Every hour | Every client with provisioning on syncs, as a safety net |
+
+A change is anything that touches people: a user is created, edited, disabled or deleted, an email gets verified, a group or its members change, or a client's allowed groups change.
+A finished [LDAP sync](/docs/configuration/ldap) counts too, so a change in your directory flows on to your apps.
+
+## When a sync fails
+
+One account the app refuses doesn't stop the rest, but the run as a whole counts as failed.
+
+| What you see | What it means |
+| --- | --- |
+| *SCIM sync failed. Check the server logs for more information.* | **Sync now** didn't fully work. The log line `SCIM request failed` has the app's HTTP status and answer. |
+| The **Synced** date stops moving, or stays at **Never synced** | Background syncs are failing. The log line `SCIM sync failed, will try again on the next run` says why. |
+| *connection to … is blocked because it is a private or reserved address* in the log | Add the endpoint's host to `OUTBOUND_ALLOWED_HOSTS_SCIM`, keeping `private,loopback` in the list. |
+| *Enter the token again when you change the endpoint* | Pocket ID won't send the saved token to a different server, so paste it again. |
+
+## Turn it off
+
+Click **Disable provisioning…** and confirm with **Disable provisioning**.
+Pocket ID stops changing anything in the app, and the accounts it made stay as they are.
+The endpoint, token and certificate switch are kept, so turning it back on is one click.

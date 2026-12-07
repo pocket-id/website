@@ -1,0 +1,100 @@
+---
+title: Client ID metadata documents
+description: Let apps such as MCP clients sign in without you adding them first, by using a URL as their client ID.
+seoTitle: Client ID metadata documents (CIMD) for MCP clients
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Sequence from '../../../../components/diagrams/Sequence.astro';
+
+Normally an app can only sign in after you add it under **OIDC clients**.
+That doesn't work for tools like MCP clients, which talk to a lot of servers.
+So they bring their own registration: the client ID is an https URL, and behind it sits a small JSON document that describes the app.
+
+<Sequence
+	caption="The URL is the client ID, and Pocket ID reads everything else from the document behind it"
+	actors={[
+		{ id: 'app', title: 'The app', sub: 'an MCP client, say' },
+		{ id: 'pid', title: 'Pocket ID', key: true },
+		{ id: 'site', title: "The app's website", sub: 'hosts the document' }
+	]}
+	messages={[
+		{ from: 'app', to: 'pid', label: 'signs in with a URL as client ID', key: true },
+		{ from: 'pid', to: 'pid', label: 'is the URL on the allowlist?' },
+		{ from: 'pid', to: 'site', label: 'fetches the document', key: true },
+		{ from: 'site', to: 'pid', label: 'name, callback URLs, grants', dashed: true },
+		{ from: 'pid', to: 'pid', label: 'user signs in and allows it' },
+		{ from: 'pid', to: 'app', label: 'code, like for any other app' }
+	]}
+/>
+
+Pocket ID follows [draft 03 of the IETF spec](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-03).
+No app gets in until you allow its URL.
+
+## Turn it on
+
+<Steps>
+
+1. Go to **Administration → Configuration → Features** and turn on **Client ID metadata documents**.
+2. Open the **OIDC** tab.
+3. In the **Client ID metadata documents** card, add the app's client ID URL to **Allowed metadata document URLs**.
+4. Click **Save** in the bar at the bottom.
+
+</Steps>
+
+The entries take the same [wildcards as callback URLs](/docs/advanced/callback-url-wildcards).
+Keep them as narrow as you can:
+
+| Entry | Lets in |
+| --- | --- |
+| `https://app.example.com/oauth/client.json` | That one document |
+| `https://app.example.com/**` | Any document on that host |
+| `https://*.example.com/**` | Any document on any subdomain of `example.com`, however deep |
+
+You can also set the list with the `CIMD_URL_ALLOWLIST` [environment variable](/docs/configuration/environment-variables), which locks the field in the UI:
+
+```env title=".env"
+CIMD_URL_ALLOWLIST='["https://app.example.com/**"]'
+```
+
+Pocket ID only fetches documents from public addresses.
+For one on your own network, allow its host with [`OUTBOUND_ALLOWED_HOSTS_CLIENT_METADATA`](/docs/configuration/environment-variables#outbound-requests).
+
+## What people see
+
+Anyone can put any name in a document, so Pocket ID calls the app by its host and warns people on the sign-in and consent screens.
+
+<Screenshot name="consent-metadata-document" alt="The consent screen for an app at app.example.com, with the warning Not registered by your administrator above the requested data" caption="Not registered by your administrator: the warning every metadata document client gets." />
+
+## What you see
+
+The app shows up under **OIDC clients** the first time someone signs in with it, marked **Metadata document**.
+Its name, type and callback URLs come from the document and are read-only, but **Who can sign in**, the logo and most other settings are yours.
+
+Pocket ID caches the document for an hour, or as long as the app's site asks, between a minute and a day.
+**Refresh metadata** in the client's **More actions** menu fetches it right away.
+
+## Let them use Pocket ID's API
+
+A metadata document client gets no access to Pocket ID's own API until you allow it under **Administration → APIs → Pocket ID → Metadata documents**.
+The [MCP server](/docs/guides/mcp#connect-with-oauth) page has the whole setup.
+
+## The risks
+
+Apps you never added can now show up on your sign-in page.
+That's the point, but it opens a few doors:
+
+- **Anyone who controls an allowed URL controls an app.**
+  A wide entry like `https://*.example.com/**` trusts every subdomain and everyone who can publish there.
+- **The app starts open to everyone.**
+  A new metadata document client allows **All users**.
+  Restrict it on its **Access** tab if it shouldn't.
+- **People decide, not you.**
+  Someone who approves a look-alike app hands it what the consent screen lists.
+  The warning only helps if people read it.
+
+:::note
+If a document changes its callback URLs, grant types or client ID, Pocket ID revokes every consent and token people gave that app.
+A new name alone doesn't.
+:::

@@ -1,0 +1,57 @@
+---
+title: Appearance
+description: Give Pocket ID your name, your logo and your colors, for everyone who uses it.
+seoTitle: Customize Pocket ID - logo, colors, layout and sign-in page
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+
+The look lives on one tab: **Administration → Configuration → Appearance**.
+Every change shows up in the preview right away, and nothing reaches other people until you press **Save**.
+
+<Screenshot name="appearance-layout" alt="The Appearance tab with the four layout cards, Backdrop selected, and the live preview beside them" />
+
+## The sign-in page
+
+**Panel**, the default, puts the sign-in on one side and your background image beside it.
+**Card** fills the window with the image and puts a card on top.
+
+<Tabs>
+<TabItem label="Panel">
+
+<Screenshot name="sign-in" alt="The Panel sign-in layout: Sign in to Pocket ID on the left, the mountain background in a rounded frame on the right" />
+
+</TabItem>
+<TabItem label="Card">
+
+<Screenshot name="sign-in-card" alt="The Card sign-in layout: the mountain background fills the window, with the sign-in card centered on top" />
+
+</TabItem>
+</Tabs>
+
+Panel needs a background image and a window at least 1024 px wide, otherwise people get the card.
+
+## Good to know
+
+- **Application name** and **Home page** are on the **General** tab.
+  Set the home page to **My apps** for a start page with all your apps, see [Show the app on My apps](/docs/guides/oidc-clients#show-the-app-on-my-apps).
+- Light and dark colors are set separately.
+  Flip the preview to **Dark** to set the dark ones.
+- **Primary** is adjusted in each mode until button text stays readable, so a very light or very dark pick won't look exactly as chosen.
+- Other browsers may show an old image for about 15 minutes, because images are cached.
+- **Email logo** and **Favicon** can't be reset.
+  To go back to the Pocket ID images, upload them yourself.
+- Everyone sees the same look.
+  People only pick **Light**, **Dark** or **System** for themselves.
+
+## Set it with an environment variable
+
+You can also set the look with the [`APPEARANCE` environment variable](/docs/configuration/environment-variables#appearance), a JSON object.
+Fields you leave out keep their default:
+
+```env title=".env"
+APPEARANCE='{"layout":"classic","signInLayout":"card","primary":"#2563eb"}'
+```
+
+While it's set, the tab shows **Set by an environment variable** and only the **Branding** images stay editable.

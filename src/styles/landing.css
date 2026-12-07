@@ -1,31 +1,296 @@
-/* The landing page lives outside Starlight, so it adds the few base rules that Starlight's reset gives the docs pages */
+/* The landing page: Mobbin's layout in the app's type and grays, with real pieces of the app on the trays */
 @import './global.css';
 
+/* The app's Mono theme: black on white with gray fills, and the inverse in the dark theme */
+:root {
+	--canvas: #ffffff;
+	--tray: #f5f5f5;
+	--stage: #f5f5f5;
+	--chip: #eeeeee;
+	--line: #e8e8e8;
+	--ink: #0a0a0a;
+	--ink-muted: #5e5e5e;
+	--ink-subtle: #a3a3a3;
+	--key: #0a0a0a;
+	--key-hover: #262626;
+	--on-key: #ffffff;
+
+	/* A hairline and a soft shadow as a filter, which follows the outline of a capture whatever its corners are */
+	--lift: drop-shadow(0 0 1px rgb(0 0 0 / 0.16)) drop-shadow(0 20px 24px rgb(0 0 0 / 0.16));
+	--device: #0a0a0a;
+}
+:root[data-theme='dark'] {
+	--canvas: #000000;
+	--tray: #101010;
+	/* The app's dark surface is as dark as the trays, so a stage is lighter there and the captures on it keep an edge */
+	--stage: #1e1e1e;
+	--chip: #1c1c1c;
+	--line: #1f1f1f;
+	--ink: #ededed;
+	--ink-muted: #a1a1a1;
+	--ink-subtle: #5c5c5c;
+	--key: #ededed;
+	--key-hover: #d6d6d6;
+	--on-key: #000000;
+
+	--lift: drop-shadow(0 0 1px rgb(255 255 255 / 0.22)) drop-shadow(0 20px 24px rgb(0 0 0 / 0.6));
+	--device: #2a2a2a;
+}
+
+@theme inline {
+	--color-canvas: var(--canvas);
+	--color-tray: var(--tray);
+	--color-chip: var(--chip);
+	--color-line: var(--line);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-ink-subtle: var(--ink-subtle);
+	--color-key: var(--key);
+	--color-key-hover: var(--key-hover);
+	--color-on-key: var(--on-key);
+}
+
+/* The page lives outside Starlight and Tailwind's preflight stays out, so it brings the few base rules it relies on */
 @layer base {
 	*,
 	*::before,
 	*::after {
 		box-sizing: border-box;
 	}
+	h1,
+	h2,
+	h3,
+	p,
+	figure,
+	blockquote,
+	dl,
+	dd,
+	ul {
+		margin: 0;
+	}
+	/* Young Serif has a single weight, so headings stay at it instead of getting a synthesized bold */
+	h1,
+	h2,
+	h3 {
+		font-weight: 400;
+	}
+	ul {
+		padding: 0;
+		list-style: none;
+	}
 	a {
 		color: inherit;
+		text-decoration: none;
 	}
 	img {
+		display: block;
 		max-width: 100%;
+		height: auto;
+	}
+	:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
 	}
 }
 
-/* Sections further down fade up as they scroll into view, where the browser supports scroll-driven animations */
-@supports (animation-timeline: view()) {
-	main > section:not(:first-child) > div {
-		animation: rise linear both;
-		animation-timeline: view();
-		animation-range: entry 0% entry 40%;
+/* A real piece of the app standing on a tray: the capture has its own rounded corners, and the shadow follows them */
+.piece {
+	filter: var(--lift);
+}
+
+/* A phone-sized capture inside a plain bezel, which is all the device there is */
+/* The bezel clips the capture to its own inner curve, so the screen's corners stay concentric with the outer ones and the bezel stays equally thick all around */
+.phone {
+	border: 0.4em solid var(--device);
+	border-radius: 2.6em;
+	background: var(--device);
+	filter: var(--lift);
+	overflow: hidden;
+}
+.phone img {
+	width: 100%;
+}
+
+/*
+ * Hero headline: three lines with an app icon between the words, the way Mobbin sets its own
+ * A slot is a zero-height box on the baseline that holds the place of an icon, so the icon never changes the line height
+ */
+.hero-title {
+	--icon: 0.85em;
+	--icon-gap: 0.2em;
+	/* A slot follows the space between two words, which is the whole gap while the slot is closed */
+	--space: 0.25em;
+	--slot-open: calc(var(--icon) + 2 * var(--icon-gap) - var(--space));
+	/* Sized by the longest line, so the three lines never wrap */
+	font-size: min(5rem, (100vw - 2.5rem) / 8.15);
+}
+.hero-title > span {
+	display: block;
+}
+.slot {
+	position: relative;
+	display: inline-block;
+	width: var(--slot-open);
+	height: 0;
+}
+.slot-icons {
+	position: absolute;
+	bottom: -0.075em;
+	/* Centered between the two words rather than in the slot, which starts after the space */
+	left: calc(50% - var(--space) / 2);
+	width: var(--icon);
+	height: var(--icon);
+	translate: -50% 0;
+}
+/* An app's logo on a white tile, like the ones on the My apps page, and only the first of a slot shows unless the icons cycle */
+.app-icon {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border-radius: 30%;
+	background: #ffffff;
+	box-shadow:
+		inset 0 0 0 1px rgb(0 0 0 / 0.1),
+		0 0.03em 0.1em rgb(0 0 0 / 0.1);
+	opacity: 0;
+}
+.app-icon:first-child {
+	opacity: 1;
+}
+.app-icon img {
+	width: 62%;
+	height: 62%;
+	object-fit: contain;
+}
+.own-tile img {
+	width: 100%;
+	height: 100%;
+}
+
+/*
+ * The text block fills the first screen up to where the top of the recording shows, as on Mobbin's page
+ * The header above it is 5.5rem tall, and the recording starts 7.75rem above the fold until the screen gets too tall for that
+ */
+.hero-text {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: calc(min(45rem, 100svh - 5rem) - 5.5rem);
+	padding-block: 3.5rem 2.5rem;
+	text-align: center;
+}
+@media (min-width: 48rem) {
+	.hero-text {
+		min-height: calc(min(51rem, 100svh - 7.75rem) - 5.5rem);
+		padding-block: 4.5rem 4rem;
+	}
+}
+@media (min-width: 75rem) {
+	.hero-text {
+		min-height: calc(min(60rem, 100svh - 7.75rem) - 5.5rem);
+		padding-block: 7rem 5rem;
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	main > section > div {
-		animation: none !important;
+/* The recording of a sign-in, which shows its first frame as a still picture until it plays: the phone page on small screens and the wide page from tablets on */
+.hero-video {
+	display: block;
+	width: min(100%, 26rem);
+	margin-inline: auto;
+	aspect-ratio: 390 / 640;
+	border-radius: clamp(1.5rem, 2.6vw, 2rem);
+	background: var(--stage) url('/video/sign-in-phone-light.webp') center / cover;
+	/* The app's page has the color of this one, so a hairline shows where the recording ends */
+	box-shadow: 0 0 0 1px var(--line);
+}
+[data-theme='dark'] .hero-video {
+	background-image: url('/video/sign-in-phone-dark.webp');
+}
+@media (min-width: 48rem) {
+	.hero-video {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background-image: url('/video/sign-in-desktop-light.webp');
+	}
+	[data-theme='dark'] .hero-video {
+		background-image: url('/video/sign-in-desktop-dark.webp');
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* The hero arrives line by line, then the recording */
+	.hero-rise {
+		animation: hero-rise 0.5s ease backwards;
+		animation-delay: calc(var(--step, 0) * 60ms);
+	}
+
+	/* The headline stands as plain text for a moment, then the slots open between its words and each slot's icons take turns */
+	.slot {
+		animation: slot-open 0.26s cubic-bezier(0.16, 1, 0.3, 1) var(--start) backwards;
+	}
+	/* Each slot runs on its own period, so the three drift apart and never swap in step for long */
+	.app-icon,
+	.app-icon:first-child {
+		opacity: 0;
+		animation: icon-cycle var(--period) calc(var(--start) + 0.1s + var(--turn) * var(--period) / 4)
+			infinite;
+	}
+}
+@keyframes hero-rise {
+	from {
+		opacity: 0.15;
+		filter: blur(8px);
+		translate: 0 0.25em;
+	}
+}
+@keyframes slot-open {
+	from {
+		width: 0;
+	}
+}
+/* One of four turns: an icon comes into focus, holds, and blurs out while the next one comes in */
+@keyframes icon-cycle {
+	0%,
+	28.5%,
+	100% {
+		opacity: 0;
+		filter: blur(7px);
+		scale: 0.78;
+	}
+	3.5%,
+	25% {
+		opacity: 1;
+		filter: blur(0);
+		scale: 1;
+	}
+}
+/* A feature's stage: a wide rounded tray that holds a piece of the app */
+.stage {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-radius: clamp(1.5rem, 2.6vw, 2rem);
+	background: var(--stage);
+}
+
+/* Blocks further down fade up once as they scroll into view, which the page's script marks, and stay put afterwards */
+@media (prefers-reduced-motion: no-preference) {
+	[data-reveal] .reveal {
+		opacity: 0;
+		translate: 0 1rem;
+		transition:
+			opacity 0.7s ease-out,
+			translate 0.7s cubic-bezier(0.2, 0, 0, 1);
+	}
+	[data-reveal] .reveal.shown {
+		opacity: 1;
+		translate: none;
+	}
+	/* The arrow above the closing buttons starts drawing when its block is revealed, not when the page loads */
+	[data-reveal] .reveal:not(.shown) .connect-arrow.connect-arrow-draw path {
+		animation-play-state: paused;
 	}
 }

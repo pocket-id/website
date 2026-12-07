@@ -21,9 +21,9 @@ let assets:
 function loadAssets() {
 	assets ??= (async () => {
 		const [display, regular, semibold, photo] = await Promise.all([
-			file('public/fonts/Gloock-Regular.woff'),
-			file('src/assets/fonts/geist-sans-latin-400-normal.woff'),
-			file('src/assets/fonts/geist-sans-latin-600-normal.woff'),
+			file('src/assets/fonts/young-serif-latin-400-normal.woff'),
+			file('src/assets/fonts/dm-sans-latin-400-normal.woff'),
+			file('src/assets/fonts/dm-sans-latin-600-normal.woff'),
 			// Satori can't read WebP, so the photo is cropped to the panel and embedded as a JPEG
 			sharp(await file('src/assets/brand/mountain.webp'))
 				.resize(396, 582)
@@ -33,9 +33,9 @@ function loadAssets() {
 		const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${markViewBox}"><path fill="${colors.fg}" d="${markPath}"/></svg>`;
 		return {
 			fonts: [
-				{ name: 'Gloock', data: display, weight: 400, style: 'normal' },
-				{ name: 'Geist', data: regular, weight: 400, style: 'normal' },
-				{ name: 'Geist', data: semibold, weight: 600, style: 'normal' }
+				{ name: 'Young Serif', data: display, weight: 400, style: 'normal' },
+				{ name: 'DM Sans', data: regular, weight: 400, style: 'normal' },
+				{ name: 'DM Sans', data: semibold, weight: 600, style: 'normal' }
 			],
 			photo: `data:image/jpeg;base64,${photo.toString('base64')}`,
 			mark: `data:image/svg+xml;base64,${Buffer.from(mark).toString('base64')}`
@@ -89,7 +89,7 @@ export async function renderOgImage({
 				),
 				el(
 					'div',
-					{ fontFamily: 'Geist', fontWeight: 600, fontSize: 28, color: colors.fg },
+					{ fontFamily: 'DM Sans', fontWeight: 600, fontSize: 28, color: colors.fg },
 					'Pocket ID'
 				)
 			]),
@@ -98,7 +98,7 @@ export async function renderOgImage({
 					? [
 							el(
 								'div',
-								{ fontFamily: 'Geist', fontSize: 24, color: colors.muted, marginBottom: 16 },
+								{ fontFamily: 'DM Sans', fontSize: 24, color: colors.muted, marginBottom: 16 },
 								eyebrow
 							)
 						]
@@ -106,7 +106,7 @@ export async function renderOgImage({
 				el(
 					'div',
 					{
-						fontFamily: 'Gloock',
+						fontFamily: 'Young Serif',
 						fontSize: titleSize,
 						lineHeight: 1.08,
 						letterSpacing: '-0.015em',
@@ -120,7 +120,7 @@ export async function renderOgImage({
 							el(
 								'div',
 								{
-									fontFamily: 'Geist',
+									fontFamily: 'DM Sans',
 									fontSize: 26,
 									lineHeight: 1.45,
 									color: colors.muted,

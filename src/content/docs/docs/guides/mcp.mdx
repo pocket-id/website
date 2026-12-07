@@ -1,0 +1,154 @@
+---
+title: MCP server
+description: Let an AI assistant like Claude manage users, groups and apps in Pocket ID.
+seoTitle: Connect an AI assistant to Pocket ID with MCP
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
+import Sequence from '../../../../components/diagrams/Sequence.astro';
+
+Pocket ID has an MCP server built in, so you can ask your assistant to add Alex to the Family group or to find out who signed in last night.
+There's nothing to turn on.
+The credential your assistant sends decides what it may do.
+
+## Find the URL
+
+Open the account menu behind your avatar and pick **MCP server**.
+
+<Screenshot name="mcp-server" alt="The MCP server dialog with the server URL and a copy button" narrow />
+
+It's your Pocket ID address with `/api/admin/mcp` on the end, like `https://id.example.com/api/admin/mcp`.
+Only admins see the menu item, and only admins get in: every request needs at least one admin permission.
+
+There's no switch to turn it off, so to keep it off the internet, [block `/api/admin/` at your reverse proxy](/docs/advanced/hardening#keep-the-admin-api-private).
+
+## Pick how the assistant signs in
+
+<Options>
+	<Option title="API key" tag="Simplest" when="your assistant lets you add an HTTP header to an MCP server.">
+		A key you create in Pocket ID, sent as `X-API-Key`.
+	</Option>
+	<Option title="OAuth" when="your assistant signs in to MCP servers by itself.">
+		The assistant opens Pocket ID, and you sign in with your passkey.
+		Needs a bit more setup first.
+	</Option>
+</Options>
+
+## Connect with an API key
+
+<Steps>
+
+1. Turn on **API keys** under **Administration → Configuration → Features**, if it isn't on yet.
+2. Go to **My account → Developers**, click **Manage** next to **API keys**, then **Create API key**.
+3. Give it a **Name** like `Claude` and pick its permissions.
+   **Read only** is a good start, and the [table below](#what-the-assistant-can-do) shows what else to allow.
+4. Click **Create API key** and copy the key.
+   You won't see it again.
+5. In your assistant, add the server URL and send the key in a header:
+
+   ```text
+   URL     https://id.example.com/api/admin/mcp
+   Header  X-API-Key: <your API key>
+   ```
+
+</Steps>
+
+The key acts as you, and never holds more than you do.
+It expires after 30 days unless you pick another date under **Expires on**, and [REST API](/docs/api#create-an-api-key) has the rest on keys.
+
+## Connect with OAuth
+
+Ask the assistant to connect, and it opens Pocket ID in your browser.
+
+<Sequence
+	caption="The assistant finds where to sign in by itself. You only sign in and approve."
+	actors={[
+		{ id: 'ai', title: 'Assistant', sub: 'the MCP client' },
+		{ id: 'you', title: 'You', sub: 'in the browser' },
+		{ id: 'pid', title: 'Pocket ID', key: true }
+	]}
+	messages={[
+		{ from: 'ai', to: 'pid', label: 'connects to /api/admin/mcp' },
+		{ from: 'pid', to: 'ai', label: '401 and where to get a token' },
+		{ from: 'ai', to: 'pid', label: 'reads the OAuth metadata', dashed: true },
+		{ from: 'ai', to: 'you', label: 'opens the sign-in page' },
+		{ from: 'you', to: 'pid', label: 'passkey, then approve', key: true },
+		{ from: 'pid', to: 'ai', label: 'an access token', key: true },
+		{ from: 'ai', to: 'pid', label: 'tool calls with the token' }
+	]}
+/>
+
+The catch is that Pocket ID doesn't let unknown apps register themselves, so it has to know the assistant first.
+There are two ways to do that.
+
+<Tabs>
+<TabItem label="Metadata document">
+
+For assistants that identify themselves with a [client ID metadata document](/docs/guides/client-id-metadata-documents), as most MCP clients do.
+
+<Steps>
+
+1. Under **Administration → Configuration → Features**, turn on **APIs** and **Client ID metadata documents**.
+2. Under **Administration → Configuration → OIDC**, add the assistant's metadata URL to **Allowed metadata document URLs**.
+3. Open **Administration → APIs → Pocket ID → Metadata documents** and switch on **Allow all metadata document clients**.
+4. Tick the **Granted permissions** the assistant may ask for, then click **Save**.
+   Confirm with your passkey if Pocket ID asks.
+
+</Steps>
+
+The consent screen then says *Not registered by your administrator*, which is expected for these clients.
+
+</TabItem>
+<TabItem label="Registered by hand">
+
+For assistants that ask you for a client ID.
+
+<Steps>
+
+1. Turn on **APIs** under **Administration → Configuration → Features**.
+2. [Add an OIDC client](/docs/setup/connect-an-app) with the assistant's callback URL.
+3. Open **Administration → APIs → Pocket ID → Clients**, click **Add client…** and pick the new client.
+4. Tick permissions under **On behalf of people**, then click **Save access**.
+   Confirm with your passkey if Pocket ID asks.
+5. Enter the client ID in your assistant.
+
+</Steps>
+
+</TabItem>
+</Tabs>
+
+:::caution[Sign-in fails with "The 'resource' or 'scope' parameter is invalid."]
+The assistant asked for a permission you didn't grant it, and many MCP clients ask for every one Pocket ID offers.
+Tick **Select all** where you granted the permissions, then untick what you don't want on the consent screen, starting with **Admin access**.
+The token never holds more than you do.
+:::
+
+## What the assistant can do
+
+The assistant only sees the tools its permissions allow.
+Grant the left column to let it look things up, and the right one to let it make changes.
+
+| Tools for | To look up | To change |
+| --- | --- | --- |
+| Users | **Users · Read** | **Users · Write** |
+| Groups and who's in them | **Groups · Read** | **Groups · Write** |
+| OIDC clients | **OIDC clients · Read** | **OIDC clients · Write** |
+| Login codes, sent by email if you like | | **Login codes** |
+| Signup links | | **Signup links** |
+| The audit log | **Audit log** | |
+| Your own profile | **Profile · Read** | |
+| These docs | always, as long as Pocket ID can reach pocket-id.org | |
+
+There are no tools for APIs, claim mappings, configuration or API keys.
+Those stay in the admin UI and the [REST API](/docs/api).
+
+## Keep it in check
+
+No tool needs **Admin access**, so leave it off.
+Without it, the assistant can't create, edit or delete an admin, make someone an admin or create a login code for one.
+
+Whatever it changes shows up in the [audit log](/docs/advanced/monitoring) under your name.
+Each entry is marked *via Claude (MCP)*, with your key's or client's name in place of Claude.

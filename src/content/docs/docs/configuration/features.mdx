@@ -1,0 +1,62 @@
+---
+title: Optional features
+description: Turn on the parts of Pocket ID your setup needs, and keep the rest out of the way.
+seoTitle: Optional features (LDAP, SCIM, APIs, API keys)
+---
+
+import Screenshot from "../../../../components/Screenshot.astro";
+
+A fresh install only shows the basics.
+Eight more parts of Pocket ID, from LDAP sync to API keys, stay hidden until you turn them on.
+If you never need one, you never see it.
+
+<Screenshot
+  name="config-features"
+  alt="Configuration → Features with switches grouped under Directory, Clients and Developers, and the APIs switch locked on"
+  caption="APIs is locked on here because an API exists."
+/>
+
+## What each feature adds
+
+| Feature                                                                       | What it adds                                                                              | Where it shows up                                      | ID                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------- |
+| [**LDAP**](/docs/configuration/ldap)                                          | Syncs people and groups from an LDAP directory                                            | **Administration → Configuration → LDAP**              | `ldap`                 |
+| [**SCIM provisioning**](/docs/configuration/scim)                             | Sends people and groups to apps that support SCIM                                         | A **SCIM** tab on each OIDC client                     | `scim`                 |
+| [**Custom claims**](/docs/guides/scopes-and-claims)                           | Your own claims for people and groups                                                     | A **Custom claims** tab on users and groups            | `customClaims`         |
+| [**Client ID metadata documents**](/docs/guides/client-id-metadata-documents) | Apps register themselves instead of you adding them                                       | **Administration → Configuration → OIDC** and each API | `cimd`                 |
+| [**Federated client credentials**](/docs/guides/oidc-client-authentication)   | OIDC clients authenticate with a token from another identity provider instead of a secret | A client's **Credentials** tab                         | `federatedCredentials` |
+| [**Claim mappings**](/docs/guides/scopes-and-claims)                          | You decide which claims apps get, and in which token                                      | **Claim mappings** in the navigation                   | `claimMappings`        |
+| [**APIs**](/docs/guides/apis)                                                 | OIDC clients get access tokens for your own APIs                                          | **APIs** in the navigation                             | `apis`                 |
+| [**API keys**](/docs/api)                                                     | You manage Pocket ID from scripts and other tools                                         | A **Developers** tab on **My account**                 | `apiKeys`              |
+
+## Turn a feature on
+
+There are two places to do it.
+
+- **During setup.** Right after you [create the admin account](/docs/setup/first-admin), Pocket ID asks **Which features do you want to enable?** Tick what you want, or nothing, and click **Continue**.
+- **Any time later.** Open **Administration → Configuration → Features** and flip the switch. It applies right away, so there's no save button.
+
+## Set them with an environment variable
+
+If you'd rather keep this in your environment, list the IDs from the table as a JSON array.
+
+```env title=".env"
+ENABLED_FEATURES=["ldap","apiKeys"]
+```
+
+The variable wins over the UI, though features in use stay on either way.
+The Features tab then shows **Set by an environment variable** with every switch locked.
+With `UI_CONFIG_DISABLED=true` and no `ENABLED_FEATURES`, Pocket ID skips the setup question and only shows features that something already uses.
+
+## What turning one off does
+
+Nothing gets deleted.
+A switch only hides the feature's pages, tabs and fields.
+
+You also can't switch off a feature that something uses.
+Its switch stays on and greyed out, and the text under it says why, like _Stays on while any API key exists._
+
+:::note[A switch hides, it doesn't block]
+The REST API of a feature that's off keeps working.
+Anything created through it makes the feature show up again.
+:::

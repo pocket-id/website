@@ -21,7 +21,7 @@ client:
 6. Set **OAuth2 Provider** to `OpenID Connect`.
 7. Enter the **Client ID** from Pocket ID into the **Client ID (Key)** field.
 8. Enter the **Client secret** from Pocket ID into the **Client Secret** field.
-9. Enter the **OIDC Discovery URL** from Pocket ID into the **OpenID Connect Auto Discovery URL** field.
+9. Enter the **Discovery URL** from Pocket ID into the **OpenID Connect Auto Discovery URL** field.
 10. Enable **Skip local 2FA**.
 11. Set **Additional Scopes** to `openid email profile`.
 12. Save the settings and sign in with Pocket ID to test it.

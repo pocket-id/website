@@ -3,21 +3,21 @@
 import type { AstroIntegration } from 'astro';
 import { z } from 'astro/zod';
 
-// The values the client's page shows, in the order and with the labels of Pocket ID, see oidc-client-connection-details-card.svelte
+// The values the client's page shows, with the labels of Pocket ID, see connection-details.svelte and secret-reveal.svelte
 const values = {
 	clientId: 'Client ID',
 	clientSecret: 'Client secret',
-	discoveryUrl: 'OIDC Discovery URL',
-	issuerUrl: 'Issuer URL',
-	authorizationUrl: 'Authorization URL',
-	tokenUrl: 'Token URL',
-	userinfoUrl: 'Userinfo URL',
-	logoutUrl: 'Logout URL',
-	certificateUrl: 'Certificate URL'
+	discoveryUrl: 'Discovery URL',
+	issuerUrl: 'Issuer',
+	authorizationUrl: 'Authorization',
+	tokenUrl: 'Token',
+	userinfoUrl: 'Userinfo',
+	logoutUrl: 'End session',
+	certificateUrl: 'JWKS'
 } as const;
 
-// Only these three are shown right away, the others are behind "Show more details"
-const shownByDefault: ValueKey[] = ['clientId', 'clientSecret', 'discoveryUrl'];
+// The secret sits above the connection details, which show these three right away and the others behind "Show all endpoints"
+const shownByDefault: ValueKey[] = ['clientId', 'clientSecret', 'discoveryUrl', 'issuerUrl'];
 
 type ValueKey = keyof typeof values;
 
@@ -55,7 +55,9 @@ function urls(intro: string, items: string[]) {
 }
 
 export function createClientMarkdown(title: string, client: ClientExample) {
-	const wanted = client.values ?? (client.public ? ['clientId', 'discoveryUrl'] : shownByDefault);
+	const wanted =
+		client.values ??
+		(client.public ? ['clientId', 'discoveryUrl'] : ['clientId', 'clientSecret', 'discoveryUrl']);
 	const copied = wanted.filter((key) => !(client.public && key === 'clientSecret'));
 	const visible = copied
 		.filter((key) => shownByDefault.includes(key))
@@ -64,50 +66,64 @@ export function createClientMarkdown(title: string, client: ClientExample) {
 		.filter((key) => !shownByDefault.includes(key))
 		.map((key) => `the ${bold(values[key])}`);
 
+	// The create sheet takes a single callback URL, so any others are added on the client's page afterwards
+	const [firstCallback, ...moreCallbacks] = client.callbackUrls;
 	const name = [`Enter a name such as ${code(title)}`];
-	if (client.public) name.push(`choose ${bold('Public Client')} as the client type`);
-	name.push(`add the callback ${client.callbackUrls.length > 1 ? 'URLs' : 'URL'}`);
-	const create = urls(list(name), client.callbackUrls);
+	if (client.public) name.push(`pick ${bold('Public')} as the ${bold('Client type')}`);
+	name.push(`enter ${code(firstCallback)} as the ${bold('Callback URL')}`);
+	const create = [`${list(name)}.`];
 	if (client.customClientId)
 		create.push(
-			`Click ${bold('Set custom client ID')} and enter ${code(client.customClientId)}, which the app expects.`
+			`Click ${bold('Set a custom client ID')} and enter ${code(client.customClientId)}, which the app expects.`
 		);
 
 	const copy = [
 		visible.length
-			? `Click ${bold('Create')} and copy ${list(visible)}.`
-			: `Click ${bold('Create')}.`
+			? `Click ${bold('Create client')} and copy ${list(visible)}.`
+			: `Click ${bold('Create client')}.`
 	];
 	if (hidden.length)
 		copy.push(
-			`Under ${bold('Show more details')}, ${visible.length ? 'also ' : ''}copy ${list(hidden)}.`
+			`Click ${bold('Show all endpoints')} and ${visible.length ? 'also ' : ''}copy ${list(hidden)}.`
 		);
 	if (copied.includes('clientSecret')) copy.push('The client secret is only shown once.');
 
-	const general: string[] = [];
+	const general: string[][] = [];
+	if (moreCallbacks.length)
+		general.push(
+			urls(
+				`Under ${bold('Redirects')}, add the other ${moreCallbacks.length > 1 ? 'callback URLs' : 'callback URL'} to ${bold('Callback URLs')}`,
+				moreCallbacks
+			)
+		);
 	if (client.launchUrl)
-		general.push(`set ${bold('Client Launch URL')} to ${code(client.launchUrl)}`);
+		general.push([
+			`Under ${bold('Application')}, set ${bold('Launch URL')} to ${code(client.launchUrl)}.`
+		]);
+	if (client.pkce && !client.public)
+		general.push([`Under ${bold('Security')}, turn on ${bold('PKCE')}.`]);
 	if (client.logoutCallbackUrls?.length)
 		general.push(
-			`add ${list(client.logoutCallbackUrls.map(code))} to ${bold('Logout Callback URLs')}`
+			urls(
+				`Open ${bold('Advanced')} and add ${client.logoutCallbackUrls.length > 1 ? 'these' : 'this'} to ${bold('Logout callback URLs')} under ${bold('Sign-out')}`,
+				client.logoutCallbackUrls
+			)
 		);
-	if (client.pkce && !client.public) general.push(`turn on ${bold('PKCE')}`);
+	if (general.length) general.push([`Click ${bold('Save')}.`]);
 
 	const steps: string[][] = [
 		[
-			`In Pocket ID, open ${bold('Administration → OIDC Clients')} and click ${bold('Add OIDC Client')}.`
+			`In Pocket ID, open ${bold('Administration → OIDC clients')} and click ${bold('Add OIDC client')}.`
 		],
 		create,
 		copy,
-		...(general.length
-			? [[`On the client's ${bold('General')} tab, ${list(general)}, then click ${bold('Save')}.`]]
-			: []),
+		...general,
 		client.allowedGroups?.length
 			? [
-					`On the client's ${bold('Access')} tab, select ${list(client.allowedGroups.map(code))} under ${bold('Allowed User Groups')}.`
+					`On the ${bold('Access')} tab, tick ${list(client.allowedGroups.map(code))} under ${bold('Allowed groups')} and click ${bold('Save')}.`
 				]
 			: [
-					`On the client's ${bold('Access')} tab, select the groups that may sign in under ${bold('Allowed User Groups')}, or choose ${bold('All Users')}.`
+					`On the ${bold('Access')} tab, tick the groups that may sign in under ${bold('Allowed groups')} and click ${bold('Save')}, or pick ${bold('All users')}.`
 				]
 	];
 

@@ -1,55 +1,84 @@
 ---
-title: Introduction
-seoTitle: What is Pocket ID? A self-hosted OIDC provider for passkeys
-description: A self-hosted OpenID Connect Certified™ and OAuth 2.0 provider that lets your users sign in to every app you host with a passkey instead of a password.
+title: What is Pocket ID
+seoTitle: What is Pocket ID, the self-hosted passkey sign-in for your apps
+description: Pocket ID is the most user-friendly OpenID Connect Certified™ and OAuth 2.0 provider that lets users sign in to your applications with passkeys.
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Screenshot from '../../../components/Screenshot.astro';
-import SignInFlow from '../../../components/diagrams/SignInFlow.astro';
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Clip from "../../../components/Clip.astro";
+import SignInFlow from "../../../components/diagrams/SignInFlow.astro";
 
-Pocket ID is the one place where your users sign in, for every app you connect to it through OpenID Connect (OIDC).
-It's made for small teams, startups and homelabs that find [Keycloak](https://www.keycloak.org) or [Authentik](https://goauthentik.io) too much for what they need.
+Pocket ID is the one place where people sign in, and your apps trust it to tell them who's there. If you've used Single Sign-On (SSO) before, you're probably asking yourself, "Why not just use Keycloak or Entra ID?"
 
-Pocket ID only supports passwordless authentication methods, primarily [passkeys](https://www.passkeys.io), so there are no passwords to reuse, leak or phish.
-A passkey can live in a password manager, on a phone or on a hardware key such as a YubiKey, and it unlocks with a fingerprint, face scan or PIN.
+Two things set Pocket ID apart: it's easy to use, and it's passwordless.
 
-<Screenshot name="sign-in" alt="The Pocket ID sign-in page with an Authenticate button" />
+We built Pocket ID because all the other SSO providers are just too confusing. Heck, I literally started building Pocket ID because I couldn't figure out how OAuth 2.0 works. That's why it tries to be as easy to use as possible.
 
-You can try it on the [demo instance](https://demo.pocket-id.org).
+And there are no passwords at all. People sign in with a passkey instead.
 
-## How sign-in works
+<Clip
+  name="sign-in"
+  alt="Signing in to an app with Pocket ID: the system passkey prompt with Touch ID, the Allow access step, then the app"
+  caption="No password to type, because there is no password."
+/>
 
-Any app that offers sign-in with OpenID Connect, often labeled as SSO, OAuth or OIDC, can use Pocket ID.
-You register the app in Pocket ID as an **OIDC client**, and the app sends its users to Pocket ID when they sign in.
+## How it works
 
-If you are interested in the technical details, the diagram below shows the typical sign-in flow with Pocket ID. No worries though, you don't have to understand how OIDC and OAuth 2.0 work to use it.
+You don't really need to understand how OAuth 2.0 or OpenID Connect works to use Pocket ID, but if you are interested, you can.
+
+A lot of self-managed apps can hand their sign-in to someone else, using a standard called OpenID Connect (OIDC).
+Think of Pocket ID as the bouncer for all your apps: the apps stop checking IDs themselves and just trust whoever the bouncer lets in.
+
+You add the app to Pocket ID once, and from then on its login button sends people over to Pocket ID.
+Pocket ID checks their passkey, checks they're on the list, and sends them back with a one-time code, like a wristband that only works once.
+The app trades that code for who the person is, straight from Pocket ID.
 
 <SignInFlow />
 
-Pocket ID only lets a user through when their passkey checks out and, if you restricted the client to some groups, when they're a member of one of them.
-The app then receives tokens with the user's name, email address and groups, and creates its own session from them.
+The app never sees a passkey.
+It only learns who signed in, like their name, email and groups.
 
-Apps without OIDC support, and apps that only support LDAP or SAML, can still sit behind Pocket ID with an authentication proxy, as [Proxy services](/docs/guides/proxy-services) shows.
+:::tip[Your app doesn't speak OIDC?]
+It can still sit behind Pocket ID.
+An authentication proxy in front of it does the OIDC part.
+See [Apps without OIDC](/docs/guides/proxy-services).
+:::
 
-## Concepts
+## The four things you manage
 
-- **Users** sign in with their passkeys, and an admin can let a user in once with a **login code**, such as to add their first passkey.
-- **Groups** decide which users may sign in to which client, and the apps you connect receive them in the token to assign roles.
-- **OIDC clients** are the apps that use Pocket ID for sign-in, each with its own client ID, secret and callback URLs.
-- **APIs** are your own backends that accept access tokens from Pocket ID, which you only need for [API access](/docs/guides/apis). This is a more advanced use case.
+|                                                | What it is                                                                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**Users**](/docs/setup/user-management)       | People who can sign in. Each one adds their own passkeys, on a phone, a laptop or a security key.                                                   |
+| [**Groups**](/docs/setup/user-management)      | Decide who can sign in to which app, like Family or Admins. Apps can read the group names too, for example to make someone an admin inside the app. |
+| [**OIDC clients**](/docs/setup/connect-an-app) | One per app, for example Immich. A new one lets nobody in until you choose who can sign in.                                                         |
+| [**APIs**](/docs/guides/apis)                  | Your own services that apps can get access tokens for. Optional, and off on a fresh install.                                                        |
 
-## Next steps
+Most people only ever touch the first three.
+
+## Where to next
+
+Want to click around first?
+The [demo](https://demo.pocket-id.org) is open to try.
 
 <CardGrid>
-	<LinkCard title="Install Pocket ID" href="/docs/setup/installation" description="Start Pocket ID with Docker Compose or as a single binary." />
-	<LinkCard title="Put it behind HTTPS" href="/docs/setup/reverse-proxy" description="Passkeys only work over HTTPS, so Pocket ID needs a reverse proxy." />
-	<LinkCard title="Connect your first app" href="/docs/setup/connect-an-app" description="Create an OIDC client and give the app the values it asks for." />
-	<LinkCard title="Client examples" href="/docs/client-examples" description="Step-by-step setup for nearly a hundred apps, from Immich to Proxmox." />
+  <LinkCard
+    title="Install Pocket ID"
+    href="/docs/setup/installation"
+    description="One container and an encryption key."
+  />
+  <LinkCard
+    title="Connect your first app"
+    href="/docs/setup/connect-an-app"
+    description="Add an OIDC client and copy its details into the app."
+  />
+  <LinkCard
+    title="Client examples"
+    href="/docs/client-examples"
+    description="Step-by-step setups for about a hundred apps."
+  />
+  <LinkCard
+    title="Upgrade from v2"
+    href="/docs/setup/upgrade-to-v3"
+    description="What changes when you move an existing instance to v3."
+  />
 </CardGrid>
-
-## Videos
-
-- [Use a custom OIDC and passkeys to log in to Tailscale with Pocket ID](https://www.youtube.com/watch?v=sPUkAm7yDlU) by Tailscale
-- [Improving Security with Hardware Keys - Authentik & Pocket-ID](https://www.youtube.com/watch?v=QC5IUmu7cgw) by Jim's Garage
-- [Protect your MCP Server with OAuth 2.1 in just 5 minutes with Pocket ID](https://www.youtube.com/watch?v=JjoXz2u5r3Y)

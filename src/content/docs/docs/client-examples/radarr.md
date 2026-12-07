@@ -37,7 +37,7 @@ For more information on configuring Radarr, see the [Radarr docs](https://wiki.s
 | OIDC Authority          | `https://id.example.com`                                                   |
 | OIDC Client ID          | The **Client ID** from Pocket ID                                           |
 | OIDC Client Secret      | The **Client secret** from Pocket ID                                       |
-| OIDC User               | The user's **Verified email** from Pocket ID                               |
+| OIDC User               | The user's verified **Email** from Pocket ID                               |
 | OIDC Scopes             | `openid email profile`                                                     |
 | Trusted Networks        | The IP address of your reverse proxy (e.g. Caddy, Nginx, Traefik, etc.)    |
 

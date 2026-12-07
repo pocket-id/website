@@ -18,7 +18,7 @@ client:
 1. Open Pingvin Share and navigate to **Administration → Configuration → Social Login**.
 2. Scroll down and fill in the fields:
    - **OpenID Connect**: `Enabled`
-   - **OpenID Connect Discovery URI**: the **OIDC Discovery URL** from Pocket ID.
+   - **OpenID Connect Discovery URI**: the **Discovery URL** from Pocket ID.
    - **Sign out from OpenID Connect**: `Enabled` (if desired)
    - **OpenID Connect scope**: `openid email profile groups`
 

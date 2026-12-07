@@ -40,9 +40,9 @@ OAUTH_REDIRECT_URL = "https://seafile.example.com/oauth/callback"
 OAUTH_PROVIDER = "pocket-id"
 OAUTH_PROVIDER_DOMAIN = "pocket-id"   # <= required for Seafile < 11.0 compatibility
 
-OAUTH_AUTHORIZATION_URL = "https://id.example.com/authorize"   # Authorization URL from Pocket ID
-OAUTH_TOKEN_URL = "https://id.example.com/api/oidc/token"      # Token URL from Pocket ID
-OAUTH_USER_INFO_URL = "https://id.example.com/api/oidc/userinfo"   # Userinfo URL from Pocket ID
+OAUTH_AUTHORIZATION_URL = "https://id.example.com/authorize"   # Authorization endpoint from Pocket ID
+OAUTH_TOKEN_URL = "https://id.example.com/api/oidc/token"      # Token endpoint from Pocket ID
+OAUTH_USER_INFO_URL = "https://id.example.com/api/oidc/userinfo"   # Userinfo endpoint from Pocket ID
 
 # ---- OIDC Scopes ----
 OAUTH_SCOPE = [
@@ -85,9 +85,9 @@ To match OIDC logins to existing local accounts, make manual changes to the Seaf
 ### Get the Pocket ID user sub
 
 1. Sign in to Pocket ID as an admin.
-2. Open **Administration → OIDC Clients** and open the client you created for Seafile.
-3. Click **OIDC Data Preview** at the top of the client's page.
-4. Select the correct user, then copy the value of `sub`.
+2. Open **Administration → OIDC clients** and open the client you created for Seafile.
+3. Click **Data preview** at the top of the client's page.
+4. Pick the user under **Person**, then copy the value of `sub`.
 
 ### Match the user in the MariaDB database
 

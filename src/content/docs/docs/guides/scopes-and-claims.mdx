@@ -1,0 +1,168 @@
+---
+title: Scopes and claims
+description: What an app learns about a person when they sign in, and how to change it.
+seoTitle: OIDC scopes, claims, custom claims and claim mappings
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+An app asks for scopes, and Pocket ID answers with claims.
+A claim is one named fact about the person, like `email` or `groups`.
+
+<Screenshot name="consent" alt="The Allow access screen for Immich, listing Email, Profile and Groups" caption="Each scope shows up as its own entry, and the person can untick any of them." />
+
+## What each scope releases
+
+Most apps ask for `openid profile email`, and some add `groups`.
+
+| Scope | Claim | Value |
+| --- | --- | --- |
+| `openid` | `sub` | The person's ID in Pocket ID. `openid` is also what gets the app an ID token |
+| `profile` | `given_name` | First name |
+| | `family_name` | Last name |
+| | `name` | Full name |
+| | `display_name` | Display name |
+| | `preferred_username` | Username |
+| | `locale` | Language, only when the person has set one |
+| | `picture` | Link to the profile picture, like `https://id.example.com/api/users/<id>/profile-picture.png` |
+| | custom claims | Each under its own key, [see below](#add-your-own-claims) |
+| `email` | `email` | Email address, left out when the person has none |
+| | `email_verified` | `true` or `false`, left out when there's no email |
+| `groups` | `groups` | A list of group names, like `["admins", "family"]` |
+| `offline_access` | none | Lets the app keep access after the person signs out of Pocket ID |
+
+A few things that catch people out:
+
+- All of these go into the ID token and the userinfo response.
+  The access token gets none of them unless you [map them there](#shape-claims-with-a-policy).
+- The person can untick every scope except `openid`, so an app can't count on getting `groups`.
+- A scope Pocket ID doesn't know is dropped without an error, so the app signs in fine but misses the claims.
+
+## Add your own claims
+
+Sometimes an app needs a fact Pocket ID has no field for, like a role or a department.
+A custom claim is a key and a value you set on a person, or on a group for all its members.
+
+<Steps>
+
+1. Open **Administration → Configuration → Features** and turn on **Custom claims** in the **Directory** card.
+2. Open a person under **Users**, or a group under **Groups**, and go to the **Custom claims** tab.
+3. Click **Add custom claim**, fill in **Key** and **Value**, then **Save**.
+
+</Steps>
+
+With the default setup, custom claims go out with the `profile` scope.
+To give every new account claims from the start, set **Default custom claims** under **Administration → Configuration → Sign-up → New accounts**.
+People synced from LDAP don't get these.
+
+### Which value wins
+
+- A claim set on the person beats a group claim with the same key.
+- When two of the person's groups set the same key, there's no fixed winner.
+  Use different keys, or set it on the person.
+- Names Pocket ID already sends, like `email`, `groups` or `sub`, can't be used as a key.
+
+### What the app receives
+
+A value that's valid JSON arrives as JSON, and anything else as text.
+
+| You type | The app gets |
+| --- | --- |
+| `editor` | the string `"editor"` |
+| `42` | the number `42` |
+| `true` | the boolean `true` |
+| `["admin", "dev"]` | a list with two strings |
+
+## See what an app receives
+
+Before you dig through an app's logs, ask Pocket ID.
+The data preview shows the exact tokens an app would get for a person, without anyone signing in.
+
+<Steps>
+
+1. Open the app under **Administration → OIDC clients** and click **Data preview**.
+2. Pick a **Person** and the **Scopes** the app asks for.
+3. Switch between **ID token**, **Access token** and **Userinfo**.
+
+</Steps>
+
+<Screenshot name="oidc-client-data-preview" alt="The Data preview sheet for Immich with Jason Duval selected, showing the claims of the ID token" narrow />
+
+If the person isn't allowed to use the app, the sheet shows *Couldn’t load the preview* instead.
+
+## Shape claims with a policy
+
+Some apps want something else: the email in `preferred_username`, say, or a role in the access token.
+A claim mapping policy handles that.
+Out of the box every app uses the **Built-in Policy**, which is the table at the top of this page.
+
+<Flow
+	caption="Every app uses exactly one policy, its own or the default, and the policy turns the app's scopes into claims."
+	nodes={[
+		{ id: 'app', title: 'Your app', sub: 'asks for scopes' },
+		{ id: 'policy', title: 'Claim mapping policy', sub: 'its own, or the default', tone: 'key' },
+		{ id: 'tokens', title: 'Tokens', sub: 'ID, access, userinfo' }
+	]}
+	edges={[
+		{ from: 'app', to: 'policy', label: 'scopes' },
+		{ from: 'policy', to: 'tokens', label: 'claims', key: true }
+	]}
+/>
+
+To make your own, turn on **Claim mappings** in the **Clients** card under **Administration → Configuration → Features**, and it shows up under **Administration**.
+
+A policy is a list of claims, and each claim has four parts:
+
+| Field | What it decides |
+| --- | --- |
+| **Claim name** | The key the app reads, like `roles` |
+| **Value from** | **User field** (email, username, groups and so on), **Custom claim** (one key, or **Include all custom claims**), or **Fixed value** (the same for everyone) |
+| **Released with** | The scopes that release it. The app needs to ask for at least one. Pick `openid` to send it on every sign-in |
+| **Included in** | **ID token**, **Access token**, **Userinfo response**, or any mix |
+
+A policy can't change `sub`, `iss`, `aud` or the other claims Pocket ID sets itself, and it can't compute values or filter the `groups` list.
+
+### Example: the email as the username
+
+Say an app uses `preferred_username` as the account name, and you'd rather it got the email address, in the access token too.
+
+<Steps>
+
+1. Open **Administration → Claim mappings** and click **Add policy**.
+2. Enter a **Name** like `Email as username` and click **Add policy**.
+   The new policy starts as a copy of the Built-in Policy.
+3. Click the `preferred_username` row.
+   Under **User field** pick **Email**, tick **Access token** under **Included in**, and click **Done**.
+4. In the **Preview** next to the table, pick a **Person** and open **Access token**.
+   It shows `"preferred_username"` with their email.
+5. Click **Save**.
+6. Go to the **Clients** tab, click **Assign clients…**, pick the app and click **Assign 1 client**.
+
+</Steps>
+
+<Screenshot name="claim-mapping-policy" alt="The Email as username policy with its claims table and the Preview showing Jason Duval's access token" />
+
+You can also pick the policy from the app's side, under **General → Advanced → Claims → Claim mapping policy**.
+Changes reach the app the next time it refreshes its tokens or the person signs in again.
+
+## Add a custom scope
+
+A custom scope lets an app ask for extra claims by name, and shows up on the consent screen with your name, description and icon.
+It carries nothing on its own, only the claims a policy releases with it.
+
+<Steps>
+
+1. Open **Administration → Claim mappings**, go to the **Scopes** tab and click **Add scope**.
+2. Fill in **Name**, **Scope** and **Description**, pick an **Icon** if you like, and click **Add scope**.
+3. Open a policy of your own, edit a claim, pick the new scope under **Released with** and click **Save**.
+4. Assign the app to that policy.
+5. Add the scope to the app's `scope` setting, next to `openid`.
+
+</Steps>
+
+:::caution[The app's policy has to use the scope]
+If the app's policy releases no claim with the scope, Pocket ID drops it without an error: no consent entry, no claim.
+The [data preview](#see-what-an-app-receives) shows whether the claim arrives.
+:::

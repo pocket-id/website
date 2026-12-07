@@ -15,6 +15,6 @@ Fill in the OIDC settings in ReadMeABook:
 | Field         | Description                                | Example                                                    |
 | ------------- | ------------------------------------------ | ---------------------------------------------------------- |
 | Provider Name | Display name                               | `Pocket ID`                                                |
-| Issuer URL    | The **OIDC Discovery URL** from Pocket ID  | `https://id.example.com/.well-known/openid-configuration`  |
+| Issuer URL    | The **Discovery URL** from Pocket ID       | `https://id.example.com/.well-known/openid-configuration`  |
 | Client ID     | The **Client ID** from Pocket ID           | `<client-id>`                                              |
 | Client Secret | The **Client secret** from Pocket ID       | `<client-secret>`                                          |

@@ -30,11 +30,11 @@ Make sure to enable the **Automatic user provisioning** option so users are auto
 2. Select **Custom OAuth Provider**.
 3. Paste the **Client ID** from Pocket ID into the **Client ID** field in Portainer.
 4. Paste the **Client secret** from Pocket ID into the **Client Secret** field in Portainer.
-5. Paste the **Authorization URL** from Pocket ID into the **Authorization URL** field in Portainer.
-6. Paste the **Token URL** from Pocket ID into the **Access token URL** field in Portainer.
-7. Paste the **Userinfo URL** from Pocket ID into the **Resource URL** field in Portainer.
+5. Paste the **Authorization** from Pocket ID into the **Authorization URL** field in Portainer.
+6. Paste the **Token** from Pocket ID into the **Access token URL** field in Portainer.
+7. Paste the **Userinfo** from Pocket ID into the **Resource URL** field in Portainer.
 8. Set **Redirect URL** to `https://portainer.example.com/`.
-9. Paste the **Logout URL** from Pocket ID into the **Logout URL** field in Portainer.
+9. Paste the **End session** from Pocket ID into the **Logout URL** field in Portainer.
 10. Set **User identifier** to `preferred_username`.
     This uses the user's username instead of the email.
 11. Set **Scopes** to `email openid profile`.

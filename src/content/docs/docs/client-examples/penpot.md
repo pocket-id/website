@@ -19,7 +19,8 @@ client:
 ## Verify emails in Pocket ID
 
 Open **Administration → Users** and select each user that should have access.
-If the icon next to the email isn't green, click it to mark the email as verified, then save.
+On the **General** tab, tick **Email address is verified** and click **Save**.
+The checkbox only shows while **Email verification** under **Administration → Configuration → Email** isn't **Off**.
 
 :::note
 Penpot only links Pocket ID to an existing profile, for example one created with a password, if Pocket ID returns a verified email that matches it.

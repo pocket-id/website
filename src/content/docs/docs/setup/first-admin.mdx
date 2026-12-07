@@ -1,0 +1,94 @@
+---
+title: Create your admin account
+description: The first visit to a fresh install, where you create the admin account, pick features and add your passkey.
+seoTitle: Initial setup and first admin account
+---
+
+import { Steps, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Screenshot from "../../../../components/Screenshot.astro";
+
+A fresh install has no users, no password and no default login.
+The first person to open it becomes the admin.
+
+:::danger[Do this right after the first start]
+Until the admin account exists, anyone who can reach the address can create it and take over the instance.
+:::
+
+<Steps>
+
+1. **Create the account.**
+   Open your Pocket ID address, like `https://id.example.com`, and it sends you to **Set up Pocket ID**.
+   Fill in **Username** and **Email address**.
+   **First name** and **Last name** are optional.
+   Then click **Create admin account**.
+
+   <Screenshot
+     name="setup"
+     alt="The Set up Pocket ID page with fields for first name, last name, username and email address"
+   />
+
+   You're signed in right away.
+
+2. **Pick the features you want.**
+   Next comes **Which features do you want to enable?**, with eight optional features.
+   None is on at first, and that's fine: users, groups, OIDC clients and passkeys all work without them.
+   Pick what you know you need and click **Continue**.
+
+   <Screenshot
+     name="setup-features"
+     alt="The feature step with tiles grouped under Directory, Clients and Developers"
+   />
+
+3. **Add your passkey.**
+   On **Add a passkey**, click **Add passkey**.
+   Your device asks for Face ID, Touch ID, Windows Hello or your security key.
+   When it says **Passkey added**, Pocket ID takes you to your account.
+
+   <Screenshot
+     name="setup-passkey"
+     alt="The Add a passkey page with the Add passkey button and the Skip for now link"
+   />
+
+</Steps>
+
+Not sure about a feature?
+Leave it off, and turn it on later under **Administration → Configuration → Features**, as [Optional features](/docs/configuration/features) explains.
+
+## What happens if you skip the passkey
+
+There's a **Skip for now** link on the passkey step, and it works.
+But Pocket ID has no password, so the passkey _is_ your way back in.
+
+Skip it, and you have 10 minutes to add one under **My account → Passkeys**.
+After that, you need a fresh sign-in with a login code, and since you're the only admin, you create it on the command line:
+
+```bash
+docker compose exec pocket-id /app/pocket-id one-time-access-token jason
+```
+
+It prints a link that signs you in once and is good for an hour.
+[Lost passkey](/docs/troubleshooting/account-recovery#the-only-admin-is-locked-out) has the details.
+
+## Add a second passkey
+
+A passkey lives on one device or in one password manager.
+Lose that, and you're back to a login code from the command line.
+
+So add a second one somewhere else: a security key, your laptop, a different password manager.
+Open **My account → Passkeys**, click **Add passkey** and confirm with your first passkey when asked.
+Until you have two, the account page reminds you with **Add a backup passkey**.
+
+## Next
+
+<CardGrid>
+  <LinkCard
+    title="Connect your first app"
+    href="/docs/setup/connect-an-app"
+    description="Add an OIDC client and sign in to an app with your passkey."
+  />
+  <LinkCard
+    title="Users and groups"
+    href="/docs/setup/user-management"
+    description="Add the people who'll sign in."
+  />
+</CardGrid>

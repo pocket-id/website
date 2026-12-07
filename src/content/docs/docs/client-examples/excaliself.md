@@ -21,7 +21,8 @@ client:
 ## Verify emails in Pocket ID
 
 Open **Administration → Users** and select each user that should have access.
-If the icon next to the email isn't green, click it to mark the email as verified, then save.
+If **Email address is verified** on the **General** tab isn't ticked, tick it, then click **Save**.
+The checkbox only shows while [email verification](/docs/setup/user-management#email-verification) isn't **Off**.
 
 :::note
 Excaliself only links Pocket ID to an existing account, for example one created with a password or an invite, if Pocket ID returns a verified email that matches it.
@@ -37,7 +38,7 @@ Otherwise the sign-in page shows "An account with this email already exists. Sig
    OIDC_CLIENT_SECRET=<client-secret>
    OIDC_NAME=Pocket ID
    ```
-   `OIDC_ISSUER` is the **Issuer URL**, the address of Pocket ID.
+   `OIDC_ISSUER` is the **Issuer**, the address of Pocket ID.
 2. _Optional:_ To let new users get an account on their first sign-in, add their email domains, separated by commas:
    ```ini
    SSO_ALLOWED_DOMAINS=example.com

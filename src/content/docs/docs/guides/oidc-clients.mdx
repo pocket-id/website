@@ -1,0 +1,160 @@
+---
+title: Client settings
+description: Everything on a client's page after the first setup, from logos and secrets to sign-out and token lifetimes.
+seoTitle: OIDC client settings
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
+
+Most apps only need a name, a callback URL and a secret, and [Connect your first app](/docs/setup/connect-an-app) covers those.
+The rest lives on the client's page under **Administration → OIDC clients**.
+
+| You want to | Go to |
+| --- | --- |
+| [Show the app on My apps](#show-the-app-on-my-apps) | **General → Application** |
+| [Rotate a client secret](#rotate-a-secret-without-downtime) | **Credentials** |
+| [Sign people out of the app too](#sign-people-out-of-the-app-too) | **General → Advanced → Sign-out** |
+| [Pick between public and confidential](#public-clients-and-pkce) | **General → Application** and **Security** |
+| [Skip the consent screen](#skip-the-consent-screen) | **General → Advanced → Authorization** |
+| [Turn off device code sign-in](#turn-off-device-code-sign-in) | **General → Advanced → Authorization** |
+| [Change token lifetimes](#change-token-lifetimes) | **General → Advanced → Token lifetimes** |
+| [Shut an app off for a while](#disable-a-client) | **More actions → Disable client…** |
+
+Changes on the **General** tab only apply once you click **Save** in the bar at the bottom.
+Its **Advanced** part stays collapsed until something in it differs from the default.
+
+## Show the app on My apps
+
+**My apps** is where people open their apps.
+An app shows up there once it has a **Launch URL**, the page that opens when someone clicks it.
+
+<Screenshot name="my-apps" alt="My apps for Jason Duval with pinned apps on top and all apps with their logos below" />
+
+- With a launch URL, everyone who may sign in to the app sees it, even before their first sign-in.
+- Without one, it only appears under **Others**, for people who already used it.
+- Disabled clients, and clients someone's groups don't allow, never show up.
+
+### Give it a logo
+
+Click **Choose logo** in the **Application** card and type the app's name.
+The results come from the selfh.st icon library, and picking one also sets a dark variant where the icon needs it.
+
+<Screenshot name="oidc-client-logo-picker" alt="The Choose logo popover with icon library results for Immich" narrow />
+
+You can also upload a file or paste an image URL, separately for **Light** and **Dark**.
+To keep Pocket ID from contacting the icon library at all, set [`ICON_LIBRARY_URL`](/docs/configuration/environment-variables) to `disabled`.
+
+## Rotate a secret without downtime
+
+A client can have several secrets at once, and every one that hasn't expired works.
+So add the new one first, and remove the old one once the app uses it.
+
+<Steps>
+
+1. Open the client's **Credentials** tab.
+
+2. Click **Generate secret…**, pick how long it lasts under **Expires after** and click **Generate secret**.
+
+3. Copy the **New client secret**.
+   It's shown once.
+
+4. Put it into the app and sign in once to check.
+
+5. Delete the old secret with the bin button on its row and confirm with **Delete secret**.
+
+</Steps>
+
+<Screenshot name="oidc-client-secrets" alt="The Client secrets card with two secrets, one that never expires and one that expires in 90 days" />
+
+**Expires after** offers **No expiration** or 30, 90, 180, 360 or 720 days.
+An expired secret stops working but stays in the list with an **Expired** badge until you delete it.
+
+## Sign people out of the app too
+
+Signing out goes in two directions, each with its own field in the **Sign-out** card.
+
+| | **Logout callback URLs** | **Back-channel logout URL** |
+| --- | --- | --- |
+| Who starts it | The app, when someone clicks sign out there | Pocket ID, when someone signs out of Pocket ID or loses access |
+| What happens | Pocket ID ends the person's Pocket ID session and sends the browser back to one of these URLs | Pocket ID posts a `logout_token` to this URL, server to server, and the app ends its session |
+| What the app needs | Support for OIDC RP-initiated logout | Support for OIDC back-channel logout |
+
+Logout callback URLs take the same patterns as callback URLs, and [Callback URLs](/docs/advanced/callback-url-wildcards#logout-callback-urls) shows where people end up.
+
+Pocket ID calls the back-channel logout URL when:
+
+- someone signs out of Pocket ID, or one of their sessions is revoked,
+- someone revokes the app on **My apps**,
+- someone is disabled or deleted,
+- someone loses access through their groups,
+- you disable or delete the client.
+
+Only apps the person actually signed in to are told.
+Without a back-channel logout URL, an app keeps its own session until it next needs Pocket ID.
+
+## Public clients and PKCE
+
+You pick the client type when you add the client, and can change it later in the **Application** card.
+
+<Options>
+	<Option title="Confidential" tag="Default" when="the app has a server that can keep a secret, like Grafana.">
+		It signs in with a client secret.
+	</Option>
+	<Option title="Public" when="the app runs in the browser, on a phone or on a desktop, where a secret wouldn't stay secret.">
+		No secret. It uses PKCE instead.
+	</Option>
+</Options>
+
+A public client always uses PKCE, so its **PKCE** switch is on and locked.
+For a confidential client the switch is optional, and turning it on makes sign-in requests without PKCE fail.
+If an app sends PKCE anyway, the **Security** card recommends turning it on.
+
+## Skip the consent screen
+
+People approve an app the first time they sign in to it, and again only when it asks for more.
+For an app you run yourself, turn on **Skip consent screen** in the **Authorization** card.
+An app that sends `prompt=consent` still gets the screen.
+
+Going the other way, **Requires re-authentication** in the **Security** card makes people confirm with their passkey on every sign-in to that app.
+
+## Turn off device code sign-in
+
+The device code flow lets a TV or a command-line tool show a code that you enter on another device.
+**Allow device code sign-in** is on for every client, including the ones from before v3.
+If the app never signs in that way, turn it off.
+Otherwise anyone who knows a public client's ID can start a device code sign-in in its name, a known phishing trick.
+
+## Change token lifetimes
+
+The defaults suit most apps.
+Both take whole minutes, from 1 minute to 365 days.
+
+| Setting | Default | What it means |
+| --- | --- | --- |
+| **Access token lifetime** | 60 minutes | How long the app can use one access token before it has to refresh |
+| **Refresh token inactivity timeout** | 30 days | How long the app may go without refreshing; every refresh starts it over |
+
+A new value applies to tokens issued after you save.
+An API that only checks an access token's signature accepts it until it expires, even after Pocket ID revoked it, so shorter is safer.
+
+:::caution[Apps that should stay signed in for weeks]
+Refresh tokens also end when the person's Pocket ID session ends, unless the app asked for the `offline_access` scope.
+Phone apps, sync clients and TVs should ask for it.
+More in [Scopes and claims](/docs/guides/scopes-and-claims).
+:::
+
+## Disable a client
+
+Disabling shuts an app off without losing its setup.
+Click **More actions → Disable client…** on the client's page, or **Disable…** in the client list, and confirm with **Disable client**.
+Once it's disabled:
+
+- every sign-in, token and logout request for the app is refused,
+- people who try to sign in see **Sign-in failed** with *This app has been disabled by an administrator*,
+- the app disappears from **My apps**,
+- the app is told to sign everyone out, if it has a back-channel logout URL.
+
+Settings, groups and secrets stay as they were, and **Enable client** in the page header brings it all back.

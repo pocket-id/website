@@ -1,56 +1,169 @@
 ---
-title: Sign-in methods
-seoTitle: Sign-in methods in Pocket ID, from passkeys to login codes
-description: How users sign in with a passkey, from another device, with a login code or by email, and the passkey policies admins can set.
+title: How people sign in
+description: Passkeys first, the ways in when a passkey isn't at hand, how long people stay signed in, and the settings behind it all.
+seoTitle: Sign-in methods, login codes and sessions
 ---
 
-import Screenshot from '../../../../components/Screenshot.astro';
-import CrossDeviceFlow from '../../../../components/diagrams/CrossDeviceFlow.astro';
+import { Steps } from "@astrojs/starlight/components";
+import Screenshot from "../../../../components/Screenshot.astro";
+import CrossDeviceFlow from "../../../../components/diagrams/CrossDeviceFlow.astro";
 
-Users sign in to Pocket ID with a passkey.
-When they don't have one at hand, **Alternative Sign In Methods** on the sign-in page offers the other ways:
-
-<Screenshot name="sign-in-alternatives" alt="The Alternative Sign In page with the options Sign in with another device and Login Code" />
+Pocket ID has no passwords at all.
+A passkey is the way in, and the other options are there for the day it's in another room.
 
 ## Passkey
 
-A passkey is a key pair: the private half stays on the user's device, password manager or security key, and Pocket ID only stores the public half.
-The user unlocks it with a fingerprint, face scan or PIN, and it only works on the domain it was created for, which makes phishing it close to impossible.
+<Screenshot
+  name="sign-in"
+  alt="The Pocket ID sign-in page with the Sign in with passkey button and the Other ways to sign in link"
+/>
 
-Admins decide which passkeys are allowed under **Application Configuration → Passkeys**:
+Select **Sign in with passkey** and the device shows its own passkey prompt: Face ID, Touch ID, Windows Hello or a security key.
+Nobody types a username, because the passkey tells Pocket ID who you are.
 
-| Setting | Effect |
-| --- | --- |
-| **User verification** | **Required** makes every sign-in ask for a fingerprint, face scan or PIN, **Preferred** also allows touch-only security keys |
-| **Allow synced passkeys** | Allows passkeys that sync between devices, such as those in iCloud Keychain or a password manager |
-| **Allowed authenticator type** | **Any passkey**, **Device passkeys only** or **External security keys only**, such as USB or NFC keys |
+People add more passkeys with **Add passkey** under **My account → Passkeys**.
+A second one is worth it, because losing your only passkey means asking an admin for a login code.
 
-User verification applies to every sign-in, while the other two settings only apply to passkeys added from then on.
+## When the passkey isn't at hand
 
-## Sign in with another device
+**Other ways to sign in** opens a short list.
+Which rows show up depends on the [admin settings](#admin-settings).
 
-Users can sign in on a device without their passkey, such as a borrowed laptop or a TV, by approving the sign-in on their phone:
+<Screenshot
+  name="sign-in-alternatives"
+  alt="The Other options page with Use another device and Enter a login code"
+/>
+
+| Option                    | What it does                                                    | Shown when                                                           |
+| ------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Use another device**    | Approve the sign-in on a phone or computer that has the passkey | **Sign-in with another device** is on, which it is by default        |
+| **Enter a login code**    | Type a one-time code from an admin or from an email             | Always                                                               |
+| **Email me a login code** | Get a 6-character code by email                                 | **Login codes requested by people** is on, which it isn't by default |
+
+### Use another device
+
+This is for the shared computer, or the laptop when your passkey lives on your phone.
 
 <CrossDeviceFlow />
 
-1. On the new device, choose **Alternative Sign In Methods → Sign in with another device**.
-2. Scan the QR code with the phone that has the passkey, or open the shown address there and enter the code.
-3. Sign in on the phone with the passkey if it asks, check the device and location it shows, and click **Approve**.
+<Screenshot
+  name="device-login"
+  alt="The Use another device page with the address to open, the code to enter and a QR code inside a countdown ring"
+/>
 
-Only approve requests you started yourself, since approving one signs that device in to your account.
+<Steps>
 
-## Login code
+1. On the device without the passkey, select **Other ways to sign in**, then **Use another device**.
 
-An admin can create a login code that signs a user in once, to add a first passkey or to get back in after losing all of them.
-[User management](/docs/setup/user-management#add-the-first-passkey) shows how to create one in the admin UI, and [Account recovery](/docs/troubleshooting/account-recovery) how to create one from the command line.
+2. Scan the QR code with your phone, and the code is filled in for you.
+   Without a camera, open the address under **On that device, open this address** and type the code into **Device code**.
 
-The user enters it under **Alternative Sign In Methods → Login Code**, or opens the link that comes with it.
+3. Select **Continue** if it doesn't move on by itself, and sign in with your passkey if it asks.
 
-## Login code by email
+4. On **Approve sign-in**, check that the code matches the one on the new device, along with the location and IP address.
 
-:::danger[Weakens your security]
-With this method, anyone who can read a user's email can sign in as them, so their email account becomes as valuable as their passkey.
+5. Select **Approve**.
+   It asks for your passkey once more unless you used it a moment ago.
+
+</Steps>
+
+The waiting device signs in by itself, and **Get a new code** starts over once the 5 minutes run out.
+If you see an approval you didn't start, select **Deny**.
+
+### Login codes
+
+A login code signs someone in once, without a passkey.
+It comes from an admin or, if the admin allows it, from an email the person asks for.
+
+|            | From an admin                                                               | By email                                   |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| Started by | An admin, with **Login code…** in a person's row menu on **Users**          | The person, with **Email me a login code** |
+| Arrives as | A code, a link and a QR code to pass on, or an email with **Send by email** | An email with the code and a link          |
+| Lasts      | 15 minutes to 1 month, 1 hour by default                                    | 15 minutes                                 |
+| Works in   | Any browser                                                                 | Only the browser that asked for it         |
+
+A link with a code in it fills the code in, and you still select **Sign in** to use it.
+That way a mail scanner that opens every link can't use up the code.
+Someone without a passkey lands on **Add a passkey** right after.
+
+People can turn emailed codes off for themselves with **Login codes by email** under **My account → Preferences**.
+For someone who's locked out, [Lost passkey](/docs/troubleshooting/account-recovery) walks through the admin side.
+
+## Stay signed in?
+
+Right after signing in, Pocket ID asks whether to stay signed in on this browser.
+
+| Answer                   | The session ends                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Stay signed in**       | At the [session duration](#admin-settings), one day by default, even if the browser closes in between         |
+| **Don’t stay signed in** | When the browser closes, after 20 minutes without activity, or at the session duration, whichever comes first |
+
+**Don’t ask again in this browser** is ticked by default, and it remembers the answer for the browser, not the account.
+On a shared computer, untick it so the next person gets asked too.
+
+## See where you're signed in
+
+**Activity → Devices** lists every browser that's signed in to your account, with **This device** marking the one in front of you.
+
+<Screenshot
+  name="signed-in-devices"
+  alt="The Signed-in devices list on the Activity page with the current device, two other devices and Sign out other devices"
+/>
+
+Admins see the same list for anyone on the user's **Devices** tab under **Administration → Users**.
+
+| Button                     | Where                    | What it ends                                                                                                             |
+| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| **Sign out**               | On another device's row  | That one session                                                                                                         |
+| **Sign out other devices** | **Activity → Devices**   | Every session but the one you're using                                                                                   |
+| **Sign out everywhere**    | A user's **Devices** tab | All of that person's sessions, plus app access that normally outlives a session, like refresh tokens with offline access |
+
+That last one is the button for a lost or stolen phone.
+Signing a session out also revokes the app tokens issued in it, except those with offline access, and apps with a back-channel logout URL hear about it.
+Any other app that keeps its own session stays signed in until that session runs out.
+
+## Why admins get asked for their passkey again
+
+Now and then an admin who's already signed in sees **Confirm it’s you** with a **Continue with passkey** button.
+That's on purpose: changes that decide who has admin access need a fresh passkey, so a stolen session cookie isn't enough to take over the instance.
+
+It covers changes like these:
+
+- creating an admin, making someone an admin, or editing or deleting an admin's account
+- deleting an admin's passkeys, signing an admin out, or creating a login code for an admin
+- adding a passkey to your own admin account, unless you signed in without one in the last 10 minutes
+- any email server or LDAP setting
+- apps that may use Pocket ID's own API, and API keys that can change admin access
+
+After the passkey, the change goes through by itself.
+You're not asked again until 15 minutes pass without a protected change, or 2 hours at most.
+Signing in with a passkey counts as a confirmation too.
+
+## Admin settings
+
+Everything lives under **Administration → Configuration → Sign-in**.
+
+| Setting                             | Default          | What it decides                                                                                                                                        |
+| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **User verification**               | **Required**     | Whether a fingerprint, face or PIN is needed. **Preferred** also lets touch-only security keys in. Applies to every sign-in, not only to new passkeys. |
+| **Allow synced passkeys**           | On               | Whether passkeys from iCloud Keychain, Google Password Manager and the like can be added                                                               |
+| **Allowed authenticator type**      | **Any passkey**  | **Device passkeys only** or **Security keys only**, checked when a passkey is added                                                                    |
+| **Authenticator verification**      | **Not required** | Whether new passkeys have to prove which device they're on, see below                                                                                  |
+| **Sign-in with another device**     | On               | Whether **Use another device** is offered                                                                                                              |
+| **Login codes requested by people** | Off              | Whether **Email me a login code** is offered. Needs [emails](/docs/configuration/email) to be on.                                                      |
+| **Session duration**                | 1 day            | Anything from 1 minute to 1 year, counted from sign-in. Only sessions that start afterwards get the new length.                                        |
+
+Changing the passkey rules never removes a passkey someone already has.
+Each setting also has an [environment variable](/docs/configuration/environment-variables), which locks the row in the UI once it's set.
+
+### Authenticator verification
+
+With this on, a new passkey has to prove its make and model, and Pocket ID checks that against the FIDO Alliance's list of authenticators.
+It suits a team that hands out security keys, but it's usually too strict for a family.
+
+:::caution[Synced passkeys can't be added]
+Synced passkeys can't give that proof, so any level other than **Not required** switches **Allow synced passkeys** off and locks it.
+Passkeys people already have keep working.
 :::
 
-With SMTP set up under **Application Configuration → Email**, turn on **Email Login Code Requested by User**.
-**Alternative Sign In Methods** then also offers **Email Login**, where users request a login code for their email address.
+A server without internet access can't download the FIDO list, so it needs `FIDO_MDS_URL=disabled` and the list placed by hand, as the [environment variables](/docs/configuration/environment-variables) explain.

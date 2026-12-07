@@ -1,30 +1,19 @@
 ---
-// The landing page lives outside Starlight, so it carries its own header and footer instead of the docs chrome
-import "../styles/landing.css";
+// The landing page, which follows Mobbin's home page: a headline with app icons between the words above a recording of a sign-in
+// The page lives outside Starlight, so it carries its own header and footer instead of the docs chrome
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
-import BookOpen from "@lucide/astro/icons/book-open";
-import Code from "@lucide/astro/icons/code";
-import KeyRound from "@lucide/astro/icons/key-round";
-import Languages from "@lucide/astro/icons/languages";
-import QrCode from "@lucide/astro/icons/qr-code";
-import RefreshCw from "@lucide/astro/icons/refresh-cw";
-import Server from "@lucide/astro/icons/server";
-import { getImage } from "astro:assets";
-import mountain from "../assets/brand/mountain.webp";
 import ConnectArrow from "../components/brand/ConnectArrow.astro";
-import Logo from "../components/brand/Logo.astro";
+import Feature from "../components/landing/Feature.astro";
 import Footer from "../components/landing/Footer.astro";
 import Header from "../components/landing/Header.astro";
-import PasskeyList from "../components/landing/PasskeyList.astro";
-import SignInDemo from "../components/landing/SignInDemo.astro";
+import Shot from "../components/landing/Shot.astro";
 import Stats from "../components/landing/Stats.astro";
 import StatsGrid from "../components/landing/StatsGrid.astro";
 import Testimonials from "../components/landing/Testimonials.astro";
-import ThemedShot from "../components/landing/ThemedShot.astro";
-import { button } from "../components/landing/button";
 import { githubStars } from "../lib/release";
 import { sharedHead } from "../sharedHead";
+import "../styles/landing.css";
 
 const title = "Pocket ID | Easy Self-Hosted OIDC Provider with Passkeys";
 const description =
@@ -45,47 +34,74 @@ const statLabels = [
   "contributors",
 ];
 
-const features: {
-  icon: typeof Code;
-  title: string;
-  text: string;
-  href?: string;
-}[] = [
+// The headline's three lines, each with the apps whose icons take turns between its words
+// The icons come from the selfh.st collection, the same one the client examples use
+const appIcons = import.meta.glob<string>("../assets/landing/apps/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+// A logo that comes as a tile of its own fills the icon instead of sitting on the white one
+const ownTile = new Set(["nextcloud"]);
+const headline = [
   {
-    icon: RefreshCw,
+    before: "Passkey",
+    after: "single",
+    apps: ["nextcloud", "jellyfin", "vaultwarden", "mealie"],
+  },
+  {
+    before: "sign-on",
+    after: "for",
+    apps: ["immich", "home-assistant", "proxmox", "freshrss"],
+  },
+  {
+    before: "all your",
+    after: "apps.",
+    apps: ["paperless-ngx", "gitea", "audiobookshelf", "forgejo"],
+  },
+];
+
+// The features that are told in a line each, below the ones that get a stage
+const more = [
+  {
+    title: "LDAP sync",
+    text: "Pull in users and groups from LDAP or Active Directory, and keep them in sync.",
+    href: "/docs/configuration/ldap",
+  },
+  {
     title: "SCIM provisioning",
-    text: "Create and remove accounts in your apps as you change them in Pocket ID.",
+    text: "Accounts in your apps get created and removed as you change them in Pocket ID.",
     href: "/docs/configuration/scim",
   },
   {
-    icon: Server,
+    title: "Claim mappings",
+    text: "Decide which claims each app gets, and in which token.",
+    href: "/docs/guides/scopes-and-claims",
+  },
+  {
     title: "Low resource usage",
-    text: "Runs as a single binary with SQLite built in. PostgreSQL is supported too.",
+    text: "It's a single binary with SQLite built in. If you'd rather use PostgreSQL, that works too.",
     href: "/docs/setup/installation",
   },
   {
-    icon: QrCode,
-    title: "Sign in from another device",
-    text: "Scan a QR code and approve the sign-in on the phone that has your passkey.",
-    href: "/docs/guides/sign-in-methods#sign-in-with-another-device",
+    title: "Machine-to-machine",
+    text: "Background jobs and other services can get a token for your APIs, with no user involved.",
+    href: "/docs/guides/apis#get-a-token",
   },
   {
-    icon: Code,
     title: "REST API",
-    text: "Manage users, groups and clients through the API with an API key.",
+    text: "Got an API key? Then you can manage users, groups and clients through the API.",
     href: "/docs/api",
   },
   {
-    icon: KeyRound,
-    title: "Federated client credentials",
-    text: "Workloads on Kubernetes, GitLab CI or Azure can authenticate without a client secret.",
-    href: "/docs/guides/oidc-client-authentication",
+    title: "Terraform provider",
+    text: "Manage your users, groups, clients and settings as code, with Terraform or OpenTofu.",
+    href: "https://registry.terraform.io/providers/pocket-id/pocketid/latest/docs",
   },
   {
-    icon: Languages,
-    title: "Translations",
-    text: "The interface is translated into more than 25 languages by the community.",
-    href: "/docs/helping-out/translating",
+    title: "Federated client credentials",
+    text: "Workloads running on Kubernetes, GitLab CI or Azure can authenticate with no client secret at all.",
+    href: "/docs/guides/oidc-client-authentication",
   },
 ];
 
@@ -118,48 +134,33 @@ const structuredData = {
   ],
 };
 
-// Shared type for every section: the heading and the lede
 const wrap = "mx-auto max-w-[76rem] px-5 sm:px-6";
-const section = "py-[clamp(4rem,8vw,6.5rem)]";
 const h2 =
-  "m-0 font-display text-[clamp(1.875rem,3.4vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.01em] text-fg text-balance";
-const lede = "m-0 mt-4 text-lg leading-[1.6] text-gray-3 text-pretty";
-const tile =
-  "relative overflow-hidden rounded-[1.75rem] border border-surface-border bg-surface [box-shadow:var(--surface-shadow)]";
-const h3 = "m-0 text-2xl font-semibold tracking-[-0.01em] text-fg";
-const p3 = "m-0 mt-2 leading-relaxed text-gray-3";
-// The UI in the feature tiles sits on a stage that fills the rest of the tile, over a soft crop of the photo behind the app's sign-in page
-// The photo is washed out with the page color, so the cards stand out in both themes, and the features section sets it as --stage-photo
-const stagePhoto = await getImage({ src: mountain, width: 640 });
-const stage =
-  "relative isolate mx-6 mt-6 mb-6 flex-1 overflow-hidden rounded-2xl border border-surface-border bg-page before:absolute before:inset-0 before:-z-10 before:scale-110 before:bg-(image:--stage-photo) before:bg-cover before:bg-center before:blur-[3px] after:absolute after:inset-0 after:-z-10 after:bg-page/45 dark:after:bg-page/60";
+  "font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.1] tracking-[-0.02em] text-ink text-balance";
+const pill =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium transition-colors [&_svg]:size-4";
+// A rectangular crop of the app's surface, which gets its corners and its shadow from the page
+const sheet = "piece absolute rounded-2xl";
 ---
 
 <!doctype html>
 <html
   lang="en"
-  class="bg-page font-sans text-[16px] leading-normal text-fg scheme-dark [-webkit-font-smoothing:antialiased] light:scheme-light"
+  data-theme="light"
+  class="bg-canvas font-sans text-[16px] leading-normal text-ink scheme-light [-webkit-font-smoothing:antialiased] dark:scheme-dark"
 >
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {/* A preview route next to the current landing page, which search engines should leave out */}
+    <meta name="robots" content="noindex" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {sharedHead(site).map(({ tag: Tag, attrs }) => <Tag {...attrs} />)}
-    {
-      /* The headline is the largest text on the page, so its font loads with the HTML too */
-    }
-    <link
-      rel="preload"
-      href="/fonts/Gloock-Regular.woff"
-      as="font"
-      type="font/woff"
-      crossorigin="anonymous"
-    />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pocket ID" />
     <meta property="og:locale" content="en" />
@@ -172,7 +173,7 @@ const stage =
     />
     <meta
       name="theme-color"
-      content="#0a0a0a"
+      content="#000000"
       media="(prefers-color-scheme: dark)"
     />
     <meta
@@ -187,363 +188,325 @@ const stage =
         const theme =
           stored === "light" || stored === "dark"
             ? stored
-            : matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark";
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
         document.documentElement.dataset.theme = theme;
+        // Tells the stylesheet that the script at the end of the page will reveal the blocks it hides
+        document.documentElement.dataset.reveal = "";
       })();
     </script>
   </head>
-  <body class="m-0 overflow-x-hidden">
+  <body class="m-0 overflow-x-clip">
     <Header stars={stars !== undefined ? compact(stars) : undefined} />
     <main>
-      {
-        /* Hero: what Pocket ID is in the app's display face, above the sign-in screen it describes */
-      }
-      <section class="pt-[clamp(3.5rem,8vw,6rem)] pb-[clamp(4rem,8vw,6rem)]">
-        <div class={wrap}>
-          <div
-            class="mx-auto flex max-w-230 flex-col items-center text-center"
+      {/* Hero: what Pocket ID is, with the apps it signs people in to between the words, above the app itself */}
+      <section>
+        <div class:list={[wrap, "hero-text"]}>
+          <h1 class="hero-title font-display leading-[1.04] tracking-[-0.02em] whitespace-nowrap text-ink">
+            {headline.map((line, i) => (
+              // The words and the slot share one line of source, so the only space between them is the one before the slot
+              <span class="hero-rise" style={`--step: ${i}`}>
+                {line.before}{" "}
+                <span
+                  class="slot"
+                  style={`--start: ${1.4 + i * 0.06}s; --period: ${12 + i * 2.4}s`}
+                >
+                  <span class="slot-icons">
+                    {line.apps.map((app, turn) => (
+                      <span
+                        class:list={[
+                          "app-icon",
+                          ownTile.has(app) && "own-tile",
+                        ]}
+                        style={`--turn: ${turn}`}
+                      >
+                        <img
+                          src={appIcons[`../assets/landing/apps/${app}.svg`]}
+                          alt=""
+                          loading={turn === 0 ? "eager" : "lazy"}
+                        />
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                {line.after}
+              </span>
+            ))}
+          </h1>
+          <p
+            class="hero-rise mt-[clamp(1.5rem,2.8vw,2.5rem)] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-[1.3] text-ink-muted text-balance"
+            style="--step: 3"
           >
-            <Logo class="mb-8 h-14 w-auto text-fg" title="Pocket ID" animate />
-            <h1
-              class="m-0 font-display text-[clamp(2.25rem,4.6vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.015em] text-fg text-balance"
+            Pocket ID is the most user-friendly OpenID Connect Certified™ and
+            OAuth 2.0 provider <br class="max-md:hidden" />
+            that lets users sign in to your applications with passkeys.
+          </p>
+          <div
+            class="hero-rise mt-[clamp(2.5rem,4.4vw,4rem)] flex flex-wrap justify-center gap-2.5"
+            style="--step: 3"
+          >
+            <a
+              class:list={[pill, "bg-key text-on-key hover:bg-key-hover"]}
+              href="/docs/setup/installation"
             >
-              Passwordless Authentication Made Easy
-            </h1>
-            <p
-              class="m-0 mt-7 max-w-230 text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-[1.6] text-gray-3 text-pretty"
+              Get started
+            </a>
+            <a
+              class:list={[pill, "bg-tray text-ink hover:bg-chip"]}
+              href="https://demo.pocket-id.org"
             >
-              Pocket ID is the most user-friendly OpenID Connect Certified™ and
-              OAuth 2.0 provider that lets users sign in to your applications
-              with passkeys.
-            </p>
-            <div class="mt-9 flex flex-wrap justify-center gap-3">
-              <a class={button.primary} href="/docs/setup/installation"
-                >Get started <ArrowRight /></a
-              >
-              <a class={button.secondary} href="https://demo.pocket-id.org"
-                >Try the demo <ArrowUpRight /></a
-              >
-            </div>
-            <p
-              class="m-0 mt-8 inline-flex items-center gap-2 text-sm text-gray-3"
-            >
-              <img
-                src="/img/landing/oidc-certified.webp"
-                alt=""
-                width="46"
-                height="24"
-                class="h-6 w-auto rounded-sm"
-              />
-              OpenID Connect Certified™
-            </p>
+              Try the demo <ArrowRight />
+            </a>
           </div>
+        </div>
 
-          <div class="mx-auto mt-[clamp(3rem,7vw,4.5rem)] max-w-[68rem]">
-            <SignInDemo />
-          </div>
+        <div
+          class="hero-rise mx-auto max-w-[73.5rem] px-5 sm:px-6"
+          style="--step: 3"
+        >
+          {/* A recording of one sign-in to Cloudflare, which the script at the end of the page starts in the reader's theme and screen size */}
+          <video
+            class="hero-video"
+            muted
+            loop
+            playsinline
+            autoplay
+            aria-label="Signing in to Cloudflare with Pocket ID: the system asks for the passkey, Pocket ID shows the email and profile that Cloudflare asks for, and leads on to Cloudflare"
+          ></video>
         </div>
       </section>
 
       {/* Numbers */}
-      <Stats server:defer>
-        <StatsGrid
-          slot="fallback"
-          items={statLabels.map((label) => ({ label }))}
-        />
-      </Stats>
+      <div class="py-[clamp(4.5rem,10vw,8.5rem)]">
+        <Stats server:defer>
+          <StatsGrid
+            slot="fallback"
+            items={statLabels.map((label) => ({ label }))}
+          />
+        </Stats>
+      </div>
 
       {/* Community */}
-      <section class={section} aria-labelledby="community-title">
-        <div class:list={[wrap, "mb-10 max-w-[40rem] text-center"]}>
-          <h2 id="community-title" class={h2}>What the community says</h2>
-        </div>
+      <section
+        class="pb-[clamp(5rem,11vw,9.5rem)]"
+        aria-labelledby="community-title"
+      >
+        <h2
+          id="community-title"
+          class:list={[wrap, h2, "reveal mb-10 text-center"]}
+        >
+          What the community says
+        </h2>
         <Testimonials />
       </section>
 
       {/* Features, each shown in the real UI */}
       <section
-        class:list={[section, "border-t border-hairline"]}
+        class="pb-[clamp(4rem,8vw,7rem)]"
         id="features"
         aria-labelledby="features-title"
-        style={`--stage-photo: url(${stagePhoto.src})`}
       >
-        <div class={wrap}>
-          <div class="max-w-[42rem]">
-            <h2 id="features-title" class={h2}>Features</h2>
-            <p class={lede}>
-              Pocket ID handles sign-in and leaves out what a self-hosted setup
-              rarely needs, so it stays small and easy to maintain.
-            </p>
-          </div>
-
-          <div class="mt-14 grid gap-5 lg:grid-cols-6">
-            {
-              /* Passkeys: the account page's passkey list, rebuilt rather than screenshotted, which the stage crops on wide screens */
-            }
-            <article
-              class:list={[tile, "flex flex-col lg:col-span-4 lg:h-[32rem]"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>Passkeys instead of passwords</h3>
-                <p class:list={[p3, "max-w-lg"]}>
-                  Pocket ID has no passwords. Users sign in with passkeys from
-                  their device, password manager or security key, and can add as
-                  many as they like.
-                </p>
-              </div>
-              <div class:list={[stage, "p-2 sm:p-4"]}>
-                <PasskeyList />
-              </div>
-            </article>
-
-            {
-              /* The other tiles show one card of the app each, sized by their capture width: phone-wide cards on the narrow tiles, wider ones on the half-width tiles */
-            }
-            <article
-              class:list={[tile, "flex h-[32rem] flex-col lg:col-span-2"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>Login codes</h3>
-                <p class={p3}>
-                  Send new users a one-time login code or link, so they can add
-                  their first passkey.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot
-                  name="login-code"
-                  alt="The login code dialog with a code and QR code"
-                />
-              </div>
-            </article>
-
-            <article
-              class:list={[tile, "flex h-[28rem] flex-col lg:col-span-2"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>Access by group</h3>
-                <p class={p3}>
-                  Limit a client to selected user groups, and users outside them
-                  can't sign in to it.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot
-                  name="allowed-groups"
-                  alt="The allowed user groups of a client"
-                />
-              </div>
-            </article>
-
-            <article
-              class:list={[tile, "flex h-[28rem] flex-col lg:col-span-2"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>App dashboard</h3>
-                <p class={p3}>
-                  The My Apps page lists the apps that a user has access to.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot name="my-apps" alt="The My Apps dashboard" />
-              </div>
-            </article>
-
-            <article
-              class:list={[tile, "flex h-[28rem] flex-col lg:col-span-2"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>LDAP sync</h3>
-                <p class={p3}>
-                  Import users and groups from LDAP or Active Directory and keep
-                  them in sync.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot name="ldap" alt="The LDAP settings" />
-              </div>
-            </article>
-
-            <article
-              class:list={[tile, "flex h-[26rem] flex-col lg:col-span-3"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>Access tokens for your APIs</h3>
-                <p class={p3}>
-                  Define an API with its permissions, and clients get tokens
-                  limited to what they were granted.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot
-                  name="api-permissions"
-                  alt="An API with its permissions"
-                />
-              </div>
-            </article>
-
-            <article
-              class:list={[tile, "flex h-[26rem] flex-col lg:col-span-3"]}
-            >
-              <div class="p-8 pb-0">
-                <h3 class={h3}>Audit log</h3>
-                <p class={p3}>
-                  Every sign-in is logged with its device, IP address and
-                  approximate location, per user and for the whole instance.
-                </p>
-              </div>
-              <div class={stage}>
-                <ThemedShot
-                  name="audit-log"
-                  alt="The audit log with sign-in events"
-                />
-              </div>
-            </article>
-          </div>
-
-          <ul
-            class="m-0 mt-5 grid list-none gap-px overflow-hidden rounded-[1.75rem] border border-surface-border bg-surface-border p-0 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {
-              features.map((f) => (
-                <li class="m-0 bg-surface">
-                  <a
-                    href={f.href}
-                    class:list={[
-                      "group flex h-full gap-4 p-7 no-underline",
-                      !f.href && "pointer-events-none",
-                    ]}
-                  >
-                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-fg">
-                      <f.icon class="size-5" />
-                    </span>
-                    <span>
-                      <span class="flex items-center gap-1.5 font-semibold text-fg">
-                        {f.title}
-                        {f.href && (
-                          <ArrowRight class="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-                        )}
-                      </span>
-                      <span class="mt-1 block text-[0.9375rem] leading-relaxed text-gray-3">
-                        {f.text}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
+        <div class:list={[wrap, "reveal text-center"]}>
+          <h2 id="features-title" class={h2}>
+            Features
+          </h2>
+          <p class="mx-auto mt-4 max-w-[38rem] text-[1.0625rem] leading-[1.55] text-ink-muted text-pretty">
+            Pocket ID is built to be as easy to use as it can be, and it still
+            has everything you need.
+          </p>
         </div>
-      </section>
 
-      {/* AI agents and MCP servers, on an inverted panel */}
-      <section
-        class="pb-[clamp(4rem,8vw,6.5rem)]"
-        id="ai"
-        aria-labelledby="ai-title"
-      >
-        <div class={wrap}>
-          <div
-            class="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-fg p-[clamp(1.75rem,4vw,3.5rem)] text-page lg:grid-cols-[1fr_1.15fr]"
+        <div
+          class:list={[
+            wrap,
+            "mt-[clamp(3.5rem,7vw,6rem)] flex flex-col gap-[clamp(4rem,8vw,7rem)]",
+          ]}
+        >
+          <Feature
+            title="Passkeys instead of passwords"
+            text="There are no passwords in Pocket ID. Users sign in from their device, their password manager or a security key with a passkey."
+            href="/docs/guides/sign-in-methods"
           >
-            <div>
-              <h2
-                id="ai-title"
-                class="m-0 font-display text-[clamp(1.875rem,3.4vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.01em] text-balance"
-              >
-                OAuth for MCP servers
-              </h2>
-              <p class="m-0 mt-5 text-lg leading-[1.6] opacity-75">
-                Pocket ID can be the OAuth authorization server for remote MCP
-                servers and other AI tools. Users approve access with their
-                passkey, and each client gets a token limited to the scopes it
-                was granted.
-              </p>
-              <div class="mt-8 flex flex-wrap gap-3">
-                <a
-                  class="inline-flex h-11 items-center gap-2 rounded-full bg-page px-5 text-[0.9375rem] font-medium text-fg no-underline transition-opacity hover:opacity-85"
-                  href="https://github.com/pocket-id/mcp-oauth-demo"
-                >
-                  View the example <ArrowUpRight class="size-4" />
-                </a>
-                <a
-                  class="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium text-page no-underline opacity-80 transition-opacity hover:opacity-100"
-                  href="/docs/guides/apis"
-                >
-                  Read about API access <ArrowRight class="size-4" />
-                </a>
-              </div>
+            <Shot
+              name="passkeys"
+              alt="The passkeys of an account, a MacBook Pro and an iPhone, above an Add passkey button"
+              sizes="(min-width: 64rem) 41rem, 36rem"
+              class={`${sheet} inset-y-0 left-[8%] my-auto w-[84%] max-sm:w-[150%]`}
+            />
+          </Feature>
+
+          <Feature
+            title="Easy to use"
+            text="Pocket ID is made to be simple, both for the people who sign in and for whoever sets it up."
+            flip
+          >
+            <Shot
+              name="ui"
+              alt="The settings of the OIDC client Nextcloud: its logo, name, launch URL, client type and callback URLs"
+              sizes="(min-width: 64rem) 50rem, 220vw"
+              class={`${sheet} top-[9%] left-[7%] w-[104%] max-sm:w-[220%]`}
+            />
+          </Feature>
+
+          <Feature
+            title="Access by group"
+            text="Limit a client to a few user groups. Anyone outside those groups can't sign in to it."
+            href="/docs/setup/connect-an-app#who-can-sign-in"
+          >
+            <Shot
+              name="access"
+              alt="The Who can sign in setting of a client, limited to the groups Admins and Family"
+              sizes="(min-width: 64rem) 39.5rem, 34rem"
+              class={`${sheet} top-[9%] left-[10%] w-[80%] max-sm:w-[136%]`}
+            />
+          </Feature>
+
+          <Feature
+            title="My apps"
+            text="The My apps page shows each user the apps they have access to. The ones they've pinned sit on top."
+            href="/docs/guides/oidc-clients#show-the-app-on-my-apps"
+            flip
+          >
+            <div class="phone absolute top-[10%] left-1/2 w-[min(19rem,58%)] -translate-x-1/2 text-[0.9rem]">
+              <Shot
+                name="apps-phone"
+                alt="The My apps page on a phone, greeting Jason above the pinned apps Nextcloud and Immich and a list of all apps"
+                sizes="19rem"
+              />
             </div>
-            <iframe
-              class="aspect-video w-full rounded-2xl border-0 bg-black"
-              src="https://www.youtube-nocookie.com/embed/JjoXz2u5r3Y"
-              title="Protect your MCP server with Pocket ID"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen></iframe>
-          </div>
+          </Feature>
+
+          <Feature
+            title="Access tokens for your APIs"
+            text="Define an API and its permissions. Clients then get tokens that only allow what they were granted."
+            href="/docs/guides/apis"
+          >
+            <Shot
+              name="api"
+              alt="The permissions of an API called Orders API: read:orders and write:orders"
+              sizes="(min-width: 64rem) 39.5rem, 34rem"
+              class={`${sheet} top-[9%] left-[10%] w-[80%] max-sm:w-[136%]`}
+            />
+          </Feature>
+
+          <Feature
+            title="Audit log"
+            text="Every sign-in gets logged with its device, IP address and rough location. You can look at the log for one user, or for the whole instance."
+            flip
+          >
+            <Shot
+              name="audit"
+              alt="The audit log, listing the latest sign-ins and the login codes behind them with who performed them"
+              sizes="(min-width: 64rem) 44rem, 40rem"
+              class={`${sheet} top-[10%] left-[7%] w-[86%] max-sm:w-[160%]`}
+            />
+          </Feature>
         </div>
+
+        {/* The remaining features, a line each */}
+        <ul
+          class:list={[
+            wrap,
+            "reveal mt-[clamp(4.5rem,9vw,8rem)] grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4",
+          ]}
+        >
+          {more.map((f) => {
+            // A feature without a docs page is plain text rather than a link that leads nowhere
+            const Item = f.href ? "a" : "div";
+            return (
+              <li class="border-t border-line">
+                <Item href={f.href} class="group block h-full py-6">
+                  <span class="flex items-center gap-1.5 text-[1.0625rem] font-semibold text-ink">
+                    {f.title}
+                    {f.href && (
+                      <ArrowRight class="size-4 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
+                    )}
+                  </span>
+                  <span class="mt-1.5 block text-[0.9375rem] leading-relaxed text-ink-muted text-pretty">
+                    {f.text}
+                  </span>
+                </Item>
+              </li>
+            );
+          })}
+        </ul>
+        <p class:list={[wrap, "reveal mt-8 text-[0.9rem] text-ink-muted text-center"]}>
+          Yeah, and there is a lot more but we don't want to overwhelm you...
+        </p>
       </section>
 
-      {
-        /* Where to go next, below the sign-in screen's arrow turned to point at the buttons */
-      }
-      <section class="pb-[clamp(4rem,8vw,6.5rem)]" aria-labelledby="cta-title">
-        <div class:list={[wrap, "flex flex-col items-center text-center"]}>
-          <div class="cta-arrow relative h-36 w-14 text-fg">
+      {/* Where to go next, below the arrow from the app's sign-in screen, turned to point at the buttons */}
+      <section
+        class="pt-[clamp(1rem,3vw,3rem)] pb-[clamp(5rem,10vw,9rem)]"
+        aria-labelledby="cta-title"
+      >
+        <div
+          class:list={[wrap, "reveal flex flex-col items-center text-center"]}
+        >
+          <div class="relative h-36 w-14 text-ink">
             <ConnectArrow
               class="absolute top-1/2 left-1/2 w-36 max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 [&_g]:[stroke-width:2.5]"
               draw
             />
           </div>
-          <h2 id="cta-title" class:list={[h2, "mt-12"]}>
+          <h2 id="cta-title" class:list={[h2, "mt-10"]}>
             Ready to get started?
           </h2>
-          <p class:list={[lede, "max-w-[36rem]"]}>
+          <p class="mt-4 max-w-[35rem] text-[1.0625rem] leading-[1.55] text-ink-muted text-pretty">
             Pocket ID runs as a single Docker container or binary. The docs walk
-            you through the installation and connecting your first app.
+            you through installing it and hooking up your first app in under 10 minutes (really!).
           </p>
-          <div class="mt-9 flex flex-wrap justify-center gap-3">
-            <a class={button.primary} href="/docs/setup/installation"
-              ><BookOpen /> Read the docs</a
-            >
+          <div class="mt-8 flex flex-wrap justify-center gap-2.5">
             <a
-              class={button.secondary}
+              class:list={[pill, "bg-key text-on-key hover:bg-key-hover"]}
+              href="/docs/setup/installation"
+            >
+              Read the docs
+            </a>
+            <a
+              class:list={[pill, "bg-tray text-ink hover:bg-chip"]}
               href="https://github.com/pocket-id/pocket-id"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-                ><path
-                  d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"
-                ></path></svg
-              >
-              View on GitHub
+              View on GitHub <ArrowUpRight />
             </a>
           </div>
         </div>
-        <script>
-          // The arrow is far below the fold on load, so it waits out of sight and traces itself in once it scrolls into view
-          const arrow = document.querySelector<SVGSVGElement>(".cta-arrow svg");
-          if (arrow && arrow.getBoundingClientRect().top > innerHeight) {
-            arrow.style.visibility = "hidden";
-            const observer = new IntersectionObserver(
-              ([entry]) => {
-                if (!entry.isIntersecting) return;
-                observer.disconnect();
-                arrow.classList.remove("connect-arrow-draw");
-                void arrow.getBoundingClientRect();
-                arrow.classList.add("connect-arrow-draw");
-                arrow.style.visibility = "";
-              },
-              { threshold: 0.6 },
-            );
-            observer.observe(arrow);
-          }
-        </script>
       </section>
     </main>
     <Footer />
+    <script is:inline>
+      // Blocks fade up the first time they scroll into view
+      (() => {
+        const observer = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("shown");
+              observer.unobserve(entry.target);
+            }),
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        document
+          .querySelectorAll(".reveal")
+          .forEach((el) => observer.observe(el));
+      })();
+
+      // Only the recording for the current theme and screen size loads, and readers who prefer less motion keep the still picture
+      (() => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const video = document.querySelector(".hero-video");
+        const wide = matchMedia("(min-width: 48rem)");
+        const pick = () => {
+          const src = `/video/sign-in-${wide.matches ? "desktop" : "phone"}-${document.documentElement.dataset.theme}.mp4`;
+          if (video.getAttribute("src") !== src) video.src = src;
+        };
+        pick();
+        wide.addEventListener("change", pick);
+        new MutationObserver(pick).observe(document.documentElement, {
+          attributeFilter: ["data-theme"],
+        });
+      })();
+    </script>
   </body>
 </html>

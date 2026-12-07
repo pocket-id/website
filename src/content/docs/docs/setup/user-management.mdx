@@ -1,61 +1,170 @@
 ---
-title: User management
-seoTitle: Add users to Pocket ID and set up their passkeys
-description: Create users, get them to their first passkey with a login code or a signup link, and organize them in groups.
+title: Users and groups
+description: Add people, get them their first passkey, sort them into groups and decide who may sign up on their own.
+seoTitle: Manage users, groups and sign-ups in Pocket ID
 ---
 
+import { Steps } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
 
-Every person who signs in with Pocket ID has a user account with one or more passkeys.
-Only the user can add a passkey to their account, so getting someone started takes two steps: create the account, then let them in once to add their passkey.
+Everyone who signs in through Pocket ID has an account here.
+It all starts at **Administration → Users**.
 
-## Create users
+<Screenshot name="users" alt="The Users page listing six people, with filter tabs above the list and the Add user button" />
 
-There are four ways to get accounts into Pocket ID:
+Using [LDAP](/docs/configuration/ldap)?
+Then people and groups come from your directory, and you change them there.
 
-- **By hand:** open **Administration → Users**, click **Add User** and fill in the username, email address and name.
-- **From LDAP:** Pocket ID [syncs users and groups](/docs/configuration/ldap) from your directory.
-- **Through signups:** users create their own account, with a [signup link](#signup-links) or freely.
-- **Through the API:** `POST /api/users` with an [API key](/docs/api).
+## Add someone yourself
 
-Turn on **Admin Privileges** for a user to give them access to the admin pages, and **Account Disabled** to block their sign-in without deleting the account.
+A new account has no passkey yet, and Pocket ID doesn't email anyone on its own.
+So adding someone has two parts: create the account, then hand them a login code.
 
-## Add the first passkey
+<Steps>
 
-Send a new user a **login code**, which signs them in once without a passkey.
-Pocket ID then asks them to set up a passkey, and they click **Add Passkey**.
+1. Go to **Administration → Users** and click **Add user**.
+2. Fill in a **Username** and an **Email**.
+   The names are optional.
+3. Under **Access**, pick their **Groups**.
+4. Click **Add user**.
+   Their page opens.
+5. Click **Login code…** and choose how long it stays valid under **Expires after**.
+6. Click **Create code** and send them the link or the code.
+   With [emails](/docs/configuration/email) turned on, **Send by email** does that part for you.
 
-In **Administration → Users**, open the **⋯** menu of the user, choose **Login Code**, pick how long it stays valid and click **Show Code**:
+</Steps>
 
-<Screenshot name="login-code" alt="The Login Code dialog with a code, a QR code and the sign-in link" />
+<Screenshot name="login-code" alt="The Login code for Alex Rivera dialog with a QR code, the code, Copy code and Copy link" caption="The code works once, and the QR code holds the same link for a phone." narrow />
 
-The user enters the code under **Alternative Sign In Methods → Login Code**, scans the QR code, or opens the link.
-With SMTP set up and **Email Login Code from Admin** turned on under **Application Configuration → Email**, **Send Email** mails the code instead.
+They open the link, select **Sign in**, and Pocket ID takes them straight to **Add a passkey**.
+Someone who loses their passkeys later gets back in the same way, as [Lost passkey](/docs/troubleshooting/account-recovery) explains.
 
-A login code is as good as a passkey until it expires, so send it to the person only, and keep the lifetime short.
-The same works for users who lost their passkeys, as [Account recovery](/docs/troubleshooting/account-recovery) describes.
+## Sort people into groups
 
-Passkeys can live in a password manager such as Bitwarden or 1Password, in iCloud Keychain or Google Password Manager, or on a hardware key such as a YubiKey.
-Users can add several, one per device or manager, under **My Account**.
+A group does two jobs.
+It decides who can open which app, and it tells apps who's who.
+
+<Steps>
+
+1. Go to **Administration → Groups** and click **Add group**.
+2. Type a **Friendly name**, like `Family`.
+   The **Name** fills itself in as `family`.
+3. Click **Add group**, open the **Members** tab and click **Add members…**.
+
+</Steps>
+
+The **Name** is what apps see, so pick it once and leave it.
+Rename it later and apps that check for the old name stop matching.
+
+### Decide who can open an app
+
+A new OIDC client lets nobody in until you tick groups under [Who can sign in](/docs/setup/connect-an-app#who-can-sign-in) on its **Access** tab.
+Everyone else is turned away with *You're not allowed to access this service*.
+Take someone out of a group and they lose its apps right away.
+
+### Use groups as roles in your apps
+
+When an app asks for the `groups` scope, Pocket ID sends the **Name** of every group the person is in:
+
+```json
+{
+  "preferred_username": "jason",
+  "groups": ["admins", "family"]
+}
+```
+
+Apps with roles usually let you map one of these names to a role, like "members of `admins` are admins here too".
+The [client examples](/docs/client-examples) show how for each app.
+For extra values like a department or a storage quota, add [custom claims](/docs/guides/scopes-and-claims) to a user or a group.
+
+## Let people sign up
+
+Out of the box, only admins create accounts.
+To change that, go to **Administration → Configuration → Sign-up** and pick one under **Who can sign up**.
+
+<Options columns={3}>
+	<Option title="Only admins" tag="Default" when="you know everyone and add them yourself.">
+		Nobody can sign up, not even with a signup link.
+	</Option>
+	<Option title="People with a signup token" when="you want to invite people without typing in their details.">
+		Only people with a [signup link](#signup-links) from you can create an account.
+	</Option>
+	<Option title="Anyone" when="anyone who can reach Pocket ID is welcome.">
+		The sign-in page gets a **Create an account** link.
+		Signup links keep working.
+	</Option>
+</Options>
+
+Every new account joins the **Default groups** from the **New accounts** card below, unless you pick groups on a signup link or in **Add user**.
+After signing up, people land on **Add a passkey**.
+They can skip it, but then they need an admin's help once their session ends.
 
 ## Signup links
 
-Signup links let people create their own account and passkey, without an admin entering their details.
+A signup link lets one person, or a few, create their own account and land in the right groups.
 
-1. Open **Application Configuration → User Creation** and set **Enable User Signups** to **Signup with token**.
-2. In **Administration → Users**, open the **Add User** menu and choose **Create Signup Token**.
-3. Choose when the token expires, how many accounts it may create and, optionally, the groups new accounts join.
-4. Send the link to the people who should sign up.
+<Steps>
 
-**View Active Signup Tokens** in the same menu lists the tokens and revokes them.
+1. On **Administration → Users**, click **Signup tokens**.
+   The button only shows while sign-ups aren't set to **Only admins**.
+2. Click **Create signup token**.
+3. Pick when it **Expires after**, its **Usage limit** and the **Groups** new accounts join.
+4. To email the link, type their address under **Email**, and the button turns into **Send signup link**.
+   Otherwise click **Create signup token** and copy the link.
+   The **Email** field only shows while [emails](/docs/configuration/email) are on.
 
-**Open Signup** lets anyone who reaches Pocket ID create an account, so only use it when the instance isn't public.
-Under **User Creation**, you can also add every new account to groups and give it custom claims.
+</Steps>
 
-## Groups
+<Screenshot name="signup-token-create" alt="The New signup token form with an email address, Expires after set to 1 week, a usage limit of 1, the Family group and the Send signup link button" narrow />
 
-Groups decide who may sign in to which [OIDC client](/docs/configuration/allowed-groups), and apps receive them in the `groups` claim to assign roles.
-Create them under **Administration → User Groups**.
+:::caution[You see the link once]
+Pocket ID only stores a hash of the token, so it can't show you the link again after you close the sheet.
+Lost it? Delete the token and create a new one.
+:::
 
-A group has a **friendly name** for the admin UI and a **name** that apps see in the token, such as `Media` and `media`.
-Groups can carry [custom claims](/docs/guides/scopes-and-claims#custom-claims), which every member's tokens include.
+The person opens the link, sees **Accept invite**, fills in their details and adds a passkey.
+Deleting a token turns the link off, but accounts already made with it stay.
+
+## Email verification
+
+To check that an address really belongs to the person, set **Email verification** under **Administration → Configuration → Email**, once emails are on.
+
+| Setting | What an unverified person can do |
+| --- | --- |
+| **Off** (default) | Everything. Nobody is asked. |
+| **Optional** | Everything, but they're asked to verify. |
+| **Required** | Only use their own account page, not sign in to apps. Accounts that signed up themselves and stay unverified for 24 hours are deleted. |
+
+Admins are exempt.
+To vouch for someone yourself, tick **Email address is verified** on their page.
+
+## Disable or delete an account
+
+Both sit in the row menu on **Users**, and under **More actions** on a user's page.
+
+<Options>
+	<Option title="Disable" when="someone is away for a while, or you're not sure yet.">
+		Their sessions stop working at once, and they can't sign in.
+		Passkeys and groups stay, and **Enable user** brings it all back.
+	</Option>
+	<Option title="Delete" when="the account is gone for good.">
+		Their passkeys and group memberships go with it.
+		There's no undo.
+	</Option>
+</Options>
+
+Tick several rows to do a batch at once.
+
+## What people can change themselves
+
+Under **My account**, everyone can:
+
+- edit their name, username, email and profile picture on **Profile**
+- add, rename and delete passkeys on **Passkeys**
+- pick their language and which emails they get on **Preferences**
+
+Groups, admin rights and custom claims stay with you.
+To lock the profile too, turn off **Self-service account editing** under **Administration → Configuration → General**.
+People then see *Your administrator manages your profile*, but can still pick their language.

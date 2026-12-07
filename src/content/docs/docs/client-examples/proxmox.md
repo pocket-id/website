@@ -51,9 +51,9 @@ If you want to restrict access to specific groups and allow specific roles based
 
 #### In Pocket ID
 
-1. Open **Administration → User Groups** and click **Add Group** to create two groups, for example `Proxmox Users` and `Proxmox Admins`.
+1. Open **Administration → Groups** and click **Add group** to create two groups, for example `Proxmox Users` and `Proxmox Admins`.
 2. Add the users you want to allow access to Proxmox to these groups.
-3. On the `Proxmox` client's **Access** tab, select the `Proxmox Users` and `Proxmox Admins` groups under **Allowed User Groups** and save.
+3. On the `Proxmox` client's **Access** tab, tick the `Proxmox Users` and `Proxmox Admins` groups under **Allowed groups** and click **Save**.
 
 #### In Proxmox
 

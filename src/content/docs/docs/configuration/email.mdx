@@ -1,0 +1,78 @@
+---
+title: Email
+description: Connect Pocket ID to a mail server, then see every email it sends and who can switch each one off.
+seoTitle: Email and SMTP setup
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Screenshot from "../../../../components/Screenshot.astro";
+
+Passkeys don't need email, so Pocket ID runs fine without it.
+But login codes, signup links, verification links and sign-in alerts all go out by mail.
+Everything for that lives on one tab.
+
+<Screenshot
+  name="email-configuration"
+  alt="The Email tab under Configuration, with the Status card set to Off and the Mail server card filled in for smtp.example.com"
+/>
+
+## Turn emails on
+
+Emails start _off_, and nothing is sent until you switch them on.
+Have the SMTP details from your mail provider at hand.
+
+<Steps>
+
+1. Go to **Administration → Configuration → Email**.
+
+2. In the **Mail server** card, fill in **Host**, **Port** and **From address**.
+   Add a **Username** and **Password** if your server needs a login.
+
+3. Pick the **Encryption** that matches your port, see the table below.
+
+4. In the **Status** card, click **Enable emails…** and confirm with **Enable emails**.
+   This saves the server settings and starts sending in one go, after a passkey check if Pocket ID asks for one.
+
+5. Click **Send test email**.
+   It goes to the email address of your own account.
+
+</Steps>
+
+The test email is the only one that tells you when it fails.
+Every other email is sent in the background, so if one doesn't arrive, the reason is in the server log.
+
+## Set it with environment variables
+
+Every field on this tab can also come from an environment variable, like `SMTP_HOST`, which then locks that field in the UI.
+That alone doesn't switch emails on, so click **Enable emails…** or set `SMTP_ENABLED=true` as well.
+The full list is in the [environment variable reference](/docs/configuration/environment-variables#email).
+
+## What Pocket ID sends
+
+None of these go out while emails are off.
+Creating an account doesn't send anything either, so nobody gets a welcome email.
+
+| Email                 | Sent when                                                                                                                                                       | Who can switch it off                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Login code            | Someone asks for one with **Email me a login code** on the sign-in page                                                                                         | You, with **Login codes requested by people** on the **Sign-in** tab, or the person, with **Login codes by email** |
+| "Login codes are off" | Someone asks for a code, but the person turned **Login codes by email** off                                                                                     | You, with **Login codes requested by people**                                                                      |
+| Login code from you   | You click **Login code…** on a user, then **Send by email**                                                                                                     | Nobody, you send it by hand                                                                                        |
+| Signup link           | You create a [signup token](/docs/setup/user-management#signup-links) and fill in its **Email** field                                                           | Nobody, you send it by hand                                                                                        |
+| New sign-in           | Someone signs in to the account                                                                                                                                 | The person, with **Sign-in notifications**                                                                         |
+| API key expiring      | A nightly check finds a key that expires within 7 days                                                                                                          | The person, with **API key expiry warnings**                                                                       |
+| Email verification    | After sign-up or an email change while [verification](/docs/setup/user-management#email-verification) is **Required**, or when the person clicks **Send email** | You, by setting **Email verification** to **Off**                                                                  |
+| Test email            | You click **Send test email**                                                                                                                                   | Nobody, you send it by hand                                                                                        |
+
+## People pick their own notifications
+
+Sign-in and API key emails are each person's call, under **My account → Preferences**.
+
+| Preference                  | Choices                                                | New accounts start with  |
+| --------------------------- | ------------------------------------------------------ | ------------------------ |
+| **Sign-in notifications**   | **Never**, **Every sign-in**, **Unrecognized browser** | **Unrecognized browser** |
+| **API key expiry warnings** | On or off                                              | On                       |
+| **Login codes by email**    | On or off                                              | On                       |
+
+A row only shows up for someone with an email address, and only while the switch behind it is on: emails for the first two, **Login codes requested by people** for the last.
+The API key row also waits until the person has an API key.
+You can't change these for someone else.

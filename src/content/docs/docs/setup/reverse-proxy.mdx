@@ -1,32 +1,28 @@
 ---
-title: Reverse proxy
-seoTitle: Pocket ID behind Caddy, nginx, Traefik or Cloudflare Tunnel
-description: Serve Pocket ID over HTTPS with Caddy, nginx, Traefik or a Cloudflare Tunnel, and let it see your users' real IP addresses.
+title: Put it behind HTTPS
+description: Set up Caddy, nginx, Traefik or Cloudflare Tunnel in front of Pocket ID, and make sure it sees your visitors' real IP addresses.
+seoTitle: Reverse proxy for Pocket ID with Caddy, nginx, Traefik or Cloudflare Tunnel
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import ReverseProxy from '../../../../components/diagrams/ReverseProxy.astro';
 
-Browsers only create and use passkeys in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), so Pocket ID has to be served over HTTPS, except when you open it at `localhost`.
-Pocket ID listens on plain HTTP on port 1411, and a reverse proxy in front of it adds the HTTPS.
+Passkeys only work over HTTPS.
+There's no way around that one, so Pocket ID sits behind a reverse proxy that handles the certificate.
+If you already run one for your other apps, it's a few lines of config.
 
 <ReverseProxy />
 
-Point a domain such as `id.example.com` at your server, then set it as the public URL in your `.env` file:
+## Pick the address first
 
-```ini title=".env"
-APP_URL=https://id.example.com
-```
+Give Pocket ID its own domain or subdomain, like `id.example.com`, and point it at your proxy.
+`APP_URL` has to be exactly that HTTPS address, because [passkeys are tied to it](/docs/setup/installation#why-app_url-has-to-be-right-from-the-start).
+A sub-path like `https://example.com/auth` doesn't work.
 
-`APP_URL` has to be the exact address you open Pocket ID at.
-Passkeys are bound to its domain, and Pocket ID builds every URL it hands to your apps from it.
-
-## Proxy configuration
+## Set up your proxy
 
 <Tabs syncKey="proxy">
 <TabItem label="Caddy">
-
-Caddy fetches a certificate for the domain on its own:
 
 ```txt title="Caddyfile"
 id.example.com {
@@ -34,15 +30,13 @@ id.example.com {
 }
 ```
 
-`pocket-id:1411` works when Caddy runs in the same Docker network as Pocket ID.
-For Caddy on the host, use `localhost:1411`.
+Caddy gets the certificate on its own.
+Use `pocket-id:1411` when Caddy runs in the same Docker network, and `localhost:1411` when it runs on the host.
 
 </TabItem>
 <TabItem label="nginx">
 
-This server block assumes certificates from Certbot and Pocket ID's port published on `127.0.0.1`:
-
-```nginx title="/etc/nginx/conf.d/pocket-id.conf"
+```nginx title="pocket-id.conf" {8-9}
 server {
     listen 443 ssl;
     server_name id.example.com;
@@ -50,70 +44,130 @@ server {
     ssl_certificate     /etc/letsencrypt/live/id.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/id.example.com/privkey.pem;
 
+    # Pocket ID accepts uploads up to 10 MB, nginx allows 1 MB by default
+    client_max_body_size 10m;
+
     location / {
         proxy_pass http://127.0.0.1:1411;
-        proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        # Pocket ID sends larger response headers than nginx buffers by default
-        proxy_busy_buffers_size 512k;
-        proxy_buffers 4 512k;
-        proxy_buffer_size 256k;
     }
 }
 ```
 
-Without the larger buffers, some pages fail with `502 Bad Gateway` and `upstream sent too big header` in nginx's error log.
+Leave out `client_max_body_size` and uploads over 1 MB fail with **An unknown error occurred**.
+Older guides also raise `proxy_buffer_size` and the other buffer settings, which v3 doesn't need.
 
 </TabItem>
 <TabItem label="Traefik">
 
-Labels on the Pocket ID service route the domain to port 1411.
-They assume a Traefik instance on a Docker network it shares with Pocket ID, with an entry point named `websecure` and a certificate resolver named `letsencrypt`:
-
 ```yaml title="docker-compose.yml"
 services:
   pocket-id:
-    # image, env_file and volumes as before
+    # ...
     labels:
       traefik.enable: "true"
       traefik.http.routers.pocket-id.rule: Host(`id.example.com`)
       traefik.http.routers.pocket-id.entrypoints: websecure
       traefik.http.routers.pocket-id.tls.certresolver: letsencrypt
+      # The image exposes two ports, so tell Traefik which one serves HTTP
       traefik.http.services.pocket-id.loadbalancer.server.port: "1411"
 ```
+
+Swap `websecure` and `letsencrypt` for the entrypoint and certificate resolver names in your own Traefik config.
 
 </TabItem>
 <TabItem label="Cloudflare Tunnel">
 
-Add a public hostname to your tunnel, such as `id.example.com`, with the service `http://pocket-id:1411`, or `http://localhost:1411` when `cloudflared` runs on the host.
-Cloudflare adds the HTTPS, so nothing on your server needs a certificate.
+Route the hostname to Pocket ID over plain HTTP.
+Cloudflare takes care of the certificate.
 
-Turn off **Rocket Loader** for the domain, since it rewrites the page's scripts and breaks Pocket ID's [Content Security Policy](/docs/troubleshooting/common-issues#content-security-policy-errors).
+```yaml title="config.yml"
+ingress:
+  - hostname: id.example.com
+    service: http://pocket-id:1411
+  - service: http_status:404
+```
+
+A tunnel managed in the Cloudflare dashboard takes the same hostname and service.
+Use `http://localhost:1411` instead when `cloudflared` runs on the host.
+
+:::caution[Turn off Rocket Loader]
+Rocket Loader rewrites the page's scripts, and Pocket ID's Content Security Policy blocks the rewritten ones.
+The pages then break.
+:::
 
 </TabItem>
 </Tabs>
 
-## Client IP addresses
+## What your proxy needs to do
 
-Pocket ID records the IP address and location of each sign-in in the audit log, and its rate limits count requests per IP address.
-Behind a proxy, every request comes from the proxy's address, so tell Pocket ID which proxies it can trust to pass the real one on:
+Using something else, like HAProxy or Nginx Proxy Manager?
+Any proxy works as long as it does this:
 
-```ini title=".env"
-# The address or network of the proxy, such as the Docker network it shares with Pocket ID
+- **A whole host**, sending every path to port `1411` over plain HTTP.
+- **Uploads up to 10 MB**, for logos, background images and profile pictures.
+- **Timeouts over 25 seconds**, because **Use another device** keeps a request open that long while it waits.
+- **Scripts left alone**: Pocket ID's Content Security Policy blocks anything a proxy injects or rewrites.
+
+## See your visitors' real IP
+
+Behind a proxy, every request seems to come from the proxy.
+The audit log then shows the proxy's address for everyone, and everyone shares one rate limit.
+So tell Pocket ID which proxy to believe:
+
+```env title=".env"
 TRUST_PROXY=172.18.0.0/16
 ```
 
-Behind Cloudflare, read the address from the header Cloudflare sets instead:
+Use your proxy's IP address or its Docker network, comma-separated if there are several.
+Not sure which address that is?
+Until you set `TRUST_PROXY`, Pocket ID's log shows it after `ip=` on every request line.
 
-```ini title=".env"
+Behind Cloudflare, use the header Cloudflare sends instead:
+
+```env title=".env"
 TRUSTED_PLATFORM=CF-Connecting-IP
 ```
 
-[Environment variables](/docs/configuration/environment-variables#reverse-proxy-settings) explains both options, and `PROXY_PROTOCOL` for load balancers that send the PROXY protocol.
+:::danger[Trust the proxy, not everyone]
+`TRUST_PROXY=true` trusts every address, so if port `1411` is also reachable without the proxy, anyone can fake their IP and dodge the rate limits.
+`TRUSTED_PLATFORM` is no different: use it only when Cloudflare is the only way in.
+When the proxy runs in the same Docker network, remove `ports:` from the compose file so nothing else reaches `1411`.
+:::
 
-## Check the setup
+### Check that it works
 
-Open `https://id.example.com` and create your admin account on `/setup`, as [Installation](/docs/setup/installation) describes.
-If your browser refuses to create the passkey, the page isn't served over HTTPS or `APP_URL` doesn't match the address in the address bar.
+<Steps>
+
+1. Open `https://id.example.com` on your phone, on mobile data rather than Wi-Fi.
+   A fresh install sends you to **Set up Pocket ID**.
+
+2. Open Pocket ID's log, for example with `docker compose logs pocket-id`.
+
+3. Find the newest request line.
+   After `ip=` it should show your phone's public address, not a private one like `172.18.0.2`.
+
+</Steps>
+
+Later, the audit log tells you too: *LAN, Internal Network* under **Approximate location** for someone outside your network means the proxy isn't trusted yet.
+
+## No proxy? Use built-in TLS
+
+Pocket ID can serve HTTPS on its own when you give it a certificate:
+
+```env title=".env"
+APP_URL=https://id.example.com
+TLS_CERT_FILE=/certs/fullchain.pem
+TLS_KEY_FILE=/certs/privkey.pem
+```
+
+Mount the files into the container, readable by its user `65532`, and publish the port as `443:1411` so `APP_URL` needs no port.
+Pocket ID picks up renewed files on its own.
+The browser has to trust the certificate, so a self-signed one won't do.
+
+## Next
+
+<CardGrid>
+	<LinkCard title="Create your admin account" href="/docs/setup/first-admin" description="Open Pocket ID for the first time and add your passkey." />
+	<LinkCard title="Security" href="/docs/advanced/hardening" description="Keep the admin API off the internet with one proxy rule, and more." />
+</CardGrid>

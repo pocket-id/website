@@ -43,8 +43,8 @@ Set **Group Claim** under **Settings → Authentication → OpenID Connect Authe
 
 #### Pocket ID
 
-1. In Pocket ID, open **Administration → User Groups**.
-2. Click **Add Group** and create a group with the **Name** `admin`, `user` or `guest`.
+1. In Pocket ID, open **Administration → Groups**.
+2. Click **Add group** and create a group with the **Name** `admin`, `user` or `guest`.
 3. Add users to the group that matches the permissions you want them to have.
 
 ### Advanced permission claim
@@ -55,9 +55,10 @@ Set **Advanced Permission Claim** under **Settings → Authentication → OpenID
 
 #### Pocket ID
 
-1. In Pocket ID, open **Administration → User Groups** and open the group.
-2. Under **Custom Claims**, add a claim with the key `abspermissions`.
-3. Set the value to valid JSON like this:
+1. In Pocket ID, open **Administration → Configuration → Features** and turn on **Custom claims** if it's off.
+2. Open **Administration → Groups** and open the group.
+3. On the **Custom claims** tab, add a claim with the key `abspermissions`.
+4. Set the value to valid JSON like this:
    ```json
    {
      "canDownload": true,
@@ -66,7 +67,7 @@ Set **Advanced Permission Claim** under **Settings → Authentication → OpenID
      "tagsAreDenylist": false
    }
    ```
-4. Save the custom claims.
+5. Click **Save**.
 
 #### abspermissions fields
 

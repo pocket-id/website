@@ -1,0 +1,196 @@
+---
+title: Security
+description: The gaps a default install leaves open, and the setting that closes each one.
+seoTitle: Harden Pocket ID
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+
+A fresh install is fine for a homelab on a network you trust.
+Once it faces the internet, or a team depends on it, a few defaults are worth changing.
+Most are one setting.
+
+| Gap in a default install | Close it with |
+| --- | --- |
+| The admin API is reachable from anywhere | [Block `/api/admin/` at the proxy](#keep-the-admin-api-private) |
+| Any passkey can be added, including synced ones | [**Authenticator verification**](#require-verified-authenticators) |
+| Secrets sit in plain environment variables | [`*_FILE` variables](#keep-secrets-in-files) |
+| The container can write to its own filesystem | [`read_only: true` and a tmpfs on `/tmp`](#run-the-container-read-only) |
+| Pocket ID talks to a few outside services | [One variable each](#turn-off-outbound-connections) |
+| Rate limits count everyone behind the proxy as one client | `TRUST_PROXY` set to your proxy's IP or range, see [the reverse proxy page](/docs/setup/reverse-proxy#see-your-visitors-real-ip) |
+
+## Keep the admin API private
+
+Every admin endpoint lives under `/api/admin/`, and nothing else does.
+So one rule at the proxy keeps it reachable from your LAN or VPN and closed to everyone else.
+Sign-in, passkeys and the OIDC endpoints keep working for everybody.
+
+<Tabs syncKey="proxy">
+<TabItem label="Caddy">
+
+```text title="Caddyfile"
+id.example.com {
+	@admin-outside {
+		path /api/admin/*
+		not remote_ip private_ranges
+	}
+	respond @admin-outside 403
+
+	reverse_proxy pocket-id:1411
+}
+```
+
+</TabItem>
+<TabItem label="nginx">
+
+```nginx title="pocket-id.conf"
+location /api/admin/ {
+    allow 192.168.0.0/16;
+    allow 10.0.0.0/8;
+    deny all;
+    # plus the same proxy_set_header lines as in location /
+    proxy_pass http://pocket-id:1411;
+}
+```
+
+</TabItem>
+</Tabs>
+
+From inside, admins still open `https://id.example.com`, not an internal address, because passkeys are tied to that hostname.
+The admin pages load from anywhere, but they get their data from `/api/admin/`, so they only work from the allowed networks.
+The same goes for API keys, `STATIC_API_KEY` and the [MCP server](/docs/guides/mcp) at `/api/admin/mcp`.
+
+:::caution[Behind a tunnel or a second proxy]
+Cloudflare Tunnel or another proxy in front makes every request look local to this one, so the rule above lets everyone through.
+Block the path at the outermost layer instead.
+:::
+
+## Require verified authenticators
+
+By default any passkey can be added.
+For a team that hands out security keys, go to **Administration → Configuration → Sign-in** and set **Authenticator verification** in the **Passkeys** card to **Verified authenticators** or one of the FIDO certification levels.
+
+<Screenshot name="authenticator-verification" alt="The Passkeys card with Authenticator verification set to Verified authenticators and Allow synced passkeys locked" />
+
+Synced passkeys, like iCloud Keychain or a password manager, can't be added while this is on, so it's usually too strict for a family.
+Passkeys people already have keep working.
+The levels are explained in [How people sign in](/docs/guides/sign-in-methods#authenticator-verification).
+
+## Keep secrets in files
+
+Each secret variable has a `_FILE` twin that reads the value from a file, like `ENCRYPTION_KEY_FILE` or `SMTP_PASSWORD_FILE`.
+That fits Docker and Kubernetes secrets, and the [environment variables](/docs/configuration/environment-variables) page lists them all.
+When both are set, the file wins.
+
+If you set `STATIC_API_KEY`, treat it like a root password.
+It holds every admin permission and never asks for a passkey.
+
+:::caution[No trailing newline in the key file]
+Pocket ID trims most of these files, but it reads `ENCRYPTION_KEY_FILE` byte for byte, so a newline at the end becomes part of the key.
+Create it with `openssl rand -base64 32 | tr -d '\n' > encryption_key`, and when you move an existing key into a file, write it without a newline too.
+:::
+
+## Run the container read-only
+
+The image already runs as user `65532`, not root.
+It only writes to `/app/data`, `/app/cache` and `/tmp`, so the rest of the filesystem can be read-only.
+Here's the sample compose file with a read-only root and the encryption key from a file:
+
+```yaml title="docker-compose.yml" ins={5-7,9-12,19-21}
+services:
+  pocket-id:
+    image: pocketid/pocket-id:v3
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    env_file: .env
+    environment:
+      ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+    secrets:
+      - encryption_key
+    ports:
+      - 1411:1411
+    volumes:
+      - "pocket-id-data:/app/data"
+      - "pocket-id-cache:/app/cache"
+
+secrets:
+  encryption_key:
+    file: ./encryption_key
+
+volumes:
+  pocket-id-data:
+  pocket-id-cache:
+```
+
+Remove `ENCRYPTION_KEY` from `.env`, and make sure user `65532` can read the key file.
+The Helm chart already runs Pocket ID with a read-only root, as a non-root user and with all capabilities dropped.
+
+## Turn off outbound connections
+
+Pocket ID reaches out to these services by itself.
+All but the last one turn off with one variable.
+
+| What | Goes to | Turn it off |
+| --- | --- | --- |
+| Anonymous heartbeat with the version and a random instance ID, once a day | `analytics.pocket-id.org` | `ANALYTICS_DISABLED=true` |
+| Version check, while an admin uses the settings | `api.github.com` | `VERSION_CHECK_DISABLED=true` |
+| FIDO metadata, only while **Authenticator verification** is on | `mds.fidoalliance.org` | `FIDO_MDS_URL=disabled` |
+| Passkey names and icons, weekly | `c-mds.fidoalliance.org` | `FIDO_CMDS_URL=disabled` |
+| Icon search for client logos (selfh.st icons) | `cdn.jsdelivr.net` | `ICON_LIBRARY_URL=disabled` |
+| GeoLite location database, every 14 days, only with a license key | `download.maxmind.com` | Leave `MAXMIND_LICENSE_KEY` empty |
+| Docs search for [MCP clients](/docs/guides/mcp), at most once a day | `pocket-id.org` | Only runs when an MCP client searches the docs |
+
+With `FIDO_MDS_URL=disabled`, verification needs the metadata file placed by hand at `fido/mds.jwt` in the file storage.
+Without the names and icons, passkeys get generic names.
+Features that fetch a URL, like a client logo URL or SCIM, only reach the addresses the `OUTBOUND_ALLOWED_HOSTS_*` [variables](/docs/configuration/environment-variables) allow.
+
+## Rotate the keys
+
+There are two keys: the signing key for tokens, kept in the database, and your `ENCRYPTION_KEY`, which protects the signing key and other secrets there.
+Rotate them if a backup or the key itself ended up somewhere it shouldn't.
+Both commands need every Pocket ID instance stopped.
+
+### The signing key
+
+```bash
+docker compose stop pocket-id
+docker compose run --rm pocket-id /app/pocket-id key-rotate
+docker compose start pocket-id
+```
+
+Tokens signed with the old key stop working, so restart apps that cache Pocket ID's keys.
+
+### The encryption key
+
+<Steps>
+
+1. Create the new key and stop Pocket ID.
+
+   ```bash
+   openssl rand -base64 32 | tr -d '\n' > new_encryption_key
+   docker compose stop pocket-id
+   ```
+
+2. Re-encrypt with the new key, while the current one is still set.
+
+   ```bash
+   docker compose run --rm pocket-id /app/pocket-id encryption-key-rotate --new-key "$(cat new_encryption_key)"
+   ```
+
+3. Put the new key in place of the old one, in `.env` or the key file.
+
+4. Start Pocket ID with `docker compose start pocket-id`.
+
+</Steps>
+
+With the binary, stop the service and run `./pocket-id key-rotate` or `./pocket-id encryption-key-rotate` from the folder that holds your `.env`.
+All flags are on the [command line page](/docs/reference/cli).
+
+## Already on, nothing to set
+
+- Changing who's an admin, and the mail and LDAP settings, needs a recent passkey confirmation.
+- In browsers that support device-bound sessions, a stolen session cookie stops working within about ten minutes.
+- Login codes, signup links and session tokens are stored as hashes, and the mail and LDAP passwords are encrypted.

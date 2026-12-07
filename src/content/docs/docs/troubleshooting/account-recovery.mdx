@@ -1,0 +1,131 @@
+---
+title: Lost passkey
+description: How to get back into Pocket ID after every passkey is gone, for a user, for yourself and for the only admin.
+seoTitle: Lost passkey and account recovery
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import Screenshot from "../../../../components/Screenshot.astro";
+import Options from "../../../../components/Options.astro";
+import Option from "../../../../components/Option.astro";
+
+Pocket ID has no passwords, so there's nothing to reset.
+Getting back in always works the same way: sign in once without a passkey, then add a new one right away.
+Who does the first part depends on who's locked out.
+
+<Options columns={3}>
+  <Option
+    title="Someone else"
+    href="#give-someone-a-login-code"
+    when="you're an admin and a person on your instance lost their passkeys."
+  >
+    You create a login code for them.
+  </Option>
+  <Option
+    title="You"
+    href="#get-back-in-on-your-own"
+    when="you lost your passkeys and want to try before asking an admin."
+  >
+    Another device or an emailed code, if your admin allows it.
+  </Option>
+  <Option
+    title="The only admin"
+    href="#the-only-admin-is-locked-out"
+    when="nobody who can sign in is an admin."
+  >
+    One command on the server.
+  </Option>
+</Options>
+
+## Give someone a login code
+
+A login code signs a person in once, without a passkey.
+
+<Steps>
+
+1. Go to **Administration → Users** and pick **Login code…** from the person's row menu.
+2. Leave **Expires after** at 1 hour, or pick what fits.
+3. Click **Create code** and send them the link or the code.
+   With emails on, **Send by email** does that for you.
+4. They open the link and click **Sign in**.
+5. They click **Add passkey**, on the page that asks for one or under **My account → Passkeys**.
+
+</Steps>
+
+<Screenshot
+  name="login-code"
+  alt="The login code dialog with a QR code, the code and the Copy code and Copy link buttons"
+  narrow
+/>
+
+The lost passkeys still sit on their account.
+Delete them on the person's page under **Passkeys**, so a found phone can't sign in.
+If the person is an admin too, Pocket ID may first ask you to **Confirm it’s you** with your own passkey.
+
+## Get back in on your own
+
+On the sign-in page, click **Other ways to sign in**.
+What you find there depends on what your admin turned on.
+
+<Screenshot
+  name="sign-in-alternatives"
+  alt="The Other options page listing the other ways to sign in"
+/>
+
+- **Use another device** works when your passkey still lives on your phone or another computer.
+  Scan the QR code with it and approve the sign-in there.
+- **Email me a login code** sends a 6-character code to your address.
+  It's valid for 15 minutes and only works in the browser that asked for it.
+- **Enter a login code** is for a code an admin gave you.
+
+Once you're in, click **Add passkey**, on the page that asks for one or under **My account → Passkeys**.
+If none of these work, ask an admin for a login code.
+
+## The only admin is locked out
+
+When no admin can sign in, the server makes the login link instead.
+Run this where Pocket ID runs, with the username or email of the locked-out account:
+
+<Tabs syncKey="run">
+<TabItem label="Docker">
+
+```bash
+docker compose exec pocket-id /app/pocket-id one-time-access-token jason
+```
+
+</TabItem>
+<TabItem label="Binary">
+
+Run it from the folder Pocket ID runs in, so it picks up the same `.env`.
+
+```bash
+./pocket-id one-time-access-token jason
+```
+
+</TabItem>
+<TabItem label="Kubernetes">
+
+```bash
+kubectl exec deployment/pocket-id -- /app/pocket-id one-time-access-token jason
+```
+
+If your deployment has another name, `kubectl get deployments` shows it.
+Add `-n` and the namespace if it's not your current one.
+
+</TabItem>
+</Tabs>
+
+It prints a link that works once, for 1 hour:
+
+```text
+A one-time access token valid for 1 hour has been created for "jason".
+Use the following URL to sign in once: https://id.example.com/lc/…
+```
+
+Open it, click **Sign in**, and add a passkey straight away.
+
+:::caution[Add the passkey within 10 minutes]
+An admin who signed in with a login code can add a passkey only in the first 10 minutes.
+After that, Pocket ID asks for an existing passkey, which you don't have.
+If you miss the window, run the command again.
+:::

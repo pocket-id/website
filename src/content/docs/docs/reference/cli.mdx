@@ -1,0 +1,259 @@
+---
+title: Command line
+description: Every command of the pocket-id binary, with its flags, and how to run one in Docker, on the binary and in Kubernetes.
+seoTitle: Pocket ID CLI commands
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+The server and the command-line tool are the same binary.
+Without a command, `pocket-id` starts the server.
+With one, it does a single job and exits.
+
+| Command | What it does | While Pocket ID runs? |
+| --- | --- | --- |
+| [`version`](#version) | Prints the version | Yes |
+| [`healthcheck`](#healthcheck) | Asks a running instance whether it's healthy | Yes |
+| [`one-time-access-token`](#one-time-access-token) | Prints a one-time sign-in link for a user | Yes |
+| [`export`](#export) | Writes all data into one ZIP file | Yes |
+| [`import`](#import) | Replaces all data with the content of an export | Stop it first |
+| [`key-rotate`](#key-rotate) | Replaces the key that signs tokens | Stop it first |
+| [`encryption-key-rotate`](#encryption-key-rotate) | Re-encrypts the secrets under a new `ENCRYPTION_KEY` | Stop it first |
+
+## Run a command
+
+Every command except `version` reads the same configuration as the server, `ENCRYPTION_KEY` included.
+So run it where the server runs: inside the container, or next to its `.env` file.
+
+<Tabs syncKey="run">
+<TabItem label="Docker">
+
+The image has no shell, so `docker exec -it … sh` doesn't work.
+You don't need one.
+Call the binary at `/app/pocket-id` directly.
+
+```bash
+# While Pocket ID runs
+docker compose exec pocket-id /app/pocket-id one-time-access-token jason
+```
+
+Commands that need Pocket ID stopped run in a one-off container with the same settings and volumes:
+
+```bash
+docker compose stop pocket-id
+docker compose run --rm pocket-id /app/pocket-id key-rotate
+docker compose up -d pocket-id
+```
+
+Add `-T` after `exec` or `run` when you pipe a file in or out, like `export --path -`.
+If you ever need a shell for debugging, the `-debian` image tags such as `v3-debian` have one.
+
+</TabItem>
+<TabItem label="Binary">
+
+Run it from the server's working directory, with the same environment, so it picks up the same `.env` file.
+
+```bash
+./pocket-id one-time-access-token jason
+```
+
+For `import`, `key-rotate` and `encryption-key-rotate`, stop the service first and start it again afterwards.
+
+</TabItem>
+<TabItem label="Kubernetes">
+
+While Pocket ID runs, `kubectl exec` into the deployment:
+
+```bash
+kubectl exec deployment/pocket-id -- /app/pocket-id one-time-access-token jason
+```
+
+Commands that need Pocket ID stopped are more work, since no replica is left to exec into.
+Scale the deployment to zero and run the command in a one-off pod that copies the deployment's settings and volumes:
+
+```bash
+# Stop every replica
+kubectl scale deployment pocket-id --replicas=0
+kubectl wait --for=delete pod -l app.kubernetes.io/name=pocket-id --timeout=60s
+
+# Build a pod spec from the deployment, with the command you want to run
+kubectl get deployment pocket-id -o json | jq '{spec: (.spec.template.spec
+  | .restartPolicy = "Never"
+  | .containers[0] |= (del(.livenessProbe, .readinessProbe) + {
+      name: "pocket-id-cli", stdin: true, stdinOnce: true,
+      command: ["/app/pocket-id", "key-rotate", "--yes"]
+    }))}' > cli-pod.json
+
+# Run it and remove the pod when it's done
+kubectl run pocket-id-cli --rm -i --quiet --restart=Never \
+  --image="$(kubectl get deployment pocket-id -o jsonpath='{.spec.template.spec.containers[0].image}')" \
+  --overrides="$(cat cli-pod.json)"
+
+# Start the replicas again (the chart runs two by default)
+kubectl scale deployment pocket-id --replicas=2
+```
+
+Pass `--yes` to commands that ask for confirmation, as the example does.
+To feed an export to `import --path -`, add `< pocket-id-export.zip` to the `kubectl run` line.
+
+</TabItem>
+</Tabs>
+
+The examples below show the bare command.
+Put the prefix from your tab in front of it.
+
+## version
+
+Prints the version, like `pocket-id 3.0.0`.
+
+```bash
+pocket-id version
+```
+
+## healthcheck
+
+Calls `/healthz` on a running instance and exits with `0` on a 2xx answer, or `1` otherwise.
+It gives up after 5 seconds.
+The image's built-in health check runs it, so the container needs no `curl` or `wget`.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `-e`, `--endpoint` | `http://localhost:<PORT>`, or `https://` when TLS is set up | Base URL of the instance |
+| `--unix-socket` | The value of `UNIX_SOCKET`, unless you pass `--endpoint` | Connects through this socket instead |
+| `-v`, `--verbose` | off | Logs the result, which it otherwise only does on failure |
+
+With TLS set up, it doesn't verify the certificate, so a self-signed one is fine.
+
+```bash
+pocket-id healthcheck --verbose
+```
+
+## one-time-access-token
+
+Creates a login code for a user and prints a link that signs them in once, valid for 1 hour.
+It's the way back in when the only admin lost their passkey.
+It takes a username or an email address.
+
+```bash
+pocket-id one-time-access-token jason
+```
+
+```text
+A one-time access token valid for 1 hour has been created for "jason".
+Use the following URL to sign in once: https://id.example.com/lc/…
+```
+
+What to do once you're signed in is on [Lost passkey](/docs/troubleshooting/account-recovery#the-only-admin-is-locked-out).
+
+## export
+
+Writes everything into one ZIP: the database, the settings, sessions and login codes, and the uploaded files.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `-p`, `--path` | `pocket-id-export.zip` | The file to write, or `-` for stdout |
+
+In a container, write to `-` or to a path under `/app/data`.
+
+```bash
+pocket-id export --path - > pocket-id-export.zip
+```
+
+The ZIP isn't encrypted, so keep it somewhere safe.
+How to restore it is on [Backups and moving](/docs/setup/backups#from-an-export).
+
+## import
+
+Replaces all data of the instance with the content of an export.
+It only takes exports made by Pocket ID v3, and checks that before it erases anything.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `-p`, `--path` | `pocket-id-export.zip` | The file to read, or `-` for stdin |
+| `-y`, `--yes` | off | Skips the confirmation prompt |
+| `--forcefully-acquire-lock` | off | Shuts running instances down instead of refusing, see [below](#stop-pocket-id-or-force-it) |
+
+```bash
+pocket-id import --path pocket-id-export.zip
+```
+
+The prompt reads from stdin as well, so pass `--yes` together with `--path -`.
+
+## key-rotate
+
+Generates a new key for signing tokens and throws the old one away.
+Every token signed with the old key stops working, and apps that hold on to the old key may need a restart.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `-a`, `--alg` | `RS256` | `RS256`, `RS384`, `RS512`, `ES256`, `ES384`, `ES512` or `EdDSA` |
+| `-c`, `--crv` | none | The curve for `EdDSA`, which must be `Ed25519` |
+| `--session-key` | off | Rotates the key of the known-browser cookie instead, can't be combined with `--alg` or `--crv` |
+| `-y`, `--yes` | off | Skips the confirmation prompt |
+| `--forcefully-acquire-lock` | off | Shuts running instances down instead of refusing, see [below](#stop-pocket-id-or-force-it) |
+
+```bash
+pocket-id key-rotate --alg ES256
+```
+
+`--session-key` is the gentler one: sessions and tokens keep working, but every browser counts as new, so people get a new sign-in notification next time.
+
+## encryption-key-rotate
+
+Re-encrypts everything that's encrypted with `ENCRYPTION_KEY`: the signing and session keys, the SCIM tokens and the secrets in the settings.
+The current key comes from the environment, the new one from `--new-key`.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `--new-key` | none, required | The new key, at least 16 bytes |
+| `-y`, `--yes` | off | Skips the confirmation prompt |
+| `--forcefully-acquire-lock` | off | Shuts running instances down instead of refusing, see [below](#stop-pocket-id-or-force-it) |
+
+<Steps>
+
+1. Generate a new key and write it down somewhere safe.
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+2. Stop Pocket ID.
+
+3. Run the command with the old key still set as `ENCRYPTION_KEY`.
+
+   ```bash
+   pocket-id encryption-key-rotate --new-key "<new key>"
+   ```
+
+4. Replace `ENCRYPTION_KEY` with the new key, in every place it's set.
+
+5. Start Pocket ID.
+
+</Steps>
+
+:::danger[Don't lose the new key]
+Once the command is done, only the new key can decrypt the data.
+Pocket ID won't start with the old one.
+:::
+
+## Stop Pocket ID, or force it
+
+`import`, `key-rotate` and `encryption-key-rotate` lock Pocket ID while they work, so they refuse to run next to a running instance:
+
+```text
+Error: Pocket ID must be stopped first - please stop every running instance or run with --forcefully-acquire-lock to terminate them
+```
+
+Right after a crash you can get this error with nothing running.
+A crashed instance still counts as running for up to 90 seconds, or 20 with high availability.
+
+### Force it
+
+With `--forcefully-acquire-lock`, the command takes the lock anyway.
+Running instances shut themselves down, and the command waits until none is left before it does its job.
+Start Pocket ID again once it's done.
+
+:::note
+With a [standalone Francis runtime](/docs/advanced/high-availability) there's no lock at all.
+The commands run right away, so stop every replica yourself first.
+:::

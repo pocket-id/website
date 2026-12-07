@@ -1,0 +1,187 @@
+---
+title: Development
+description: Run Pocket ID from source, run the tests and get your change ready for a pull request.
+seoTitle: Run Pocket ID from source for development
+---
+
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+In production, Pocket ID is one binary that serves both the UI and the API.
+In development it's two processes, so the UI reloads the moment you save.
+
+<Flow
+	caption="In development you open port 3000, and the Vite dev server forwards API calls to the Go backend on 1411"
+	nodes={[
+		{ id: 'browser', title: 'Browser' },
+		{ id: 'vite', title: 'Frontend', sub: 'Vite, hot reload', mono: ':3000' },
+		{ id: 'go', title: 'Backend', sub: 'Go', mono: ':1411', tone: 'key' },
+		{ id: 'db', title: 'SQLite', sub: 'backend/data', tone: 'muted' }
+	]}
+	edges={[
+		{ from: 'browser', to: 'vite' },
+		{ from: 'vite', to: 'go', label: 'API calls', key: true },
+		{ from: 'go', to: 'db' }
+	]}
+/>
+
+## What you need
+
+| Tool | Version |
+| --- | --- |
+| Git | any |
+| Node.js | 24 |
+| pnpm | 11.28.3, other package managers are refused |
+| Go | 1.27.4 |
+| Docker | only for the end-to-end tests and the Postgres tests |
+| golangci-lint | v2.15.0, only to lint the backend |
+
+If you'd rather not install all that, the repository has a dev container in `.devcontainer`.
+
+## Start the backend
+
+Copy the example config into place:
+
+```bash
+cd backend
+cp .env.development-example .env
+```
+
+The example leaves `ENCRYPTION_KEY` empty, and the backend won't start without one.
+Generate one and paste it into `.env`:
+
+```bash
+openssl rand -base64 32
+```
+
+Then start it from inside `backend/`, where it reads `.env` from:
+
+```bash
+go run -tags exclude_frontend ./cmd
+```
+
+It logs `Frontend is not included in the build`, which is expected, since the frontend runs on its own.
+
+## Start the frontend
+
+From the repository root, run:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Now open `http://localhost:3000/signup/setup` to create your admin account.
+The dev server doesn't redirect a fresh install there, so type the address once.
+To start over from a fresh install, delete `backend/data`.
+
+:::tip[VS Code]
+The **Development** launch configuration starts both at once.
+It reads `frontend/.env`, so copy `frontend/.env.development-example` there first.
+:::
+
+## Build tags
+
+The backend uses Go build tags to leave things out, and they trip people up the most.
+
+| Tag | What it does |
+| --- | --- |
+| `exclude_frontend` | Builds without the embedded UI. Without it, the build needs a built frontend in `backend/frontend/dist`. |
+| `unit` | Adds the helpers the backend tests need. |
+| `e2etest` | Adds a test-only API that resets and seeds the database for the end-to-end tests. |
+
+In short, every backend command needs `exclude_frontend`, and the tests need `unit` too.
+
+## Run the backend tests
+
+In `backend/`:
+
+```bash
+go test -tags=exclude_frontend,unit ./...
+```
+
+`make test` does the same, and `make test-race` adds the race detector.
+To run a single test, add `-run`:
+
+```bash
+go test -tags=exclude_frontend,unit -run TestName ./internal/...
+```
+
+Tests that need Postgres are skipped unless you point them at a server.
+Each test creates and drops its own database, so any throwaway Postgres will do:
+
+```bash
+docker run -d --rm --name pocket-id-test-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17
+POCKET_ID_TEST_POSTGRES_URL='postgres://postgres:postgres@localhost:55432/postgres?sslmode=disable' go test -tags=exclude_frontend,unit ./...
+```
+
+The frontend has no unit tests, so its safety net is `pnpm check` and the end-to-end tests.
+
+## Run the end-to-end tests
+
+The end-to-end tests drive the whole app in Chromium with Playwright.
+The app runs in Docker at `https://localhost:1511`, so your development backend can keep running.
+Install the browser once:
+
+```bash
+pnpm -C packages/tests exec playwright install --with-deps chromium
+```
+
+Then build the stack and run the tests:
+
+```bash
+cd packages/tests/setup
+docker compose up -d --build
+cd ../../..
+pnpm test
+```
+
+:::caution[Rebuild after every change]
+The stack runs a Docker image of your code.
+Run `docker compose up -d --build` again after you change anything, or you're testing the old code.
+:::
+
+The HTML report ends up in `packages/tests/.report`, and videos of failed tests in `packages/tests/.output`.
+
+CI also runs the suite against other setups.
+Each is a compose file in `packages/tests/setup`, started with `docker compose -f <file> up -d --build`:
+
+| File | Runs Pocket ID with |
+| --- | --- |
+| `docker-compose-postgres.yml` | PostgreSQL instead of SQLite |
+| `docker-compose-s3.yml` | S3 file storage, through LocalStack |
+| `docker-compose-francis.yml` | A standalone Francis runtime instead of the embedded one |
+
+The Francis variant first needs the runtime version Pocket ID is built against, written into `.env`:
+
+```bash
+cd packages/tests/setup
+echo "FRANCIS_VERSION=$(./francis-version.sh)" > .env
+docker compose -f docker-compose-francis.yml up -d --build
+```
+
+## Format and lint
+
+Format before you open a pull request, as the [contribution rules](/docs/helping-out/contributing) ask.
+The pre-commit hook that `pnpm install` sets up flags unformatted files, too.
+
+```bash
+pnpm format
+```
+
+The rest of the checks:
+
+| Command | Where | What |
+| --- | --- | --- |
+| `pnpm check` | root | Type checks `frontend` and `packages/ui` |
+| `pnpm lint` | root | Lints and checks formatting |
+| `golangci-lint run` or `make lint` | `backend/` | Lints and checks Go formatting |
+
+## Build an image
+
+To try your change as a real container, build an image from the repository root:
+
+```bash
+docker build -f docker/Dockerfile -t pocket-id:dev .
+```
+
+It builds the frontend, embeds it in the binary and ships the result.

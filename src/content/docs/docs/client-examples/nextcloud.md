@@ -11,15 +11,15 @@ Replace `nextcloud.example.com` with the domain of your Nextcloud instance and `
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `Nextcloud`, keep **Confidential Client** as the client type and add the callback URL `https://nextcloud.example.com/apps/user_oidc/code`.
-3. Click **Create** and copy the **Client ID**, the **Client secret** and the **OIDC Discovery URL**.
-   Also copy the **Logout URL**, which is under **Show more details**.
+1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+2. Enter a name such as `Nextcloud`, keep **Confidential** as the **Client type** and enter `https://nextcloud.example.com/apps/user_oidc/code` as the **Callback URL**.
+3. Click **Create client** and copy the **Client ID**, the **Client secret** and the **Discovery URL**.
+   Click **Show all endpoints** and also copy the **End session** URL.
    The client secret is only shown once.
-4. On the client's **General** tab, set **Back-Channel Logout URL** to the address the `user_oidc` app gives you.
+4. Open **Advanced** and set **Back-channel logout URL** under **Sign-out** to the address the `user_oidc` app gives you.
    Usually it's `https://nextcloud.example.com/apps/user_oidc/backchannel-logout/PocketID`, where `PocketID` is the identifier you give the provider in Nextcloud.
-   Consider turning on **PKCE**, then save.
-5. On the client's **Access** tab, select the groups that may sign in under **Allowed User Groups**, or choose **All Users**.
+   Consider turning on **PKCE** under **Security**, then click **Save**.
+5. On the **Access** tab, tick the groups that may sign in under **Allowed groups** and click **Save**, or pick **All users**.
 
 ## Configure Nextcloud
 
@@ -31,19 +31,20 @@ Replace `nextcloud.example.com` with the domain of your Nextcloud instance and `
    1. **Identifier**: `PocketID` (suggestion only)
    2. **Client ID**: the **Client ID** from Pocket ID.
    3. **Client secret**: the **Client secret** from Pocket ID.
-   4. **Discovery endpoint**: the **OIDC Discovery URL** from Pocket ID.
-   5. **Custom end session endpoint**: the **Logout URL** from Pocket ID.
+   4. **Discovery endpoint**: the **Discovery URL** from Pocket ID.
+   5. **Custom end session endpoint**: the **End session** URL from Pocket ID.
    6. **Scope**: `openid email profile groups`
    7. By default, Nextcloud creates a new user when someone signs in with Pocket ID.
       If you want to sign in with an existing Nextcloud user, you need to tell Nextcloud how to match Pocket ID users with Nextcloud users.
       You can either:
       - Match accounts using a custom claim: set **User ID mapping** to `nextcloud_username`.
 
-        Then, for each user in Pocket ID, add a custom claim under **Custom Claims** on the user's page, with the key `nextcloud_username` and the Nextcloud account name to sign in to as the value.
+        Then, in Pocket ID, turn on **Custom claims** under **Administration → Configuration → Features**.
+        For each user, add a claim on the user's **Custom claims** tab with the key `nextcloud_username` and the Nextcloud account name to sign in to as the value.
 
-      - If you have turned off **Enable Self-Account Editing** in the Pocket ID configuration, match accounts using the Pocket ID username directly: set **User ID mapping** to `preferred_username`.
+      - If you have turned off **Self-service account editing** in the Pocket ID configuration, match accounts using the Pocket ID username directly: set **User ID mapping** to `preferred_username`.
 
-        If **Enable Self-Account Editing** is on, Pocket ID users can change their own username and therefore choose the Nextcloud account they sign in to.
+        If **Self-service account editing** is on, Pocket ID users can change their own username and therefore choose the Nextcloud account they sign in to.
 
    8. _(Optional)_ Open **Extra-Attribute-Mapping** and set **Avatar-Mapping** to `picture`.
       This downloads the profile picture from Pocket ID.
@@ -53,15 +54,15 @@ Replace `nextcloud.example.com` with the domain of your Nextcloud instance and `
        If you also enable the next option, **User Login only matching Whitelist-Regex**, only users in these groups have access.
    11. Check **Use unique user ID** and uncheck **Send ID token hint on logout**.
 
-6. After creating the provider, make sure the **Backchannel Logout URL** and **Redirect URI** shown by Nextcloud match the **Back-Channel Logout URL** and the callback URL in Pocket ID.
+6. After creating the provider, make sure the **Backchannel Logout URL** and **Redirect URI** shown by Nextcloud match the **Back-channel logout URL** and the callback URL in Pocket ID.
 
 ## Sign in on the Nextcloud mobile app
 
 The Nextcloud app for iOS doesn't accept passkey input, which creates a small barrier when using Pocket ID.
 If you didn't disable the regular login, you can use your Nextcloud username and password to sign in.
-If you disabled the regular login, create a **Login Code** on your Pocket ID dashboard (`id.example.com`).
-Then open the Nextcloud app and add your Nextcloud URL (`nextcloud.example.com`).
-When the Pocket ID login appears, select **Don't have access to your passkey?**, select **Login Code** and enter the code you created.
+If you disabled the regular login, open the Nextcloud app and add your Nextcloud URL (`nextcloud.example.com`).
+When the Pocket ID login appears, select **Other ways to sign in** and then **Use another device**.
+On a device that has your passkey, open the address shown, enter the code and click **Approve**.
 
 ## Disable the Nextcloud login form
 
@@ -111,4 +112,4 @@ If you can't sign in to Nextcloud:
           --send-id-token-hint=0
       ```
 
-      Replace `PocketID`, `<client-id>`, `<client-secret>` and the discovery URL with your identifier and the **Client ID**, **Client secret** and **OIDC Discovery URL** from Pocket ID.
+      Replace `PocketID`, `<client-id>`, `<client-secret>` and the discovery URL with your identifier and the **Client ID**, **Client secret** and **Discovery URL** from Pocket ID.

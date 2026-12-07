@@ -1,180 +1,248 @@
 ---
-title: Installation
-seoTitle: Install Pocket ID with Docker or as a binary
-description: Run Pocket ID with Docker Compose or as a single binary, then create the admin account and its passkey.
+title: Install Pocket ID
+description: Get Pocket ID v3 running with Docker Compose, as a single binary or on Kubernetes.
+seoTitle: Install Pocket ID with Docker Compose, a binary or Helm
 ---
 
-import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
-import Screenshot from '../../../../components/Screenshot.astro';
+import {
+  Steps,
+  Tabs,
+  TabItem,
+  CardGrid,
+  LinkCard,
+} from "@astrojs/starlight/components";
+import Options from "../../../../components/Options.astro";
+import Option from "../../../../components/Option.astro";
 
-Pocket ID is a single program with a built-in SQLite database, so one container or one binary is all it needs.
-
-:::note[HTTPS is required]
-Browsers only allow passkeys on HTTPS pages, or on `localhost` while you try Pocket ID out.
-Plan for a domain such as `id.example.com` and a [reverse proxy](/docs/setup/reverse-proxy) in front of Pocket ID.
-:::
-
-## Install
+Pocket ID is one program with the web interface built in.
+For most people that's one container, with its SQLite database in a volume.
 
 <Tabs syncKey="install">
 <TabItem label="Docker Compose">
 
+We recommend Docker Compose.
+
 <Steps>
 
-1. Download the Compose file and the example `.env` file:
+1. Make a folder for Pocket ID and save this in it as `docker-compose.yml`:
+
+   ```yaml title="docker-compose.yml"
+   services:
+     pocket-id:
+       image: pocketid/pocket-id:v3 # or ghcr.io/pocket-id/pocket-id:v3
+       restart: unless-stopped
+       env_file: .env
+       ports:
+         - 1411:1411
+       volumes:
+         - "pocket-id-data:/app/data"
+         - "pocket-id-cache:/app/cache"
+       # Optional healthcheck
+       healthcheck:
+         test: ["CMD", "/app/pocket-id", "healthcheck"]
+         interval: 1m30s
+         timeout: 5s
+         retries: 2
+         start_period: 10s
+
+   volumes:
+     pocket-id-data:
+     pocket-id-cache:
+   ```
+
+2. Generate an encryption key:
 
    ```bash
-   curl -O https://raw.githubusercontent.com/pocket-id/pocket-id/v2/docker-compose.yml
-   curl -o .env https://raw.githubusercontent.com/pocket-id/pocket-id/v2/.env.example
+   openssl rand -base64 32
    ```
 
-2. Set the address you'll open Pocket ID at and an encryption key in `.env`:
+3. Create a `.env` file next to it with your address and that key:
 
-   ```ini title=".env"
+   ```env title=".env"
    APP_URL=https://id.example.com
-   # Generate one with: openssl rand -base64 32
-   ENCRYPTION_KEY=<random string of at least 16 characters>
+   ENCRYPTION_KEY=paste-the-generated-key-here
    ```
 
-   [Environment variables](/docs/configuration/environment-variables) lists every other option.
-
-3. Start Pocket ID:
+4. Start it:
 
    ```bash
    docker compose up -d
    ```
 
-</Steps>
+5. Open `http://localhost:1411` in your browser, or port `1411` on your server's address.
+   You should see **Set up Pocket ID**.
+   Hold off on creating the account until Pocket ID runs on its HTTPS address, because your passkey only works there.
 
-Pocket ID listens on port 1411 and keeps its database and uploads in `./data`.
-The images are published as `ghcr.io/pocket-id/pocket-id` and `pocketid/pocket-id` on Docker Hub.
+</Steps>
 
 </TabItem>
 <TabItem label="Binary">
 
+Every release ships one binary per platform, and nothing else needs to be installed.
+
 <Steps>
 
-1. Download the binary for your system from the [latest release](https://github.com/pocket-id/pocket-id/releases/latest), named `pocket-id_<os>_<architecture>`, such as `pocket-id_linux_amd64`:
+1. Download the file for your system from the [releases page](https://github.com/pocket-id/pocket-id/releases), like `pocket-id_linux_amd64` or `pocket-id_darwin_arm64`, and make it executable:
 
    ```bash
-   curl -fL -o pocket-id https://github.com/pocket-id/pocket-id/releases/latest/download/pocket-id_linux_amd64
-   chmod +x pocket-id
+   chmod +x pocket-id_linux_amd64
    ```
 
-   Releases cover Linux, macOS, Windows, FreeBSD and OpenBSD on amd64 and arm64, and Linux on 386 and armv7.
-
-2. Download the example `.env` file next to the binary and set `APP_URL` and `ENCRYPTION_KEY` in it, as in the Docker Compose steps:
+2. Generate an encryption key:
 
    ```bash
-   curl -o .env https://raw.githubusercontent.com/pocket-id/pocket-id/v2/.env.example
+   openssl rand -base64 32
    ```
 
-3. Start Pocket ID:
+3. Create a `.env` file in the folder you'll start Pocket ID from:
+
+   ```env title=".env"
+   APP_URL=https://id.example.com
+   ENCRYPTION_KEY=paste-the-generated-key-here
+   ```
+
+4. Start it from that same folder:
 
    ```bash
-   ./pocket-id
+   ./pocket-id_linux_amd64
    ```
+
+5. Open `http://localhost:1411` in your browser, or port `1411` on your server's address.
+   You should see **Set up Pocket ID**.
+   Hold off on creating the account until Pocket ID runs on its HTTPS address, because your passkey only works there.
 
 </Steps>
 
-Pocket ID reads the `.env` file from the directory it runs in, listens on port 1411 and keeps its data in a `data` directory next to it.
-To run it as a service, start it with systemd or your platform's equivalent.
+Pocket ID creates `data` and `cache` in the folder you start it from, not next to the binary.
+Start it somewhere else and you get a fresh, empty install.
+
+</TabItem>
+<TabItem label="Kubernetes">
+
+The Helm chart runs two replicas in high-availability mode.
+It needs a PostgreSQL database, which the chart doesn't install, and an ingress controller with a TLS certificate for your host.
+If you'd rather keep SQLite, use Docker Compose instead.
+
+<Steps>
+
+1. Create a Secret with the encryption key and the connection string of your database:
+
+   ```bash
+   kubectl create secret generic pocket-id-secrets \
+     --from-literal=ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+     --from-literal=DB_CONNECTION_STRING=postgres://pocket-id:password@postgres:5432/pocket-id
+   ```
+
+2. Install the chart:
+
+   ```bash
+   helm install pocket-id oci://ghcr.io/pocket-id/charts/pocket-id \
+     --set appUrl=https://id.example.com \
+     --set existingSecret=pocket-id-secrets \
+     --set ingress.enabled=true \
+     --set ingress.className=nginx \
+     --set ingress.tlsSecretName=pocket-id-tls
+   ```
+
+3. Save a copy of the key somewhere outside the cluster:
+
+   ```bash
+   kubectl get secret pocket-id-secrets -o jsonpath='{.data.ENCRYPTION_KEY}' | base64 -d
+   ```
+
+4. Open `https://id.example.com` in your browser.
+   It sends you to **Set up Pocket ID**, where you [create your admin account](/docs/setup/first-admin).
+
+</Steps>
+
+Uploaded files, the chart's values and rolling upgrades are on [High availability](/docs/advanced/high-availability).
 
 </TabItem>
 </Tabs>
 
-## Create the admin account
+## The two settings that matter
 
-Open `https://id.example.com/setup` and fill in your username, email address and name.
+Pocket ID has a lot of [environment variables](/docs/configuration/environment-variables).
+To get started you need two.
 
-<Screenshot name="setup" alt="The Sign Up to Pocket ID page with fields for username, email, first name and last name" />
+| Variable         | What goes in it                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`        | The address people type into the browser, like `https://id.example.com`. No path, so `https://example.com/auth` won't start. The default is `http://localhost:1411`. |
+| `ENCRYPTION_KEY` | At least 16 characters. `openssl rand -base64 32` gives you a good one. Pocket ID won't start without it.                                                            |
 
-After **Sign Up**, Pocket ID asks you to set up a passkey: click **Add Passkey**, since that's how you sign in from now on.
-The setup page only works until the first account exists.
+The key protects the signing keys and stored secrets, like the SMTP and LDAP passwords.
+Lose it and your data can't be read, so keep a copy somewhere other than the server.
+To keep it in a file instead, see [Keep secrets in files](/docs/advanced/hardening#keep-secrets-in-files).
 
-Next, [connect your first app](/docs/setup/connect-an-app), or [add users](/docs/setup/user-management).
+### Why APP_URL has to be right from the start
 
-## Offline use
+A passkey belongs to one domain.
+Pocket ID ties every passkey to the host name in `APP_URL`, and every app you connect checks its tokens against that address too.
 
-Pocket ID makes three kinds of outgoing requests, which you can turn off for air-gapped servers:
-
-- `VERSION_CHECK_DISABLED=true` stops the check for new releases on GitHub.
-- `ANALYTICS_DISABLED=true` stops the daily [heartbeat](/docs/configuration/analytics) that counts running instances.
-- `ICON_LIBRARY_URL=disabled` stops the icon search for client logos, which loads the [selfh.st icons](https://selfh.st/icons) from jsDelivr.
-
-## Community installation methods
-
-:::caution
-These methods are maintained by the community, not by the Pocket ID team, and may lag behind releases.
+:::caution[Set the final address before anyone adds a passkey]
+If `APP_URL` moves to another host name later, every saved passkey stops working and every connected app needs the new address.
+Use the real HTTPS address from day one, even if the reverse proxy isn't up yet.
 :::
 
-### Podman Quadlet
+## What the two volumes hold
 
-For rootless Podman, save this as `~/.config/containers/systemd/pocket-id.container`.
-For rootful Podman, save it in `/etc/containers/systemd/` and change `WantedBy` to `multi-user.target`.
+<Options>
+  <Option title="/app/data" tag="Back up">
+    The database (users, passkeys, OIDC clients and settings) and everything
+    people uploaded, like logos and profile pictures. Back it up together with
+    the encryption key, because neither is any use without the other.
+  </Option>
+  <Option title="/app/cache" tag="Throw away">
+    Files Pocket ID can download or render again, like the GeoLite database and
+    the default profile pictures. Delete it whenever you like, and skip it in
+    backups.
+  </Option>
+</Options>
 
-```ini title="pocket-id.container"
-[Container]
-Image=ghcr.io/pocket-id/pocket-id:v2
-PublishPort=1411:1411
-Volume=pocket-id:/app/data:Z
+## Which image to use
 
-# Optional: updates the image automatically, needs podman-auto-update.timer
-AutoUpdate=registry
+The image comes from Docker Hub (`pocketid/pocket-id`) or GitHub (`ghcr.io/pocket-id/pocket-id`), in two flavors.
+Both run on `linux/amd64`, `linux/arm64` and `linux/arm/v7`.
 
-HealthCmd=CMD /app/pocket-id healthcheck
-HealthInterval=1m30s
-HealthTimeout=5s
-HealthRetries=2
-HealthStartPeriod=10s
+| Tag         | What it is                                                                    |
+| ----------- | ----------------------------------------------------------------------------- |
+| `v3`        | The default. A distroless image with only Pocket ID in it, no shell.          |
+| `v3-debian` | The same, on Debian, with a shell and `apt` for when you need to poke around. |
 
-Environment=APP_URL=https://id.example.com
-# A file with the key, generated with: openssl rand -base64 32
-Environment=ENCRYPTION_KEY_FILE=/path/to/encryption_key
-
-[Service]
-Restart=always
-
-[Install]
-WantedBy=default.target
-```
-
-### Proxmox
-
-Run the [community helper script](https://community-scripts.github.io/ProxmoxVE/scripts?id=pocketid) as root in the Proxmox shell:
+Pocket ID's own [commands](/docs/reference/cli) don't need a shell, since they're the binary itself:
 
 ```bash
-bash -c "$(wget -qLO - https://github.com/community-scripts/ProxmoxVE/raw/main/ct/pocketid.sh)"
+docker compose exec pocket-id /app/pocket-id help
 ```
 
-The script installs Pocket ID as a service in `/opt/pocket-id`, with its configuration in `/opt/pocket-id/.env`.
+## If it doesn't start
 
-### Kubernetes
+Pocket ID stops right away when something's wrong, and Docker keeps restarting it, so the same line repeats in `docker compose logs pocket-id`.
 
-- [Helm chart](https://github.com/hobbit44/pocket-id-helm) by @hobbit44
-- [Helm chart](https://artifacthub.io/packages/helm/anza-labs/pocket-id) by anza-labs
-- [Kubernetes operator](https://github.com/aclerici38/pocket-id-operator) by @aclerici38
+| The log says                                                              | What to do                                                                                                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config error: ENCRYPTION_KEY must be at least 16 bytes long`             | The key is missing or too short. Check `ENCRYPTION_KEY` in your `.env`.                                                                     |
+| `config error: APP_URL must not contain a path`                           | Pocket ID can't live below a path. Give it its own host name, like `id.example.com`.                                                        |
+| `the SQLite database folder /app/data isn't writable by user 65532:65532` | You mounted a host folder. Change its owner to `65532:65532`, or run the container as the folder's owner with `user:`.                      |
+| `it appears that there's already one instance of Pocket ID running`       | Another container uses the same data, so stop it. Or the last one crashed less than 90 seconds ago, and it comes back by itself after that. |
+| `bind: address already in use`                                            | Something else already uses port `1411`. With Docker, change the left side of `1411:1411` in the compose file. With the binary, set `PORT`. |
 
-### Other platforms
+More fixes are on [common issues](/docs/troubleshooting/common-issues).
 
-- **Unraid:** install Pocket ID from the Community Apps store.
-- **NixOS:** enable the module with `services.pocket-id.enable = true;`, and see its [options](https://search.nixos.org/options?channel=unstable&query=pocket-id).
-- **Homebrew:** `brew install pocket-id`
+## Next
 
-## Build from source
+Until the admin account exists, whoever opens Pocket ID first gets to create it.
+So put it behind HTTPS, then claim it right away.
 
-Building from source needs [Go](https://go.dev/doc/install) 1.27 or newer, [Node.js](https://nodejs.org) 24 or newer with [pnpm](https://pnpm.io), and Git:
-
-```bash
-git clone https://github.com/pocket-id/pocket-id
-cd pocket-id
-git checkout "$(git describe --tags "$(git rev-list --tags --max-count=1)")"
-
-# The frontend builds into the backend, which embeds it into the binary
-pnpm install
-pnpm --filter pocket-id-frontend build
-cd backend
-go build -o ../pocket-id ./cmd
-```
-
-Then create a `.env` file next to the binary and start it as in the binary steps above.
+<CardGrid>
+  <LinkCard
+    title="Put it behind HTTPS"
+    href="/docs/setup/reverse-proxy"
+    description="Passkeys only work over HTTPS, so a reverse proxy goes in front."
+  />
+  <LinkCard
+    title="Create your admin account"
+    href="/docs/setup/first-admin"
+    description="Open your APP_URL and set up the first account with a passkey."
+  />
+</CardGrid>
