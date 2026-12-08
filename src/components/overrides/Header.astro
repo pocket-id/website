@@ -2,6 +2,7 @@
 // The docs header: the banners above it, the site title, the main sections as links next to it, and search, social links and the theme switch on the right
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import LogoMenu from '../brand/LogoMenu.astro';
 import SocialIcons from './SocialIcons.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import TopBanners from '../TopBanners.astro';
@@ -20,7 +21,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 <TopBanners />
 <div class="header">
 	<div class="title-wrapper sl-flex">
-		<SiteTitle />
+		<LogoMenu><SiteTitle /></LogoMenu>
 	</div>
 	<nav class="header-nav sl-hidden md:sl-flex print:hidden" aria-label="Sections">
 		{

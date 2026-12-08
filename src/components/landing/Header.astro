@@ -4,6 +4,7 @@ import Monitor from '@lucide/astro/icons/monitor';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import Logo from '../brand/Logo.astro';
+import LogoMenu from '../brand/LogoMenu.astro';
 
 interface Props {
 	stars?: string;
@@ -19,10 +20,12 @@ const link = 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.937
 ---
 
 <header class="mx-auto flex h-[5.5rem] max-w-[68rem] items-center px-5 sm:px-6">
-	<a href="/" class="mr-3 inline-flex items-center gap-2 rounded-full text-ink" aria-label="Pocket ID home">
-		<Logo class="h-6 w-auto" animate />
-		<span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">Pocket ID</span>
-	</a>
+	<LogoMenu>
+		<a href="/" class="mr-3 inline-flex items-center gap-2 rounded-full text-ink" aria-label="Pocket ID home">
+			<Logo class="h-6 w-auto" animate />
+			<span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">Pocket ID</span>
+		</a>
+	</LogoMenu>
 	<nav class="flex" aria-label="Site">
 		{links.map((l, i) => <a href={l.href} class:list={[link, i > 0 && 'max-sm:hidden']}>{l.text}</a>)}
 	</nav>
