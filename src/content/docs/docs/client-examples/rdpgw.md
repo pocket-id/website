@@ -64,7 +64,7 @@ Security:
 Then set up your Caddy proxy with caddy-security and Pocket ID by following the [Pocket ID documentation](/docs/guides/proxy-services#set-up-the-proxy).
 
 :::note
-You need two different OIDC clients in Pocket ID: one for caddy-security and one for RDPGW.
+You need two different clients in Pocket ID: one for caddy-security and one for RDPGW.
 For caddy-security, the callback URL looks like `https://example.com/auth/oauth2/generic/authorization-code-callback`, and for RDPGW it's `https://rd.example.com/callback`.
 The `/auth/oauth2/generic/` route is handled by caddy-security, not RDPGW.
 RDPGW handles `rd.example.com/connect?host=` and then `rd.example.com/callback`.

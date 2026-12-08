@@ -10,7 +10,7 @@ import Options from '../../../../components/Options.astro';
 import Option from '../../../../components/Option.astro';
 import Sequence from '../../../../components/diagrams/Sequence.astro';
 
-Every app that signs people in with Pocket ID gets its own OIDC client.
+Every app that signs people in with Pocket ID gets its own client.
 Setting one up is mostly copy and paste, in both directions.
 The example here is Immich at `https://photos.example.com`, but any app with an OpenID Connect or OAuth setting works the same way.
 
@@ -46,7 +46,7 @@ If the app's settings have a field for a client secret, pick **Confidential**.
 
 <Steps>
 
-1. Open **Administration → OIDC clients** and click **Add OIDC client**.
+1. Open **Administration → Clients** and click **Add client**.
 
 2. Type `Immich` as the **Name** and leave **Client type** on **Confidential**.
 
@@ -57,7 +57,7 @@ If the app's settings have a field for a client secret, pick **Confidential**.
 
 </Steps>
 
-<Screenshot name="oidc-client-create" alt="The Add OIDC client sheet with a name, the Confidential client type picked and a callback URL filled in" narrow />
+<Screenshot name="client-create" alt="The Add client sheet with a name, the Confidential client type picked and a callback URL filled in" narrow />
 
 The callback URL is where Pocket ID sends people back after they sign in, and the app's docs tell you what it is.
 It has to match what the app sends, or the sign-in stops with *The redirect_uri … is not registered for this client*.
@@ -67,7 +67,7 @@ Some apps need several, or one per subdomain: see [Callback URLs](/docs/advanced
 
 The **General** tab now shows everything the app needs.
 
-<Screenshot name="oidc-client-details" alt="The one-time client secret above the Connection details card with Client ID, Discovery URL, Issuer and all endpoints" />
+<Screenshot name="client-details" alt="The one-time client secret above the Connection details card with Client ID, Discovery URL, Issuer and all endpoints" />
 
 Copy the **Client secret** first, because Pocket ID shows it only this once.
 Lost it anyway?
@@ -105,7 +105,7 @@ Until you choose, the client page shows **No one can sign in**.
 
 </Steps>
 
-<Screenshot name="oidc-client-allowed-groups" alt="The Who can sign in card with Selected groups chosen and the Admins and Family groups ticked" />
+<Screenshot name="client-allowed-groups" alt="The Who can sign in card with Selected groups chosen and the Admins and Family groups ticked" />
 
 Want everyone in?
 Pick **All users** and confirm with **Allow all users**.
@@ -131,6 +131,6 @@ That includes you, if none of your own groups is ticked.
 
 <CardGrid>
 	<LinkCard title="Client examples" href="/docs/client-examples" description="Setups for Immich, Jellyfin, Nextcloud and about a hundred more apps." />
-	<LinkCard title="Client settings" href="/docs/guides/oidc-clients" description="Logos, launch URLs, secrets, PKCE and the rest of the client page." />
+	<LinkCard title="Client settings" href="/docs/guides/clients" description="Logos, launch URLs, secrets, PKCE and the rest of the client page." />
 	<LinkCard title="Scopes and claims" href="/docs/guides/scopes-and-claims" description="What an app learns about the people who sign in." />
 </CardGrid>

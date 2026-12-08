@@ -8,7 +8,7 @@ import { Steps } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
 import Sequence from '../../../../components/diagrams/Sequence.astro';
 
-Normally an app can only sign in after you add it under **OIDC clients**.
+Normally an app can only sign in after you add it under **Clients**.
 That doesn't work for tools like MCP clients, which talk to a lot of servers.
 So they bring their own registration: the client ID is an https URL, and behind it sits a small JSON document that describes the app.
 
@@ -69,7 +69,7 @@ Anyone can put any name in a document, so Pocket ID calls the app by its host an
 
 ## What you see
 
-The app shows up under **OIDC clients** the first time someone signs in with it, marked **Metadata document**.
+The app shows up under **Clients** the first time someone signs in with it, marked **Metadata document**.
 Its name, type and callback URLs come from the document and are read-only, but **Who can sign in**, the logo and most other settings are yours.
 
 Pocket ID caches the document for an hour, or as long as the app's site asks, between a minute and a day.

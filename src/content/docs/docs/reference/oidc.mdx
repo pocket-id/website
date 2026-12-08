@@ -9,9 +9,9 @@ import Screenshot from '../../../../components/Screenshot.astro';
 Most apps only need the discovery URL, a client ID and a secret.
 The rest of this page is for the app that wants a single endpoint, or for the day you want to know exactly what Pocket ID does.
 
-<Screenshot name="oidc-client-details" alt="A new client's one-time client secret above its Connection details card, with the client ID, discovery URL, issuer and endpoints" caption="A client's Connection details card, with Show all endpoints open." />
+<Screenshot name="client-details" alt="A new client's one-time client secret above its Connection details card, with the client ID, discovery URL, issuer and endpoints" caption="A client's Connection details card, with Show all endpoints open." />
 
-Every client under **Administration → OIDC clients** has this card, with a copy button on each row.
+Every client under **Administration → Clients** has this card, with a copy button on each row.
 The **Issuer**, **Discovery URL** and **JWKS** are also under **Administration → Configuration → OIDC → Endpoints**.
 
 ## Start with the discovery URL
@@ -64,7 +64,7 @@ There's no implicit flow, no hybrid flow and no password grant.
 | Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials` |
 | Response types | `code` |
 | Response modes | `query` (default), `fragment`, `form_post` |
-| Client authentication | `client_secret_basic`, `client_secret_post`, `none` for public clients, and a JWT client assertion for [federated credentials](/docs/guides/oidc-client-authentication) |
+| Client authentication | `client_secret_basic`, `client_secret_post`, `none` for public clients, and a JWT client assertion for [federated credentials](/docs/guides/client-authentication) |
 | PKCE methods | `S256`, `plain` |
 | `prompt` values | `none`, `login`, `consent`, `select_account` |
 | Request objects | Unsigned only (`alg: none`), and `request_uri` only takes a URI from the PAR endpoint |
@@ -114,7 +114,7 @@ Which claims go into which token is on [Scopes and claims](/docs/guides/scopes-a
 | PAR `request_uri` | Opaque | 90 seconds | No |
 
 The two per-client values are **Access token lifetime** and **Refresh token inactivity timeout**, on the client's **General → Advanced → Token lifetimes**.
-There's no instance-wide setting, and [Change token lifetimes](/docs/guides/oidc-clients#change-token-lifetimes) has the details.
+There's no instance-wide setting, and [Change token lifetimes](/docs/guides/clients#change-token-lifetimes) has the details.
 
 :::caution[A signed JWT stays valid until it expires]
 An API that only checks the access token's signature keeps accepting it until `exp`, even after Pocket ID revoked it.
@@ -172,4 +172,4 @@ For anyone else's, and for any token that's no longer valid, the answer is `{"ac
 - A scope the client can't have is dropped silently instead of failing the request, so the app gets tokens without it.
 - `claims_supported` in the discovery document is a fixed list that doesn't show `locale`, custom claims or anything a claim mapping adds.
 - Federated client assertions work at the token endpoint, but aren't listed in `token_endpoint_auth_methods_supported`.
-- Back-channel logout is supported with `sid`, and you set its URL per client, see [Sign people out of the app too](/docs/guides/oidc-clients#sign-people-out-of-the-app-too).
+- Back-channel logout is supported with `sid`, and you set its URL per client, see [Sign people out of the app too](/docs/guides/clients#sign-people-out-of-the-app-too).

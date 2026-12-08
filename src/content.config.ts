@@ -11,7 +11,7 @@ export const collections = {
 			extend: z.object({
 				// A longer title for search results and link previews, for pages whose short heading misses the words people search for, see src/routeData.ts
 				seoTitle: z.string().optional(),
-				// The OIDC client a client example creates, written out where the page has a ::create-client line, see src/lib/client-example.ts
+				// The client a client example creates, written out where the page has a ::create-client line, see src/lib/client-example.ts
 				client: clientSchema.optional()
 			})
 		})

@@ -34,8 +34,8 @@ Two pages are never edited by hand: the [changelog](/changelog), which a workflo
 ## How to write
 
 - One sentence per line in the source, never wrapped and never two on a line.
-- UI labels are bold and copied exactly from `frontend/messages/en.json` in the Pocket ID repository: **Add OIDC client**, not "Add OIDC Client".
-  Menu paths use →, like **Administration → OIDC clients**.
+- UI labels are bold and copied exactly from `frontend/messages/en.json` in the Pocket ID repository: **Add client**, not "Add OIDC Client".
+  Menu paths use →, like **Administration → Clients**.
 - Write it the way you'd explain it to a friend who sets up Pocket ID tonight: short sentences, plain words, contractions, and "you" for the reader.
 - The frontmatter `description` is shown under the title, so the page doesn't repeat it.
 - Examples use `https://id.example.com` for Pocket ID, Immich as the app and Jason Duval (`jason`) as the person.

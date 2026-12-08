@@ -85,7 +85,7 @@ To match OIDC logins to existing local accounts, make manual changes to the Seaf
 ### Get the Pocket ID user sub
 
 1. Sign in to Pocket ID as an admin.
-2. Open **Administration → OIDC clients** and open the client you created for Seafile.
+2. Open **Administration → Clients** and open the client you created for Seafile.
 3. Click **Data preview** at the top of the client's page.
 4. Pick the user under **Person**, then copy the value of `sub`.
 

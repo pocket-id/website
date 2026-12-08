@@ -30,9 +30,15 @@ export default defineConfig({
 		},
 		'/docs/configuration/appdashboard': {
 			status: 308,
-			destination: '/docs/guides/oidc-clients#show-the-app-on-my-apps'
+			destination: '/docs/guides/clients#show-the-app-on-my-apps'
 		},
 		'/docs/configuration/analytics': { status: 308, destination: '/docs/advanced/hardening' },
+		// Pages named after OIDC clients before they became clients
+		'/docs/guides/oidc-clients': { status: 308, destination: '/docs/guides/clients' },
+		'/docs/guides/oidc-client-authentication': {
+			status: 308,
+			destination: '/docs/guides/client-authentication'
+		},
 		'/docs/advanced/custom-keys': { status: 308, destination: '/docs/advanced/hardening' },
 		'/docs/setup/data-export-import': { status: 308, destination: '/docs/setup/backups' },
 		'/docs/setup/major-releases/migrate-v1': {
@@ -157,12 +163,12 @@ export default defineConfig({
 					items: [
 						// The guides for each app are reached from the overview and the header, since listing about a hundred of them would bury the rest of the sidebar
 						{ label: 'Client examples', link: '/docs/client-examples' },
-						'docs/guides/oidc-clients',
+						'docs/guides/clients',
 						'docs/advanced/callback-url-wildcards',
 						'docs/guides/scopes-and-claims',
 						'docs/guides/proxy-services',
 						'docs/configuration/scim',
-						'docs/guides/oidc-client-authentication',
+						'docs/guides/client-authentication',
 						'docs/guides/client-id-metadata-documents'
 					]
 				},

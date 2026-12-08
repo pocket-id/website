@@ -10,7 +10,7 @@ import Options from '../../../../components/Options.astro';
 import Option from '../../../../components/Option.astro';
 
 Most apps only need a name, a callback URL and a secret, and [Connect your first app](/docs/setup/connect-an-app) covers those.
-The rest lives on the client's page under **Administration → OIDC clients**.
+The rest lives on the client's page under **Administration → Clients**.
 
 | You want to | Go to |
 | --- | --- |
@@ -42,7 +42,7 @@ An app shows up there once it has a **Launch URL**, the page that opens when som
 Click **Choose logo** in the **Application** card and type the app's name.
 The results come from the selfh.st icon library, and picking one also sets a dark variant where the icon needs it.
 
-<Screenshot name="oidc-client-logo-picker" alt="The Choose logo popover with icon library results for Immich" narrow />
+<Screenshot name="client-logo-picker" alt="The Choose logo popover with icon library results for Immich" narrow />
 
 You can also upload a file or paste an image URL, separately for **Light** and **Dark**.
 To keep Pocket ID from contacting the icon library at all, set [`ICON_LIBRARY_URL`](/docs/configuration/environment-variables) to `disabled`.
@@ -67,7 +67,7 @@ So add the new one first, and remove the old one once the app uses it.
 
 </Steps>
 
-<Screenshot name="oidc-client-secrets" alt="The Client secrets card with two secrets, one that never expires and one that expires in 90 days" />
+<Screenshot name="client-secrets" alt="The Client secrets card with two secrets, one that never expires and one that expires in 90 days" />
 
 **Expires after** offers **No expiration** or 30, 90, 180, 360 or 720 days.
 An expired secret stops working but stays in the list with an **Expired** badge until you delete it.

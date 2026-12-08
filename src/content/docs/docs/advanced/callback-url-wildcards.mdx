@@ -46,7 +46,7 @@ The [client examples](/docs/client-examples) list it for about a hundred apps.
 
 <Steps>
 
-1. Open **Administration → OIDC clients** and click the app.
+1. Open **Administration → Clients** and click the app.
 2. On the **General** tab, find the **Redirects** card.
 3. Paste the URL into **Callback URLs** and click **Add**, once for each URL the app uses.
 4. Click **Save** in the bar at the bottom of the page.
@@ -54,7 +54,7 @@ The [client examples](/docs/client-examples) list it for about a hundred apps.
 </Steps>
 
 <Screenshot
-  name="oidc-client-redirects"
+  name="client-redirects"
   alt="The Redirects card of the Immich client with three callback URLs"
 />
 
@@ -142,7 +142,7 @@ The list is under **General → Advanced → Sign-out → Logout callback URLs**
 | A URL that's _not_ on the list  | Pocket ID's **Sign out?** page, still signed in |
 
 That last case shows no error, so people have to click **Sign out** themselves.
-For the other direction, where Pocket ID tells the app to sign someone out, see [back-channel logout](/docs/guides/oidc-clients#sign-people-out-of-the-app-too).
+For the other direction, where Pocket ID tells the app to sign someone out, see [back-channel logout](/docs/guides/clients#sign-people-out-of-the-app-too).
 
 ## When sign-in fails with "not registered for this client"
 

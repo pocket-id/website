@@ -53,7 +53,7 @@ Add your own Pocket ID account to both groups so you can test the connection.
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `Vercel` and enter the **Login redirect URL** you copied from Vercel as the **Callback URL**.
 3. Click **Create client** and copy the **Client ID** and the **Client secret**.
    The client secret is only shown once.
@@ -84,7 +84,7 @@ In Pocket ID's **My apps** view, the **Vercel** tile takes you straight to Verce
 
 1. Open **Administration → Configuration → Features** and turn on **SCIM provisioning**, as [SCIM provisioning](/docs/configuration/scim#set-it-up) explains.
    The **SCIM** tab on your clients only shows while it's on.
-2. Open the `Vercel` OIDC client and go to its **SCIM** tab.
+2. Open the `Vercel` client and go to its **SCIM** tab.
 3. Set **SCIM endpoint** to the SCIM endpoint from Vercel.
 4. Set **SCIM token** to the bearer token from Vercel.
 5. Click **Enable provisioning**.

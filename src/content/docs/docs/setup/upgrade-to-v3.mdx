@@ -8,7 +8,7 @@ import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 The upgrade itself is a few lines in your compose file.
 Pocket ID does the rest on its first start: it upgrades the database, moves files where v3 wants them and carries your settings over.
-Your OIDC clients don't need any change, unless one uses a plain http callback URL.
+Your clients don't need any change, unless one uses a plain http callback URL.
 
 ## Before you start
 
@@ -153,9 +153,11 @@ The upgrade tool runs from the temp folder, so that folder must allow running pr
 | A second SQLite file, `francis.db`, sits next to `pocket-id.db` | Back up both together. Your settings live in `francis.db`. |
 | Plain `http://` callback URLs are refused, except to localhost or a loopback address | Serve those apps over https, or set `ALLOW_INSECURE_CALLBACK_URLS=true`. |
 | Admin endpoints moved under `/api/admin/`, like `/api/admin/users` | Update scripts and reverse proxy rules. The [endpoint reference](/docs/api/endpoints) has the new paths. |
+| Client endpoints dropped `oidc` from their path, like `/api/admin/clients` and `/api/clients/<id>/logo` | Update scripts. The sign-in endpoints like `/api/oidc/token` stay where they are. |
 | API errors are [problem details](/docs/api#conventions): the message moved from `error` to `detail`, and invalid fields from `details.fields` to `errors` | Update scripts that read error bodies. `code` and `request_id` stay. |
 | API errors are [problem details](/docs/api#conventions) (`application/problem+json`) | Scripts that read the message from `error` read `detail` now, and invalid fields from `errors` instead of `details.fields`. |
 | `ACTORS_HOST` and `ACTORS_PORT` were renamed | Rename them to `CLUSTER_ADDRESS` and `CLUSTER_PORT`. |
+| `AUTO_CREATE_OIDC_CLIENT_SECRET` was renamed | Rename it to `AUTO_CREATE_CLIENT_SECRET`. |
 | The `EXPERIMENTAL_FRANCIS_*` variables were renamed | Rename `EXPERIMENTAL_FRANCIS_HOST` to `FRANCIS_RUNTIME_ADDRESS`, and drop the `EXPERIMENTAL_` prefix from the others. |
 | Setting variables like `APP_NAME` or `SMTP_HOST` now always win over the UI and lock that field | Remove the ones you'd rather edit in the UI. |
 | Sending email has its own switch, `SMTP_ENABLED` | Turned on for you if SMTP was set up. With `UI_CONFIG_DISABLED=true`, add `SMTP_ENABLED=true` yourself. |
@@ -173,6 +175,7 @@ Every variable is in [Environment variables](/docs/configuration/environment-var
 | --- | --- |
 | Email addresses ignore letter case | Two accounts can't share one address any more. Fix the accounts the first-start log lists. |
 | A new session cookie | Everyone signs in once more. |
+| **OIDC clients** are called **Clients** | Find them under **Administration → Clients**. API keys keep their access, now under the **Clients** permissions. |
 | Custom claims named `picture`, `at_hash`, `c_hash`, `rat`, `sid`, `scope` or `scp` are deleted | Use another name if an app relied on one. |
 
 ## Going back to v2

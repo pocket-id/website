@@ -30,7 +30,7 @@ Any changes other than those explicitly mentioned in this guide could cause issu
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `oCIS`, pick **Public** as the **Client type** and enter `https://ocis.example.com/` as the **Callback URL**.
 3. Click **Create client** and copy the **Client ID**.
 4. Under **Redirects**, add the other callback URLs to **Callback URLs**:
@@ -115,7 +115,7 @@ Because ownCloud implements the optional PKCE extension, you can create the desk
 
 For each client below:
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter the name from the list, pick **Public** as the **Client type** and enter the callback URL from the list as the **Callback URL**.
 3. Click **Set a custom client ID** and enter the client ID from the list.
 4. Click **Create client**.

@@ -48,7 +48,7 @@ Users without a group can authenticate but receive an error inside OpenCloud.
 
 This is the client for the OpenCloud web frontend.
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `OpenCloud`, pick **Public** as the **Client type** and enter `https://opencloud.example.com/` as the **Callback URL**.
 3. Click **Create client** and copy the **Client ID** (a UUID).
    You need it to [configure OpenCloud](#configure-opencloud).
@@ -73,7 +73,7 @@ You must register clients in Pocket ID with those exact IDs instead of the auto-
 
 ### Desktop
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `OpenCloud Desktop`, pick **Public** as the **Client type** and enter `http://127.0.0.1` as the **Callback URL**.
 3. Click **Set a custom client ID** and enter `OpenCloudDesktop`.
 4. Click **Create client**.
@@ -82,7 +82,7 @@ You must register clients in Pocket ID with those exact IDs instead of the auto-
 
 ### Android
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `OpenCloud Android`, pick **Public** as the **Client type** and enter `oc://android.opencloud.eu` as the **Callback URL**.
 3. Click **Set a custom client ID** and enter `OpenCloudAndroid`.
 4. Click **Create client**.
@@ -90,7 +90,7 @@ You must register clients in Pocket ID with those exact IDs instead of the auto-
 
 ### iOS
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `OpenCloud iOS`, pick **Public** as the **Client type** and enter `oc://ios.opencloud.eu` as the **Callback URL**.
 3. Click **Set a custom client ID** and enter `OpenCloudIOS`.
 4. Click **Create client**.

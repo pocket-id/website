@@ -13,14 +13,14 @@ That's what an authentication proxy is for.
 
 <ProxyAuthFlow />
 
-To Pocket ID, the proxy is an OIDC client like any other.
+To Pocket ID, the proxy is a client like any other.
 The examples below protect IT-Tools at `https://tools.example.com`.
 
 ## Create the client for the proxy
 
 <Steps>
 
-1. Go to **Administration → OIDC clients** and click **Add OIDC client**.
+1. Go to **Administration → Clients** and click **Add client**.
 2. Give it a **Name** and leave **Client type** on **Confidential**.
    People see the name when they sign in, so the app's name works well for a proxy that guards one app.
 3. Paste the proxy's callback URL into **Callback URL**.
@@ -167,7 +167,7 @@ portals:
 ```
 
 The rest is in the [Traefik Forward Auth Pocket ID guide](https://traefik-forward-auth.italypaleale.me/providers/pocket-id/).
-It can also skip the secret and use [federated client credentials](/docs/guides/oidc-client-authentication) instead.
+It can also skip the secret and use [federated client credentials](/docs/guides/client-authentication) instead.
 
 </TabItem>
 </Tabs>

@@ -11,7 +11,7 @@ Replace `nextcloud.example.com` with the domain of your Nextcloud instance and `
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC clients** and click **Add OIDC client**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
 2. Enter a name such as `Nextcloud`, keep **Confidential** as the **Client type** and enter `https://nextcloud.example.com/apps/user_oidc/code` as the **Callback URL**.
 3. Click **Create client** and copy the **Client ID**, the **Client secret** and the **Discovery URL**.
    Click **Show all endpoints** and also copy the **End session** URL.

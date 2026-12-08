@@ -25,7 +25,7 @@ With SCIM, Pocket ID tells the app about its people and groups ahead of time, an
 	]}
 />
 
-It's set up per OIDC client.
+It's set up per client.
 Pocket ID is the one sending: it has no SCIM endpoint of its own for other systems to call.
 
 ## Before you start
@@ -49,7 +49,7 @@ Only point SCIM at an app whose accounts you're happy to hand over to Pocket ID.
 
 2. In the app, copy its SCIM base URL and create a token.
 
-3. In Pocket ID, go to **Administration → OIDC clients** and open the app's client.
+3. In Pocket ID, go to **Administration → Clients** and open the app's client.
 
 4. On the **Access** tab, check [**Who can sign in**](/docs/setup/connect-an-app#who-can-sign-in).
    Pocket ID sends exactly those people, so **Selected groups** with no group ticked empties the app.
@@ -69,7 +69,7 @@ Only point SCIM at an app whose accounts you're happy to hand over to Pocket ID.
 
 <Screenshot
 	name="scim"
-	alt="The SCIM provisioning card of an OIDC client: a Synced badge, Sync now, the endpoint filled in and a saved token"
+	alt="The SCIM provisioning card of a client: a Synced badge, Sync now, the endpoint filled in and a saved token"
 	caption="The badge shows the last sync in which everything went through."
 />
 
@@ -106,7 +106,7 @@ This is the part SCIM is really for.
 | The user is no longer in an allowed group | The account is deleted |
 | A group is deleted, or is no longer allowed | The group is deleted |
 | The user still has to [verify their email](/docs/configuration/email) | No account yet, and an existing one is deactivated |
-| The OIDC client is disabled | Nothing. Syncing pauses until you enable the client again |
+| The client is disabled | Nothing. Syncing pauses until you enable the client again |
 
 ## When it syncs
 

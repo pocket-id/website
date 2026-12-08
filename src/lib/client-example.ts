@@ -112,9 +112,7 @@ export function createClientMarkdown(title: string, client: ClientExample) {
 	if (general.length) general.push([`Click ${bold('Save')}.`]);
 
 	const steps: string[][] = [
-		[
-			`In Pocket ID, open ${bold('Administration → OIDC clients')} and click ${bold('Add OIDC client')}.`
-		],
+		[`In Pocket ID, open ${bold('Administration → Clients')} and click ${bold('Add client')}.`],
 		create,
 		copy,
 		...general,

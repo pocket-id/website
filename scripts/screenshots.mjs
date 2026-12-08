@@ -316,21 +316,21 @@ async function seed() {
 	const clientIds = {};
 	for (const c of clients) {
 		const url = `https://${c.host}.example.com`;
-		const created = await api('POST', '/api/admin/oidc/clients', {
+		const created = await api('POST', '/api/admin/clients', {
 			name: c.name,
 			callbackURLs: [`${url}${c.callback}`, ...(c.moreCallbackURLs ?? [])],
 			launchURL: url,
 			isGroupRestricted: true
 		});
 		clientIds[c.name] = created.id;
-		await api('PUT', `/api/admin/oidc/clients/${created.id}/allowed-user-groups`, {
+		await api('PUT', `/api/admin/clients/${created.id}/allowed-user-groups`, {
 			userGroupIds: c.groups.map((name) => groupIds[name])
 		});
-		await api('POST', `/api/admin/oidc/clients/${created.id}/logo?light=true`, await icon(c.icon));
+		await api('POST', `/api/admin/clients/${created.id}/logo?light=true`, await icon(c.icon));
 	}
 
 	// A second Immich secret that expires shows how a secret is rotated without downtime
-	await api('POST', `/api/admin/oidc/clients/${clientIds.Immich}/secrets`, {
+	await api('POST', `/api/admin/clients/${clientIds.Immich}/secrets`, {
 		expiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString()
 	});
 
@@ -355,7 +355,7 @@ async function seed() {
 			}
 		]
 	});
-	const ordersApp = await api('POST', '/api/admin/oidc/clients', {
+	const ordersApp = await api('POST', '/api/admin/clients', {
 		name: 'Orders App',
 		callbackURLs: ['https://orders.example.com/callback'],
 		isGroupRestricted: false
@@ -504,11 +504,11 @@ async function fillAuditLog(browser, { userIds, groupIds, clientIds }, { session
 	const { apiKey, token: key } = await asJason('POST', '/api/api-keys', {
 		name: 'Ansible',
 		expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-		scopes: ['oidc-clients:write']
+		scopes: ['clients:write']
 	});
 	await api(
 		'PATCH',
-		`/api/admin/oidc/clients/${clientIds.Jellyfin}`,
+		`/api/admin/clients/${clientIds.Jellyfin}`,
 		{ notes: 'Managed by Ansible' },
 		{ 'X-API-Key': key }
 	);
@@ -750,37 +750,34 @@ const steps = [
 	{
 		// The create sheet filled in for Immich like the walkthrough on the connect an app page, and the connection details the new client shows once
 		// That makes a second client named Immich next to the seeded one, which nobody signs in to
-		name: 'oidc-client-create',
+		name: 'client-create',
 		as: 'admin',
 		async run({ page, shoot }) {
-			await page.goto(`${base}/settings/admin/oidc-clients?new`);
+			await page.goto(`${base}/settings/admin/clients?new`);
 			const sheet = page.getByRole('dialog');
 			await sheet.getByLabel('Name', { exact: true }).fill('Immich');
 			await sheet.getByLabel('Callback URL').fill('https://photos.example.com/auth/login');
-			await shoot('oidc-client-create', sheet);
+			await shoot('client-create', sheet);
 			await sheet.getByRole('button', { name: 'Create client' }).click();
-			await page.waitForURL(/oidc-clients\/[^/?]+$/);
+			await page.waitForURL(/clients\/[^/?]+$/);
 
 			await page.getByRole('button', { name: 'Show all endpoints' }).click();
 			const general = page.getByRole('tabpanel', { name: 'General' });
-			await shoot('oidc-client-details', general, {
+			await shoot('client-details', general, {
 				until: general.getByRole('region', { name: 'Application' })
 			});
 
 			// The client only exists for these captures, so later steps don't list it
 			const id = new URL(page.url()).pathname.split('/').pop();
-			await page.request.delete(`${base}/api/admin/oidc/clients/${id}`);
+			await page.request.delete(`${base}/api/admin/clients/${id}`);
 		}
 	},
 	{
-		name: 'oidc-client-allowed-groups',
+		name: 'client-allowed-groups',
 		as: 'admin',
 		async run({ page, shoot, data }) {
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.clientIds.Nextcloud}#access`);
-			await shoot(
-				'oidc-client-allowed-groups',
-				page.getByRole('region', { name: 'Who can sign in' })
-			);
+			await page.goto(`${base}/settings/admin/clients/${data.clientIds.Nextcloud}#access`);
+			await shoot('client-allowed-groups', page.getByRole('region', { name: 'Who can sign in' }));
 		}
 	},
 	{
@@ -983,11 +980,11 @@ const steps = [
 		}
 	},
 	{
-		name: 'oidc-client-redirects',
+		name: 'client-redirects',
 		as: 'admin',
 		async run({ page, shoot, data }) {
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.clientIds.Immich}#general`);
-			await shoot('oidc-client-redirects', page.getByRole('region', { name: 'Redirects' }));
+			await page.goto(`${base}/settings/admin/clients/${data.clientIds.Immich}#general`);
+			await shoot('client-redirects', page.getByRole('region', { name: 'Redirects' }));
 		}
 	},
 	{
@@ -1007,16 +1004,16 @@ const steps = [
 		}
 	},
 	{
-		name: 'oidc-client-secrets',
+		name: 'client-secrets',
 		as: 'admin',
 		async run({ page, shoot, data }) {
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.clientIds.Immich}#credentials`);
-			await shoot('oidc-client-secrets', page.getByRole('region', { name: 'Client secrets' }));
+			await page.goto(`${base}/settings/admin/clients/${data.clientIds.Immich}#credentials`);
+			await shoot('client-secrets', page.getByRole('region', { name: 'Client secrets' }));
 		}
 	},
 	{
 		// The logo picker searching the icon library for the app's name, below the button that opens it
-		name: 'oidc-client-logo-picker',
+		name: 'client-logo-picker',
 		as: 'admin',
 		async run({ page, shoot, data }) {
 			// The window is tall enough for the whole popover, so the page doesn't scroll under it
@@ -1032,7 +1029,7 @@ const steps = [
 					{ name: 'prefers-reduced-transparency', value: 'reduce' }
 				]
 			});
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.clientIds.Immich}#general`);
+			await page.goto(`${base}/settings/admin/clients/${data.clientIds.Immich}#general`);
 			const button = page.getByRole('button', { name: 'Choose logo' });
 			await button.click();
 			const search = page.getByPlaceholder('Search icons or paste an image URL');
@@ -1049,15 +1046,15 @@ const steps = [
 				content:
 					'main * { visibility: hidden; } main [data-docs-keep], main [data-docs-keep] * { visibility: visible; }'
 			});
-			await shoot('oidc-client-logo-picker', picker, { also: button });
+			await shoot('client-logo-picker', picker, { also: button });
 		}
 	},
 	{
 		// What Immich receives about Jason when it also asks for his groups, cut off below the groups claim
-		name: 'oidc-client-data-preview',
+		name: 'client-data-preview',
 		as: 'admin',
 		async run({ page, shoot, data }) {
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.clientIds.Immich}`);
+			await page.goto(`${base}/settings/admin/clients/${data.clientIds.Immich}`);
 			await page.getByRole('button', { name: 'Data preview' }).click();
 			const sheet = page.getByRole('dialog', { name: 'Data preview' });
 			await sheet.getByRole('combobox', { name: 'Person' }).click();
@@ -1069,7 +1066,7 @@ const steps = [
 			const claims = sheet.getByTestId('preview-claims');
 			await claims.getByText('groups', { exact: true }).waitFor();
 			await fitSheet(page, sheet);
-			await shoot('oidc-client-data-preview', sheet, {
+			await shoot('client-data-preview', sheet, {
 				through: claims.locator('div').filter({ has: page.getByText('groups', { exact: true }) })
 			});
 		}
@@ -1110,7 +1107,7 @@ const steps = [
 
 			// The policy only exists for this capture, and while it exists the feature can't be turned off
 			const id = new URL(page.url()).pathname.split('/').pop();
-			await api('DELETE', `/api/admin/oidc/claim-mapping-policies/${id}`);
+			await api('DELETE', `/api/admin/claim-mapping-policies/${id}`);
 			await enableFeatures();
 		}
 	},
@@ -1120,7 +1117,7 @@ const steps = [
 		as: 'admin',
 		async run({ page, shoot, data }) {
 			await enableFeatures('scim');
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.ordersAppId}#scim`);
+			await page.goto(`${base}/settings/admin/clients/${data.ordersAppId}#scim`);
 			const card = page.getByRole('region', { name: 'SCIM provisioning' });
 			await card.getByLabel('SCIM endpoint').fill('https://orders.example.com/scim/v2');
 			await card.getByLabel('SCIM token').fill('docs-screenshots-scim-token');
@@ -1134,7 +1131,7 @@ const steps = [
 			// Provisioning only runs for this capture, and while it runs the feature can't be turned off
 			const { id } = await api(
 				'GET',
-				`/api/admin/oidc/clients/${data.ordersAppId}/scim-service-provider`
+				`/api/admin/clients/${data.ordersAppId}/scim-service-provider`
 			);
 			await api('DELETE', `/api/admin/scim/service-provider/${id}`);
 			await enableFeatures();
@@ -1146,7 +1143,7 @@ const steps = [
 		as: 'admin',
 		async run({ page, shoot, data }) {
 			await enableFeatures('federatedCredentials');
-			await page.goto(`${base}/settings/admin/oidc-clients/${data.ordersAppId}#credentials`);
+			await page.goto(`${base}/settings/admin/clients/${data.ordersAppId}#credentials`);
 			await page.getByRole('button', { name: /Federated credentials from another issuer/ }).click();
 			const card = page.getByRole('region', { name: 'Federated client credentials' });
 			await card.getByRole('button', { name: 'Add credential' }).click();
@@ -1159,7 +1156,7 @@ const steps = [
 			await shoot('federated-credential', card);
 
 			// The credential only exists for this capture, and while it exists the feature can't be turned off
-			await api('PATCH', `/api/admin/oidc/clients/${data.ordersAppId}`, {
+			await api('PATCH', `/api/admin/clients/${data.ordersAppId}`, {
 				credentials: { federatedIdentities: [] }
 			});
 			await enableFeatures();
@@ -1190,10 +1187,7 @@ const steps = [
 
 			// The client Pocket ID made from the document and the allowed URL would otherwise keep the feature on
 			// A client ID with slashes goes into the path as ~ and its base64url form
-			await api(
-				'DELETE',
-				`/api/admin/oidc/clients/~${Buffer.from(clientId).toString('base64url')}`
-			);
+			await api('DELETE', `/api/admin/clients/~${Buffer.from(clientId).toString('base64url')}`);
 			await api('PATCH', '/api/admin/application-configuration', { cimdUrlAllowlist: '[]' });
 			await enableFeatures();
 		}
