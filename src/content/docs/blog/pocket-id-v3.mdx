@@ -1,0 +1,168 @@
+---
+title: What's new in Pocket ID v3
+description: A whole new look, sessions you can see and end, and room to grow, without making Pocket ID any harder to use.
+date: 2026-12-08
+cover: sign-in
+editUrl: false
+---
+
+import Screenshot from '../../../components/Screenshot.astro';
+import Carousel from '../../../components/Carousel.astro';
+import Clip from '../../../components/Clip.astro';
+
+Pocket ID v3 is out, and it's a big one.
+Almost every screen got redesigned, and Pocket ID learned a few things it couldn't do before.
+
+The idea behind it hasn't changed, though.
+Signing in should be easy, and so should running the thing that signs you in.
+So most of what's new stays out of your way until you go looking for it.
+
+Here's a quick tour.
+
+## A whole new look
+
+The first thing you'll notice is the new design.
+The sign-in page, **My apps**, your account and even the emails were all redrawn.
+
+<Clip
+  name="sign-in"
+  alt="Signing in to an app with Pocket ID: the system passkey prompt with Touch ID, the Allow access step, then the app"
+  caption="Signing in to an app with a passkey in v3."
+/>
+
+And this time, the look is yours to choose.
+Under **Administration → Configuration → Appearance** you pick one of four layouts:
+
+- **Sidebar** – a sidebar with icons beside the page
+- **Top bar** – tabs across the top of the page
+- **Backdrop** – floats over your sign-in background
+- **Classic** – the look of Pocket ID 2, for anyone who liked things just the way they were
+
+<Carousel
+  label="The Appearance tab and the two sign-in layouts"
+  slides={[
+    { name: 'appearance-layout', alt: 'The Appearance tab with the four layout cards, Backdrop selected, and the live preview beside them', caption: 'Pick a layout, and the preview beside it shows the result.', narrow: true },
+    { name: 'sign-in', alt: 'The Panel sign-in layout: Sign in to Pocket ID on the left, the mountain background in a rounded frame on the right', caption: 'The sign-in beside your background image.' },
+    { name: 'sign-in-card', alt: 'The Card sign-in layout: the mountain background fills the window, with the sign-in card centered on top', caption: 'Or a card on top of it.' },
+  ]}
+/>
+
+From there you can set your colors, upload your own title font, and change the text size and how round the corners are.
+The sign-in page gets its own choice too: your background image beside the sign-in, or a card on top of it.
+Everything shows up in a live preview first, and once you save, everyone sees the same look.
+People still pick light, dark or system for themselves.
+
+**My apps** got some love as well.
+Pin the apps you use most, drag them into the order you like, and your pins come with you to every browser you sign in on.
+
+<Screenshot name="my-apps" alt="My apps for Jason Duval with pinned apps on top and all apps with their logos below" />
+
+## See where you're signed in
+
+Pocket ID now keeps track of every browser you're signed in on.
+Open **Activity → Devices** and there they are, with **This device** marking the one in front of you.
+
+<Screenshot name="signed-in-devices" alt="The Signed-in devices list on the Activity page with the current device, two other devices and Sign out other devices" />
+
+Don't recognize one?
+Sign it out.
+Or click **Sign out other devices** and keep only the one you're using.
+Admins see the same list on each user's **Devices** tab, along with **Sign out everywhere** – the button for a lost or stolen phone.
+
+Signing out of Pocket ID now reaches your apps, too.
+The app tokens from that session stop working, and apps with a back-channel logout URL are told to sign you out.
+
+Right after you sign in, Pocket ID also asks whether to stay signed in on this browser.
+Say yes, and you stay signed in for the session duration, one day by default.
+Say no, and the session ends when you close the browser or after 20 minutes without activity.
+When a session does run out, you sign in again in a dialog, right where you left off.
+
+And in browsers that support device-bound sessions, a stolen session cookie stops working within about ten minutes.
+You don't have to set anything up for that.
+
+## Only what you need
+
+Pocket ID can do a lot more in v3.
+Of course, most people don't need most of it.
+
+So a fresh install only shows the basics.
+Eight extras, from LDAP sync to API keys, stay hidden until you turn them on.
+If you never need one, you never see it.
+
+Right after you create the admin account, Pocket ID asks **Which features do you want to enable?**
+Tick what you want, or nothing at all.
+You can change your mind any time under **Administration → Configuration → Features**.
+Turning a feature off only hides it, so nothing gets deleted.
+
+<Carousel
+  label="Choosing features during setup and later"
+  slides={[
+    { name: 'setup-features', alt: 'The feature step with tiles grouped under Directory, Clients and Developers', caption: 'Pick your features right after you create the admin account.' },
+    { name: 'config-features', alt: 'Configuration → Features with switches grouped under Directory, Clients and Developers, and the APIs switch locked on', caption: 'Or switch them on and off later under Configuration → Features.', narrow: true },
+  ]}
+/>
+
+## Protect your own APIs
+
+One of those switches turns on the biggest new feature for developers: **APIs**.
+
+Say you run your own HTTP API, like an orders service.
+Pocket ID can now hand your apps access tokens for it, and your API checks each token before it answers.
+All your API needs for that is Pocket ID's public signing keys.
+
+You add the API in Pocket ID with the permissions it knows, like `read:orders` and `write:orders`, and decide which apps may ask for them.
+When an app asks, people see on the consent screen which API it wants and what it wants to do there.
+
+<Carousel
+  label="An API's permissions and the consent screen that asks for them"
+  slides={[
+    { name: 'api-permissions', alt: 'The Permissions tab of the Orders API with read:orders and write:orders, each with an icon, a name and a description', caption: 'The permissions of an API, each with a name and a description.' },
+    { name: 'consent-api', alt: 'The Allow access screen for the Orders App, with the Orders API and its resource URI on top and Read orders and Write orders below, each with its icon and description', caption: 'What people see when an app asks for them.' },
+  ]}
+/>
+
+Pocket ID itself is on that list too, so an app can call the Pocket ID API with a token instead of an API key.
+Custom scopes let an app ask for extra claims by name, and claim mappings decide which claims apps get, and in which token.
+
+The [APIs guide](/docs/guides/apis) walks you through it.
+
+## Ask your AI assistant
+
+Pocket ID has an MCP server built in.
+Connect your AI assistant, and you can ask it to add Alex to the Family group, or to find out who signed in last night.
+
+There's nothing to turn on.
+Admins find the address behind their avatar, under **MCP server**.
+
+<Screenshot name="mcp-server" alt="The MCP server dialog with the server URL and a copy button" narrow />
+
+Your assistant signs in with an API key or with OAuth, and the permissions you give it decide what it may do.
+**Read only** is a good place to start.
+
+The [MCP server guide](/docs/guides/mcp) has the details.
+
+## A few more things
+
+- <span lang="ar" dir="rtl">يتحدث Pocket ID العربية الآن</span> (Pocket ID speaks Arabic now), with a right-to-left layout to match.
+- Emails go out in the language of the person who gets them.
+- Everyone picks their own email notifications under **My account → Preferences**.
+- Admins can send signup links by email.
+- Admins can disable a client, turn off the device code flow for a single client, and add notes to clients and groups.
+- Changes to who has admin access ask for a passkey first, so a stolen session cookie isn't enough to take over.
+- The audit log records more events, and you choose which columns it shows.
+- There's an official Helm chart, and Docker images for `linux/arm/v7`.
+- An environment variable can set a single setting, and the rest stays editable in the UI.
+- "OIDC clients" are now just "Clients".
+
+<Carousel
+  label="The audit log, signup links and settings from environment variables"
+  slides={[
+    { name: 'audit-log', alt: 'The admin audit log with filter chips on top and a day of sign-ins, client changes and group changes', caption: 'The audit log, with more events in it.' },
+    { name: 'signup-token-create', alt: 'The New signup token form with an email address, Expires after set to 1 week, a usage limit of 1, the Family group and the Send signup link button', caption: 'A signup link, sent straight to an email address.', narrow: true },
+    { name: 'config-env-lock', alt: 'The Application card on the General tab, with Application name locked and the tooltip Set by an environment variable', caption: 'A setting from an environment variable gets a lock, and the rest stays editable.', narrow: true },
+  ]}
+/>
+
+## Ready when you are
+
+The [upgrade guide](/docs/setup/upgrade-to-v3) walks you through moving from v2.
