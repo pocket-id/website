@@ -101,8 +101,6 @@ export default defineConfig({
 			},
 			customCss: ['./src/styles/global.css'],
 			components: {
-				// Adds the notice for preview deployments of unreleased versions
-				Banner: './src/components/overrides/Banner.astro',
 				// Puts the main sections next to the title and search on the right
 				Header: './src/components/overrides/Header.astro',
 				// Adds the current release next to the social links

@@ -1,0 +1,131 @@
+---
+// The strips at the very top of the page: a notice on preview deployments, which document versions that aren't released yet, and a dismissable pointer to the v3 upgrade guide
+// The docs header places them inside its fixed bar, the home page above its header
+import X from '@lucide/astro/icons/x';
+
+const path = Astro.url.pathname;
+const upgradeGuide = '/docs/setup/upgrade-to-v3';
+const latestDocs = `https://pocket-id.org${path}`;
+---
+
+<div class="top-banners" data-pagefind-ignore>
+	<div class="top-banner preview" data-preview-banner hidden>
+		<p>
+			<span class="long">This documentation is for an unreleased version of Pocket ID. See the <a href={latestDocs}>docs for the latest release</a>.</span>
+			<span class="short">Unreleased version. See the <a href={latestDocs}>latest docs</a>.</span>
+		</p>
+	</div>
+	{
+		path.replace(/\.html$/, '') !== upgradeGuide && (
+			<div class="top-banner upgrade" data-upgrade-banner>
+				<p>
+					<span class="long">Pocket ID v3 is out. Coming from v2? Read the <a href={upgradeGuide}>upgrade guide</a>.</span>
+					<span class="short">v3 is out. Read the <a href={upgradeGuide}>upgrade guide</a>.</span>
+				</p>
+				<button type="button" aria-label="Dismiss" data-upgrade-banner-dismiss>
+					<X />
+				</button>
+			</div>
+		)
+	}
+	<script is:inline>
+		(() => {
+			// Production and local development need no preview notice, every other host is a preview deployment, where the notice is the only strip
+			const host = location.hostname;
+			const preview = host !== 'pocket-id.org' && host !== 'localhost' && host !== '127.0.0.1';
+			const upgrade = document.querySelector('[data-upgrade-banner]');
+			if (preview) {
+				document.querySelector('[data-preview-banner]').hidden = false;
+				if (upgrade) upgrade.hidden = true;
+				return;
+			}
+
+			// Hide the upgrade banner before it paints once the reader has dismissed it, and remember a dismissal for later visits
+			const key = 'upgrade-banner-v3-dismissed';
+			if (!upgrade) return;
+			try {
+				if (localStorage.getItem(key)) upgrade.hidden = true;
+			} catch {}
+			upgrade.querySelector('[data-upgrade-banner-dismiss]').addEventListener('click', () => {
+				upgrade.hidden = true;
+				try {
+					localStorage.setItem(key, '1');
+				} catch {}
+			});
+		})();
+	</script>
+</div>
+
+<style>
+	/* Layouts read the strip's height from the root while one shows, so they can make room for it */
+	:global(:root:has(.top-banner:not([hidden]))) {
+		--banner-height: 2.25rem;
+	}
+	.top-banner {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 2.25rem;
+		padding-inline: 2.75rem;
+		border-bottom: 1px solid var(--surface-border);
+		color: var(--sl-color-white);
+		font-size: 0.875rem;
+	}
+	.top-banner[hidden] {
+		display: none;
+	}
+	.preview {
+		border-bottom-color: color-mix(in oklch, #3b82f6, transparent 50%);
+		background-color: color-mix(in oklch, #3b82f6, transparent 88%);
+	}
+	/* A soft wash of blue, pink and cyan, dimmed in the dark theme so it stays a tint on the dark page */
+	.upgrade {
+		background: linear-gradient(90deg, #eef2ff, #fdf2f8 50%, #ecfeff);
+	}
+	:global(:root[data-theme='dark']) .upgrade {
+		background: linear-gradient(90deg, #17182b, #241622 50%, #10232a);
+	}
+	p {
+		margin: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	a {
+		color: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+	}
+	.short {
+		display: none;
+	}
+	@media (max-width: 40rem) {
+		.long {
+			display: none;
+		}
+		.short {
+			display: inline;
+		}
+	}
+	button {
+		position: absolute;
+		inset-inline-end: 0.5rem;
+		display: grid;
+		place-items: center;
+		padding: 0.25rem;
+		border: 0;
+		border-radius: 0.375rem;
+		background: none;
+		color: inherit;
+		opacity: 0.7;
+		cursor: pointer;
+	}
+	button:hover {
+		opacity: 1;
+	}
+	button :global(svg) {
+		width: 1rem;
+		height: 1rem;
+	}
+</style>

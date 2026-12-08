@@ -11,6 +11,7 @@ import Shot from "../components/landing/Shot.astro";
 import Stats from "../components/landing/Stats.astro";
 import StatsGrid from "../components/landing/StatsGrid.astro";
 import Testimonials from "../components/landing/Testimonials.astro";
+import TopBanners from "../components/TopBanners.astro";
 import { githubStars } from "../lib/release";
 import { sharedHead } from "../sharedHead";
 import "../styles/landing.css";
@@ -198,6 +199,7 @@ const sheet = "piece absolute rounded-2xl";
     </script>
   </head>
   <body class="m-0 overflow-x-clip">
+    <TopBanners />
     <Header stars={stars !== undefined ? compact(stars) : undefined} />
     <main>
       {/* Hero: what Pocket ID is, with the apps it signs people in to between the words, above the app itself */}

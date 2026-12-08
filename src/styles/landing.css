@@ -171,26 +171,26 @@
 
 /*
  * The text block fills the first screen up to where the top of the recording shows, as on Mobbin's page
- * The header above it is 5.5rem tall, and the recording starts 7.75rem above the fold until the screen gets too tall for that
+ * The header above it is 5.5rem tall, plus the banners above it while they show, and the recording starts 7.75rem above the fold until the screen gets too tall for that
  */
 .hero-text {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	min-height: calc(min(45rem, 100svh - 5rem) - 5.5rem);
+	min-height: calc(min(45rem, 100svh - 5rem) - 5.5rem - var(--banner-height, 0rem));
 	padding-block: 3.5rem 2.5rem;
 	text-align: center;
 }
 @media (min-width: 48rem) {
 	.hero-text {
-		min-height: calc(min(51rem, 100svh - 7.75rem) - 5.5rem);
+		min-height: calc(min(51rem, 100svh - 7.75rem) - 5.5rem - var(--banner-height, 0rem));
 		padding-block: 4.5rem 4rem;
 	}
 }
 @media (min-width: 75rem) {
 	.hero-text {
-		min-height: calc(min(60rem, 100svh - 7.75rem) - 5.5rem);
+		min-height: calc(min(60rem, 100svh - 7.75rem) - 5.5rem - var(--banner-height, 0rem));
 		padding-block: 7rem 5rem;
 	}
 }

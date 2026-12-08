@@ -1,9 +1,10 @@
 ---
-// The docs header: the site title, the main sections as links next to it, and search, social links and the theme switch on the right
+// The docs header: the banners above it, the site title, the main sections as links next to it, and search, social links and the theme switch on the right
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import SocialIcons from './SocialIcons.astro';
 import ThemeSelect from './ThemeSelect.astro';
+import TopBanners from '../TopBanners.astro';
 
 const links = [
 	{ href: '/docs/client-examples', text: 'Client examples' },
@@ -16,6 +17,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
+<TopBanners />
 <div class="header">
 	<div class="title-wrapper sl-flex">
 		<SiteTitle />
@@ -90,5 +92,22 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 	.right-group {
 		align-items: center;
 		gap: 0.75rem;
+	}
+
+	/* The banners fill the top of the fixed header, which grows by their height so everything Starlight places below the header moves along */
+	:global(.page > .header .top-banners) {
+		position: absolute;
+		inset-inline: 0;
+		top: 0;
+	}
+	:global(:root:has(.top-banner:not([hidden]))) {
+		--sl-nav-height: calc(4rem + var(--banner-height));
+	}
+	:global(:root:has(.top-banner:not([hidden])) .page > .header) {
+		padding-top: calc(var(--banner-height) + var(--sl-nav-pad-y));
+	}
+	/* The menu button centers itself on the whole header, so it's moved back to the middle of the bar */
+	:global(:root:has(.top-banner:not([hidden])) .sl-menu-button) {
+		top: calc(var(--banner-height) + (4rem - var(--sl-menu-button-size)) / 2);
 	}
 </style>
