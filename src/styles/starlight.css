@@ -56,6 +56,19 @@ site-search > button[data-open-modal] {
 site-search > button[data-open-modal]:hover {
 	color: var(--sl-color-white);
 }
+/* On mobile the search button is only an icon, so it becomes the same filled tile as the menu button next to it */
+@media (max-width: 49.9375rem) {
+	site-search > button[data-open-modal] {
+		justify-content: center;
+		width: var(--sl-menu-button-size);
+		height: var(--sl-menu-button-size);
+		padding: 0;
+		background-color: var(--surface-muted);
+		color: var(--sl-color-white);
+		box-shadow: none;
+		font-size: 1rem;
+	}
+}
 site-search > button[data-open-modal] kbd {
 	border: 0;
 	border-radius: 0.375rem;
