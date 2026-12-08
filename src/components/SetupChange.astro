@@ -1,0 +1,13 @@
+---
+// One group of changes inside <SetupQuiz>, shown when the reader answers yes to its question, or always when it has none
+interface Props {
+	title: string;
+	question?: string;
+}
+const { title, question } = Astro.props;
+---
+
+<section data-question={question} class="rounded-2xl border border-surface-border px-5 py-4">
+	<p class="text-sm font-semibold text-fg">{title}</p>
+	<slot />
+</section>

@@ -4,9 +4,17 @@ description: Move an existing Pocket ID v1 or v2 install to v3, and see what cha
 seoTitle: Upgrade Pocket ID from v2 to v3
 ---
 
-import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import {
+  Steps,
+  Tabs,
+  TabItem,
+  CardGrid,
+  LinkCard,
+} from "@astrojs/starlight/components";
+import SetupQuiz from "../../../../components/SetupQuiz.astro";
+import SetupChange from "../../../../components/SetupChange.astro";
 
-The upgrade itself is a few lines in your compose file.
+The upgrade itself is a new image or binary and a few changed variables.
 Pocket ID does the rest on its first start: it upgrades the database, moves files where v3 wants them and carries your settings over.
 Your clients don't need any change, unless one uses a plain http callback URL.
 
@@ -14,21 +22,19 @@ Your clients don't need any change, unless one uses a plain http callback URL.
 
 - **Take a backup.**
   There's no way back from v3 to v2 except restoring it.
-- **Take it with v2 or by copying files.**
-  The v3 `pocket-id export` upgrades the database it reads, and v3 can't import a v2 export.
-- **Any v1 or v2 release works.**
-  The upgrade goes straight to v3.
-  Coming from v1, also skim the v2.0.0 notes in the [changelog](/changelog).
 - **Keep your `ENCRYPTION_KEY` exactly as it is.**
   The upgrade uses it to encrypt the stored SMTP and LDAP passwords.
 - **Plan on internet access for the first start**, or read [without internet access](#without-internet-access) first.
 
 :::caution[`latest` is v3 now]
 If you pull `latest`, or an auto-updater follows it, the next update is this upgrade, backup or not.
-Pin `v2` until you're ready.
+Always pin Pocket ID to a major version like `v2` or `v3`.
 :::
 
-## Upgrade with Docker Compose
+## Upgrade
+
+<Tabs syncKey="install">
+<TabItem label="Docker Compose">
 
 <Steps>
 
@@ -73,10 +79,10 @@ Pin `v2` until you're ready.
    sudo chown -R 65532:65532 ./data
    ```
 
-   v3 runs as user `65532` and no longer changes owners for you, so without this it stops with *isn't writable by user 65532:65532*.
+   v3 runs as user `65532` and no longer changes owners for you, so without this it stops with _isn't writable by user 65532:65532_.
    If your data is on a named volume, or you'd rather keep the old owner, set `user: "1000:1000"` (your old `PUID:PGID`) on the service.
 
-5. Clean up your `.env` with the [table below](#in-your-setup): remove `PUID` and `PGID`, rename the old variables, and point a SQLite `DB_CONNECTION_STRING` at a folder.
+5. Clean up your `.env` with the [changes for your setup](#what-changed): remove `PUID` and `PGID`, rename the old variables, and point a SQLite `DB_CONNECTION_STRING` at a folder.
 
 6. Start v3 and follow the log.
 
@@ -85,18 +91,46 @@ Pin `v2` until you're ready.
    docker compose logs -f pocket-id
    ```
 
-7. Sign in again.
-   Every v2 session ends with the upgrade, but passkeys stay, so it's one tap.
+</Steps>
 
-8. Open **Administration → Configuration**.
-   If you send email, check that the **Email** tab says **Emails enabled**.
+</TabItem>
+<TabItem label="Binary">
+
+<Steps>
+
+1. Stop Pocket ID.
+
+2. Back up the data folder, from the folder you start Pocket ID in.
+
+   ```bash
+   cp -a data data-v2-backup
+   ```
+
+   On Postgres, dump the database too.
+
+3. Download the v3 binary over the old one, with your platform in place of `linux_amd64`.
+
+   ```bash
+   curl -fL -o pocket-id https://github.com/pocket-id/pocket-id/releases/latest/download/pocket-id_linux_amd64
+   chmod +x pocket-id
+   ```
+
+4. Clean up your `.env` with the [changes for your setup](#what-changed): rename the old variables, and point a SQLite `DB_CONNECTION_STRING` at a folder.
+
+5. Start it from the same folder as before, and follow its output.
 
 </Steps>
+
+v3 creates a `cache` folder next to `data`, so the user Pocket ID runs as needs write access to the folder you start it from.
+The upgrade tool runs from the temp folder, so that folder must allow running programs, or point `TMPDIR` at one that does.
+
+</TabItem>
+</Tabs>
 
 ## What happens on the first start
 
 Pocket ID sees a database from an earlier version, downloads the upgrade tool from GitHub, checks it against a built-in checksum and runs it once.
-Until that's done, every page answers `503` with *Pocket ID is starting*.
+Until that's done, every page answers `503` with _Pocket ID is starting_.
 
 A good first start has these lines in the log:
 
@@ -107,76 +141,120 @@ Upgraded to Pocket ID v3
 The database is up to date
 ```
 
-Then search the same log for *Some accounts share an email address apart from its letter case*.
+Then search the same log for _Some accounts share an email address apart from its letter case_.
 v3 treats `Jason@example.com` and `jason@example.com` as one address.
 Where two accounts shared one, the verified account keeps it, or else the oldest.
 The other accounts in that line are left without an email, so give them a new one.
 
-:::note[Unhealthy for a while]
-The healthcheck reports the container as unhealthy until the upgrade is done.
-Plain Docker ignores that, but a tool that restarts unhealthy containers can cut the upgrade short.
-If that happens, start again: the upgrade skips what's already done and carries on.
-:::
-
 ### Without internet access
 
 Pocket ID stops with an error that names the exact download URL and where to put the file.
-Download it on another machine, keep its name, don't unpack it, and mount it next to the binary:
+Download it on another machine, keep its name, don't unpack it, and put it next to the Pocket ID binary.
+In Docker, mount it there:
 
 ```yaml title="docker-compose.yml" ins={4}
-    volumes:
-      - "./data:/app/data"
-      - "pocket-id-cache:/app/cache"
-      - "./pocket-id-upgrade_linux_amd64.gz:/app/pocket-id-upgrade_linux_amd64.gz:ro"
+volumes:
+  - "./data:/app/data"
+  - "pocket-id-cache:/app/cache"
+  - "./pocket-id-upgrade_linux_amd64.gz:/app/pocket-id-upgrade_linux_amd64.gz:ro"
 ```
 
 On 64-bit ARM it's `pocket-id-upgrade_linux_arm64.gz`.
 Pocket ID checks it against the same checksum, and you can remove the line after the first start.
 
-### Running the binary instead
-
-Replace the binary, clean up the environment as in step 5, and start it from the same folder.
-It needs write access to the data folder and to a new `cache` folder next to it.
-The upgrade tool runs from the temp folder, so that folder must allow running programs.
-
 ## What changed
 
-### In your setup
+Answer a few questions about your setup to see only the changes that affect you.
 
-| What changed | What to do |
-| --- | --- |
-| The default image is distroless: no shell, and it runs as user `65532` | Use `v3`, or `v3-debian` when you need a shell. CLI commands still work: `docker compose exec pocket-id /app/pocket-id <command>`. |
-| `PUID` and `PGID` are gone | Remove them. Make the data folder writable for `65532`, or set `user:`. |
-| No `curl`, `wget` or `sh` in the image | Use `["CMD", "/app/pocket-id", "healthcheck"]` in your healthcheck, or drop yours: the image has that one built in. |
-| New cache folder `/app/cache` for the GeoLite database and default profile pictures | Mount a volume there. It doesn't need a backup. |
-| A SQLite `DB_CONNECTION_STRING` names a folder, not a file | Change `data/pocket-id.db` to `data`. The file in it must be called `pocket-id.db`. Unset is fine. |
-| A second SQLite file, `francis.db`, sits next to `pocket-id.db` | Back up both together. Your settings live in `francis.db`. |
-| Plain `http://` callback URLs are refused, except to localhost or a loopback address | Serve those apps over https, or set `ALLOW_INSECURE_CALLBACK_URLS=true`. |
-| Admin endpoints moved under `/api/admin/`, like `/api/admin/users` | Update scripts and reverse proxy rules. The [endpoint reference](/docs/api/endpoints) has the new paths. |
-| Client endpoints dropped `oidc` from their path, like `/api/admin/clients` and `/api/clients/<id>/logo` | Update scripts. The sign-in endpoints like `/api/oidc/token` stay where they are. |
-| API errors are [problem details](/docs/api#conventions): the message moved from `error` to `detail`, and invalid fields from `details.fields` to `errors` | Update scripts that read error bodies. `code` and `request_id` stay. |
-| API errors are [problem details](/docs/api#conventions) (`application/problem+json`) | Scripts that read the message from `error` read `detail` now, and invalid fields from `errors` instead of `details.fields`. |
-| `ACTORS_HOST` and `ACTORS_PORT` were renamed | Rename them to `CLUSTER_ADDRESS` and `CLUSTER_PORT`. |
-| `AUTO_CREATE_OIDC_CLIENT_SECRET` was renamed | Rename it to `AUTO_CREATE_CLIENT_SECRET`. |
-| The `EXPERIMENTAL_FRANCIS_*` variables were renamed | Rename `EXPERIMENTAL_FRANCIS_HOST` to `FRANCIS_RUNTIME_ADDRESS`, and drop the `EXPERIMENTAL_` prefix from the others. |
-| Setting variables like `APP_NAME` or `SMTP_HOST` now always win over the UI and lock that field | Remove the ones you'd rather edit in the UI. |
-| Sending email has its own switch, `SMTP_ENABLED` | Turned on for you if SMTP was set up. With `UI_CONFIG_DISABLED=true`, add `SMTP_ENABLED=true` yourself. |
-| `ACCENT_COLOR` is gone | Set your colors under [Appearance](/docs/configuration/appearance). |
-| `DISABLE_ANIMATIONS` is gone | Remove it. Pocket ID follows the system's reduce motion setting. |
-| `EMAIL_LOGIN_NOTIFICATION_MODE`, `EMAIL_LOGIN_NOTIFICATION_ENABLED` and `EMAIL_API_KEY_EXPIRATION_ENABLED` are gone | Each person decides under **My account → Preferences** now. Leave them in for the first start, which carries your choice over, then remove them. |
-| `EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED` is gone | Remove it. Admins can always send login codes once emails are on. |
-| `EMAIL_VERIFICATION_ENABLED` is gone | Use `EMAIL_VERIFICATION` with `disabled`, `optional` or `required`. |
+<SetupQuiz
+  questions={[
+    { id: "docker", label: "Do you run Pocket ID in Docker?" },
+    { id: "sqlite", label: "Do you use SQLite and set the `DB_CONNECTION_STRING` environment variable?" },
+    { id: "settings", label: "Do you set app settings like `APP_NAME` or `SMTP_HOST` as environment variables?" },
+    { id: "email", label: "Does Pocket ID send emails?" },
+    { id: "http", label: "Does an app use a plain `http://` callback URL that isn't localhost?" },
+    { id: "api", label: "Are you depended on the Pocket ID API? E.g with a script or reverse proxy path matches?" },
+    { id: "claims", label: "Do you use custom claims?" },
+  ]}
+>
+
+<SetupChange title="For everyone">
+
+- Email addresses ignore letter case, so two accounts can't share one address any more.
+  Fix the accounts the first-start log lists.
+
+</SetupChange>
+
+<SetupChange title="Docker" question="docker">
+
+The [Docker Compose steps](#upgrade) already cover these.
+
+- The default image is distroless: it has no shell and runs as user `65532`.
+  Use `v3-debian` when you need a shell.
+  CLI commands still work with `docker compose exec pocket-id /app/pocket-id <command>`.
+- `PUID` and `PGID` are gone.
+  Make the data folder writable for `65532`, or set `user:` on the service.
+- Pocket ID keeps the GeoLite database and default profile pictures in a new cache folder, `/app/cache`.
+  Mount a volume there, it doesn't need a backup.
+
+</SetupChange>
+
+<SetupChange title="SQLite" question="sqlite">
+
+- `DB_CONNECTION_STRING` names a folder now, not a file.
+  Change `data/pocket-id.db` to `data`, and keep the file in it called `pocket-id.db`.
+  </SetupChange>
+
+<SetupChange title="App settings as environment variables" question="settings">
+
+- These variables now always win over the UI and lock that field.
+  Remove the ones you'd rather edit in the UI.
+- Rename `AUTO_CREATE_OIDC_CLIENT_SECRET` to `AUTO_CREATE_CLIENT_SECRET`.
+- Replace `EMAIL_VERIFICATION_ENABLED` with `EMAIL_VERIFICATION`, set to `disabled`, `optional` or `required`.
+- Remove `ACCENT_COLOR`, and set your colors under [Appearance](/docs/configuration/appearance) instead.
+- `EMAIL_LOGIN_NOTIFICATION_MODE`, `EMAIL_LOGIN_NOTIFICATION_ENABLED` and `EMAIL_API_KEY_EXPIRATION_ENABLED` are gone, because each person decides under **My account → Preferences** now.
+  Leave them in for the first start, which carries your choice over, then remove them.
+- Remove `EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED`.
+  Admins can always send login codes once emails are on.
+
+</SetupChange>
+
+<SetupChange title="Email" question="email">
+
+Sending email has its own switch, `SMTP_ENABLED`.
+The upgrade turns it on if SMTP was set up, but with `UI_CONFIG_DISABLED=true` you add `SMTP_ENABLED=true` yourself.
+
+</SetupChange>
+
+<SetupChange title="Callback URLs" question="http">
+
+Plain `http://` callback URLs are refused, except to localhost or a loopback address.
+Serve those apps over https, or set `ALLOW_INSECURE_CALLBACK_URLS=true`.
+
+</SetupChange>
+
+<SetupChange title="API scripts and reverse proxy rules" question="api">
+
+- Admin endpoints moved under `/api/admin/`, like `/api/admin/users`.
+- Client endpoints dropped `oidc` from their path, like `/api/admin/clients` and `/api/clients/<id>/logo`.
+  The sign-in endpoints like `/api/oidc/token` stay where they are.
+- Errors are [problem details](/docs/api#conventions) (`application/problem+json`).
+  The message moved from `error` to `detail`, and invalid fields from `details.fields` to `errors`, while `code` and `request_id` stay.
+
+The [endpoint reference](/docs/api/endpoints) has the new paths.
+
+</SetupChange>
+
+<SetupChange title="Custom claims" question="claims">
+
+Custom claims named `picture`, `at_hash`, `c_hash`, `rat`, `sid`, `scope` or `scp` are deleted.
+Use another name if an app relied on one.
+
+</SetupChange>
+
+</SetupQuiz>
 
 Every variable is in [Environment variables](/docs/configuration/environment-variables).
-
-### Inside Pocket ID
-
-| What changed | What it means for you |
-| --- | --- |
-| Email addresses ignore letter case | Two accounts can't share one address any more. Fix the accounts the first-start log lists. |
-| A new session cookie | Everyone signs in once more. |
-| **OIDC clients** are called **Clients** | Find them under **Administration → Clients**. API keys keep their access, now under the **Clients** permissions. |
-| Custom claims named `picture`, `at_hash`, `c_hash`, `rat`, `sid`, `scope` or `scp` are deleted | Use another name if an app relied on one. |
 
 ## Going back to v2
 
@@ -184,6 +262,14 @@ There's no rollback in place.
 Stop v3, put your backup back, and start the `v2` image.
 
 <CardGrid>
-	<LinkCard title="Updating" href="/docs/setup/upgrading" description="How updates work from v3 on." />
-	<LinkCard title="Backups and moving" href="/docs/setup/backups" description="What to back up now that there are two database files." />
+  <LinkCard
+    title="Updating"
+    href="/docs/setup/upgrading"
+    description="How updates work from v3 on."
+  />
+  <LinkCard
+    title="Backups and moving"
+    href="/docs/setup/backups"
+    description="What to back up now that there are two database files."
+  />
 </CardGrid>

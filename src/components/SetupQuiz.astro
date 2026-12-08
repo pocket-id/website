@@ -1,0 +1,52 @@
+---
+// Yes or no questions about the reader's setup, followed by only the <SetupChange> groups their yes answers make relevant
+// Without JavaScript the questions stay hidden and every group shows
+interface Props {
+	// A label may put code in backticks, like `APP_NAME`
+	questions: { id: string; label: string }[];
+}
+const { questions } = Astro.props;
+---
+
+<div data-setup-quiz>
+	<fieldset hidden class="not-content m-0 mt-6 mb-8 rounded-2xl border border-surface-border bg-surface p-0" data-quiz-questions>
+		<legend class="sr-only">Your setup</legend>
+		{
+			questions.map((question) => (
+				<div class="flex flex-col items-start gap-2 border-b sm:flex-row sm:items-center sm:justify-between sm:gap-4 border-surface-border px-5 py-3 last:border-b-0">
+					<span class="text-sm leading-relaxed text-fg">
+						{question.label.split('`').map((part, i) => (i % 2 ? <code class="text-[0.8125rem]">{part}</code> : part))}
+					</span>
+					<div class="flex shrink-0 gap-1 rounded-lg bg-surface-muted p-1">
+						{['Yes', 'No'].map((answer) => (
+							<label class="cursor-pointer">
+								<input type="radio" name={question.id} value={answer.toLowerCase()} class="peer sr-only" />
+								<span class="block rounded-md px-3 py-1 text-sm text-gray-3 transition-colors peer-checked:bg-surface peer-checked:text-fg peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-gray-4">
+									{answer}
+								</span>
+							</label>
+						))}
+					</div>
+				</div>
+			))
+		}
+	</fieldset>
+	<slot />
+</div>
+
+<script>
+	// Show a group once its question is answered yes, so the reader only reads what applies to them
+	const quiz = document.querySelector<HTMLElement>('[data-setup-quiz]');
+	const questions = quiz?.querySelector<HTMLFieldSetElement>('[data-quiz-questions]');
+	if (quiz && questions) {
+		const groups = [...quiz.querySelectorAll<HTMLElement>('[data-question]')];
+		const update = () => {
+			for (const group of groups) {
+				group.hidden = !questions.querySelector(`input[name="${group.dataset.question}"][value="yes"]:checked`);
+			}
+		};
+		questions.hidden = false;
+		questions.addEventListener('change', update);
+		update();
+	}
+</script>
