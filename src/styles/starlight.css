@@ -42,6 +42,36 @@
 	color: var(--sl-color-white);
 }
 
+/*
+ * The header slides away while the reader scrolls down and comes back on the way up, see the script in Header.astro
+ * The sidebars and the table of contents bar move up into its place, and it stays while a keyboard user is inside it
+ */
+.page > .header {
+	transition: translate 0.2s ease;
+}
+.sidebar-pane,
+mobile-starlight-toc nav {
+	transition: top 0.2s ease;
+}
+.right-sidebar {
+	transition: padding-top 0.2s ease;
+}
+:root[data-header-hidden]:not(:has(.page > .header :focus-visible)) .page > .header {
+	translate: 0 -100%;
+}
+:root[data-header-hidden]:not(:has(.page > .header :focus-visible))
+	:is(.sidebar-pane, mobile-starlight-toc nav) {
+	top: 0;
+}
+:root[data-header-hidden]:not(:has(.page > .header :focus-visible)) .right-sidebar {
+	padding-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.page > .header, .sidebar-pane, mobile-starlight-toc nav, .right-sidebar) {
+		transition: none;
+	}
+}
+
 /* Search: a field in the page's color with a hairline around it, which stands out on the background */
 site-search > button[data-open-modal] {
 	height: 2.5rem;

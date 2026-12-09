@@ -41,6 +41,26 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 	</div>
 </div>
 
+<script>
+	// The header gets out of the way while the reader scrolls down and comes back as soon as they scroll up, see starlight.css
+	const root = document.documentElement;
+	const header = document.querySelector<HTMLElement>('.page > .header')!;
+	let last = scrollY;
+	addEventListener(
+		'scroll',
+		() => {
+			// Tiny movements, like a trackpad settling, add up until they make a real scroll
+			const y = scrollY;
+			if (Math.abs(y - last) < 8) return;
+
+			// Near the top of the page the header always shows
+			root.toggleAttribute('data-header-hidden', y > last && y > header.offsetHeight);
+			last = y;
+		},
+		{ passive: true }
+	);
+</script>
+
 <style>
 	.header {
 		display: flex;
