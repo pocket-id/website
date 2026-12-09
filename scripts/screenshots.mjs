@@ -885,14 +885,11 @@ const steps = [
 		}
 	},
 	{
-		// The first-run feature step, with the pointer resting on a tile so its description is open
 		name: 'setup-features',
 		as: 'admin',
 		async run({ page, shoot }) {
 			await page.goto(`${base}/signup/welcome`);
 			await page.getByRole('heading', { name: 'Which features do you want to enable?' }).waitFor();
-			await page.getByRole('checkbox', { name: 'APIs' }).hover();
-			await page.waitForTimeout(500);
 			await shoot('setup-features');
 		}
 	},
