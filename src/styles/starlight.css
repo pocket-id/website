@@ -1,5 +1,5 @@
 /*
- * Docs pages: the app's look on top of Starlight's layout, with the page as a card on a gray background, Young Serif for titles, DM Sans for text, and gray fills and hairlines
+ * Docs pages: the app's look on top of Starlight's layout, as one calm page with Young Serif for titles, DM Sans for text, and gray fills and hairlines
  * These rules reach into markup that Starlight renders, where utility classes can't go, so they stay plain CSS and unlayered to beat Starlight's own layers
  */
 :root {
@@ -79,104 +79,114 @@ site-search dialog {
 	border-radius: 1.25rem;
 }
 
-/* Sidebar: the rows of the app's classic layout, muted text with the current page as a chip in the page's color */
+/* Sidebar: muted rows without boxes, the group names in the display face and a bar before the current page */
 .sidebar-content {
 	padding: 0.75rem;
 }
 .sidebar-content .top-level > li + li {
 	margin-top: 0.5rem;
 }
-.sidebar-content li li {
-	margin-block: 0.25rem;
-}
 .sidebar-content :is(a, summary) {
-	border-radius: 0.625rem;
 	padding: 0.375rem 0.75rem;
-	transition:
-		background-color 0.12s ease,
-		color 0.12s ease;
 }
-.sidebar-content :is(a, .group-label .large) {
+.sidebar-content .group-label .large {
+	font-family: var(--font-display);
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--sl-color-white);
+}
+.sidebar-content a {
+	position: relative;
+	padding-inline-start: 1.5rem;
+	background-color: transparent;
 	font-size: var(--sl-text-sm);
 	font-weight: 400;
 	color: var(--sl-color-gray-3);
-}
-.sidebar-content :is(a, summary):hover {
-	background-color: var(--fill-hover);
+	transition: color 0.12s ease;
 }
 .sidebar-content a:hover,
-.sidebar-content summary:hover .large {
+.sidebar-content a[aria-current='page'] {
+	background-color: transparent;
 	color: var(--sl-color-white);
 }
 .sidebar-content a[aria-current='page'] {
-	background-color: var(--surface);
-	box-shadow: 0 0 0 1px var(--surface-border);
-	color: var(--sl-color-white);
 	font-weight: 500;
 }
+.sidebar-content a[aria-current='page']::before {
+	content: '';
+	position: absolute;
+	inset-block: 0.375rem;
+	inset-inline-start: 0.75rem;
+	width: 3px;
+	border-radius: 1px;
+	background-color: currentColor;
+} /* Pages line up under their group without Starlight's guide line */
+.sidebar-content ul ul li {
+	margin-inline-start: 0;
+	border-inline-start: 0;
+	padding-inline-start: 0;
+}
 
-/*
- * The app's classic layout on wide screens: the header and the navigation sit on a gray background, and the page is one rounded card on it
- * Phones keep Starlight's flat layout, as the app does
- */
+/* On wide screens the sidebar sits on the page itself, without a fill or a line, at the width of the app's navigation */
 @media (min-width: 50rem) {
 	:root {
-		--shell-gap: 1rem;
-		--shell-bg: #1a1a1a;
 		--sl-sidebar-width: 16.5rem;
-	}
-	:root[data-theme='light'] {
-		--shell-bg: #f0f0f0;
-	}
-	body:has(> .page > .main-frame) {
-		background-color: var(--shell-bg);
-	}
-	.page > .header {
-		border-bottom: 0;
-		background-color: var(--shell-bg);
 	}
 	.sidebar-pane {
 		border: 0;
 		background-color: transparent;
 	}
-
-	/* The card clips the bar inside it to its corners without becoming a scroll container, which would stop the bar from sticking */
-	.main-frame {
-		flex: 1;
-		margin: var(--sl-nav-height) var(--shell-gap) var(--shell-gap);
-		border: 1px solid var(--surface-border);
-		border-radius: 1rem;
-		padding: 0;
-		background-color: var(--surface);
-		overflow: clip;
-	}
-	:root[data-has-sidebar] .main-frame {
-		margin-inline-start: var(--sl-sidebar-width);
-	}
 }
-/* Between the phone and the full layout the table of contents is a bar, which starts at the top of the card and sticks below the header */
-@media (50rem <= width < 72rem) {
-	.right-sidebar-container {
-		position: sticky;
-		top: var(--sl-nav-height);
-		z-index: var(--sl-z-index-toc);
-	}
-	mobile-starlight-toc nav {
-		position: static;
-		border-top: 0;
-	}
+/* Starlight widens the text of pages without the sidebar, which makes the lines of a blog post too long to read comfortably */
+:root[data-has-toc]:not([data-has-sidebar]) {
+	--sl-content-width: 46rem;
 }
-/* The table of contents starts level with the page title and ends where the card does */
+/*
+ * With a table of contents, the text sits in the middle of the window, between the sidebar and a right column of the same width
+ * Starlight would push the text and the table of contents together, which leaves the room on the far right empty
+ * Pages without the sidebar, like blog posts, keep an empty column in its place so their text is centered too
+ */
 @media (min-width: 72rem) {
-	:root {
-		--shell-gap: 1.5rem;
+	:root[data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - var(--sl-sidebar-width));
 	}
+	:root[data-has-toc]:not([data-has-sidebar]) .main-pane {
+		padding-inline-start: var(--sl-sidebar-width);
+	}
+	.right-sidebar-container {
+		width: var(--sl-sidebar-width);
+	}
+	/* Starlight makes the fixed sidebar as wide as the window, so anchoring it to the right edge shrinks it to the table of contents there */
 	.right-sidebar {
+		inset-inline-end: var(--layout-offset);
+		width: auto;
 		border-inline-start: 0;
-		height: calc(100vh - var(--shell-gap));
 	}
 	.right-sidebar-panel {
 		padding-top: 2.75rem;
+	}
+}
+
+/*
+ * On screens wider than 1440px the layout stops growing and stays in the middle, so the sidebar, the text and the table of contents keep close together
+ * The header's content lines up with the same edges, while its bar and the banners above it still span the window
+ */
+:root {
+	--layout-offset: 0px;
+}
+@media (min-width: 90rem) {
+	:root {
+		--layout-offset: calc((100vw - 90rem) / 2);
+	}
+	.page > .header {
+		padding-inline: calc(var(--sl-nav-pad-x) + var(--layout-offset));
+	}
+	.sidebar-pane {
+		inset-inline-start: var(--layout-offset);
+	}
+	.main-frame {
+		padding-inline: calc(var(--sl-content-inline-start) + var(--layout-offset)) var(--layout-offset);
 	}
 }
 
@@ -228,47 +238,34 @@ site-search dialog {
 	color: var(--sl-color-white);
 }
 
-/* Asides: the app's notices, a soft fill and a border in the color of the kind, with the title and the icon in its text color */
+/* Asides: a rule in the kind's color beside the text instead of a filled box, with the title and the icon in that color */
 .starlight-aside {
-	border: 1px solid var(--aside-border);
-	border-radius: var(--radius);
-	background-color: var(--aside-fill);
-	padding: 1rem 1.125rem;
+	border: 0;
+	border-inline-start: 2px solid var(--sl-color-asides-text-accent);
+	border-radius: 0;
+	background-color: transparent;
+	padding: 0.125rem 0 0.125rem 1.125rem;
 	color: var(--sl-color-gray-2);
 }
 .starlight-aside--note {
-	--aside-fill: var(--sl-color-gray-7);
-	--aside-border: var(--sl-color-hairline);
 	--sl-color-asides-text-accent: var(--sl-color-white);
 }
 .starlight-aside--tip {
-	--aside-fill: #1a2b1d;
-	--aside-border: #2c5235;
 	--sl-color-asides-text-accent: #83d494;
 }
 .starlight-aside--caution {
-	--aside-fill: #342611;
-	--aside-border: #68491a;
 	--sl-color-asides-text-accent: #f5ca7a;
 }
 .starlight-aside--danger {
-	--aside-fill: #3b1e1e;
-	--aside-border: #813939;
 	--sl-color-asides-text-accent: #ff8f8d;
 }
 :root[data-theme='light'] .starlight-aside--tip {
-	--aside-fill: #ebfaed;
-	--aside-border: #bcdfc2;
 	--sl-color-asides-text-accent: #206b38;
 }
 :root[data-theme='light'] .starlight-aside--caution {
-	--aside-fill: #fff6e4;
-	--aside-border: #eecf9c;
 	--sl-color-asides-text-accent: #864e18;
 }
 :root[data-theme='light'] .starlight-aside--danger {
-	--aside-fill: #fff1f0;
-	--aside-border: #f9c1bf;
 	--sl-color-asides-text-accent: #b32228;
 }
 .starlight-aside__title {
@@ -278,15 +275,18 @@ site-search dialog {
 	color: var(--sl-color-white);
 }
 
-/* Steps: the numbers are solid tiles in the text color, like the key elements of the diagrams */
+/* Steps: numbered in the display face like a printed list, without a guide line between them */
 .sl-steps > li::before {
-	border-radius: 0.5rem;
-	background-color: var(--sl-color-white);
-	color: var(--sl-color-black);
+	content: counter(steps-counter) '.';
+	background-color: transparent;
 	box-shadow: none;
+	color: var(--sl-color-white);
+	font-family: var(--font-display);
+	font-size: 1.125rem;
+	font-weight: 400;
 }
 .sl-steps > li::after {
-	background-color: var(--sl-color-hairline);
+	display: none;
 }
 
 /* Tables: a rounded card with a filled header row and hairlines between rows.
@@ -324,6 +324,10 @@ site-search dialog {
 .expressive-code .frame.is-terminal:not(.has-title) > .header {
 	display: none;
 }
+/* The copy button would still start below the hidden title bar, which pushes it out of one-line blocks, so it moves up to the top of the code */
+.expressive-code .frame.is-terminal:not(.has-title) .copy {
+	inset-block-start: 0.4375rem;
+}
 .expressive-code .frame.is-terminal:not(.has-title) > pre {
 	border-top-left-radius: var(--ec-brdRad);
 	border-top-right-radius: var(--ec-brdRad);
@@ -331,6 +335,10 @@ site-search dialog {
 .expressive-code .frame .header {
 	font-family: var(--font-sans);
 	font-weight: 500;
+}
+/* The copy button is a quiet icon without an outline, since browsers without hover show it on every block at once */
+.expressive-code {
+	--ec-frm-inlBtnBrdOpa: 0;
 }
 .expressive-code .copy button {
 	border-radius: 0.5rem;

@@ -104,6 +104,9 @@ export const onRequest = defineRouteMiddleware((context) => {
 		}
 	}
 
+	// Blog posts are read on their own rather than looked up next to other pages, so they leave out the docs navigation
+	if (route.id.startsWith('blog/')) route.hasSidebar = false;
+
 	// The not-found page answers every unknown address, so it must never show up in search results
 	if (route.id === '404') setTag(head, 'meta', { name: 'robots' }, 'noindex');
 });

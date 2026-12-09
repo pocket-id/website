@@ -55,7 +55,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 		margin: -0.25rem;
 		min-width: 0;
 	}
-	/* On wide screens with a sidebar, the links start where the page's card does */
+	/* On wide screens with a sidebar, the links start where the text column's space does */
 	@media (min-width: 50rem) {
 		:global(:root[data-has-sidebar]) .title-wrapper {
 			flex-shrink: 0;

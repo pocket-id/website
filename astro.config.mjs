@@ -114,8 +114,8 @@ export default defineConfig({
 				// Names the pages use for languages Shiki knows under another name
 				shiki: { langAlias: { env: 'dotenv', conf: 'nginx', cfg: 'ini', Yaml: 'yaml' } },
 				styleOverrides: {
-					borderRadius: '1rem',
-					borderColor: 'var(--sl-color-hairline)',
+					borderRadius: '0.75rem',
+					borderColor: 'transparent',
 					codeBackground: 'var(--code-bg)',
 					codeFontSize: '0.8125rem',
 					codeLineHeight: '1.65',
@@ -136,9 +136,11 @@ export default defineConfig({
 			editLink: { baseUrl: 'https://github.com/pocket-id/website/edit/main/' },
 			lastUpdated: false,
 			sidebar: [
+				// Every group starts folded except the one holding the current page, so the sidebar doesn't compete with the page
 				// The sidebar follows a reader's path: get it running, bring people in, connect apps, build on it, run it in production, look things up
 				{
 					label: 'Getting started',
+					collapsed: true,
 					items: [
 						'docs/introduction',
 						'docs/setup/installation',
@@ -149,6 +151,7 @@ export default defineConfig({
 				},
 				{
 					label: 'People',
+					collapsed: true,
 					items: [
 						'docs/setup/user-management',
 						'docs/guides/sign-in-methods',
@@ -158,6 +161,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Apps',
+					collapsed: true,
 					items: [
 						// The guides for each app are reached from the overview and the header, since listing about a hundred of them would bury the rest of the sidebar
 						{ label: 'Client examples', link: '/docs/client-examples' },
@@ -172,6 +176,7 @@ export default defineConfig({
 				},
 				{
 					label: 'APIs and automation',
+					collapsed: true,
 					items: [
 						'docs/guides/apis',
 						'docs/api',
@@ -181,10 +186,12 @@ export default defineConfig({
 				},
 				{
 					label: 'Make it yours',
+					collapsed: true,
 					items: ['docs/configuration/appearance', 'docs/configuration/features']
 				},
 				{
 					label: 'Self-hosting',
+					collapsed: true,
 					items: [
 						'docs/setup/upgrade-to-v3',
 						'docs/setup/upgrading',
@@ -197,10 +204,12 @@ export default defineConfig({
 				},
 				{
 					label: 'Troubleshooting',
+					collapsed: true,
 					items: ['docs/troubleshooting/common-issues', 'docs/troubleshooting/account-recovery']
 				},
 				{
 					label: 'Reference',
+					collapsed: true,
 					items: [
 						'docs/configuration/environment-variables',
 						'docs/reference/cli',
@@ -210,6 +219,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Helping out',
+					collapsed: true,
 					items: [
 						'docs/helping-out/contributing',
 						'docs/helping-out/development',
@@ -220,6 +230,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Community',
+					collapsed: true,
 					items: [
 						{ label: 'Demo', link: 'https://demo.pocket-id.org', attrs: { target: '_blank' } },
 						{ label: 'Discord', link: 'https://discord.gg/8wudU9KaxM', attrs: { target: '_blank' } }
