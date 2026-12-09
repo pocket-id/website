@@ -1,29 +1,52 @@
 ---
-// Starlight's social links with the current release in front, linking to its release notes
+// Starlight's social links with a preview label in front, since these docs describe a Pocket ID version that isn't released yet
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
-import { latestVersion } from '../../lib/release';
-
-const version = await latestVersion();
 ---
 
-{
-	version && (
-		<a class="release" href={`https://github.com/pocket-id/pocket-id/releases/tag/v${version}`} title="Latest release">
-			v{version}
-		</a>
-	)
-}
+<span class="preview-label" tabindex="0">
+	Preview
+	<span class="tooltip">These docs are a preview of an unreleased version of Pocket ID.</span>
+</span>
 <Default />
 
 <style>
-	.release {
+	.preview-label {
+		position: relative;
 		margin-inline-end: 0.5rem;
 		color: var(--sl-color-gray-3);
 		font-size: var(--sl-text-xs);
-		text-decoration: none;
-		font-variant-numeric: tabular-nums;
+		cursor: default;
 	}
-	.release:hover {
+	.preview-label:hover,
+	.preview-label:focus-visible {
 		color: var(--sl-color-white);
+	}
+
+	/* The tooltip opens below the label on hover and on keyboard focus, in the inverted colors of the theme */
+	/* It lines up with the label's right edge, since the label sits near the right edge of the window */
+	.tooltip {
+		position: absolute;
+		top: calc(100% + 0.625rem);
+		right: 0;
+		z-index: 1;
+		width: max-content;
+		max-width: 16rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.625rem;
+		background-color: var(--sl-color-white);
+		color: var(--sl-color-black);
+		font-size: var(--sl-text-xs);
+		line-height: 1.4;
+		pointer-events: none;
+		opacity: 0;
+		translate: 0 -0.25rem;
+		transition:
+			opacity 0.15s ease,
+			translate 0.15s ease;
+	}
+	.preview-label:hover .tooltip,
+	.preview-label:focus-visible .tooltip {
+		opacity: 1;
+		translate: 0;
 	}
 </style>

@@ -1,20 +1,13 @@
 ---
-// The strips at the very top of the page: a notice on preview deployments, which document versions that aren't released yet, and a dismissable pointer to the v3 upgrade guide
-// The docs header places them inside its fixed bar, the home page above its header
+// The strip at the very top of the page: a dismissable pointer to the v3 upgrade guide
+// The docs header places it inside its fixed bar, the home page above its header
 import X from '@lucide/astro/icons/x';
 
 const path = Astro.url.pathname;
 const upgradeGuide = '/docs/setup/upgrade-to-v3';
-const latestDocs = `https://pocket-id.org${path}`;
 ---
 
 <div class="top-banners" data-pagefind-ignore>
-	<div class="top-banner preview" data-preview-banner hidden>
-		<p>
-			<span class="long">This documentation is for an unreleased version of Pocket ID. See the <a href={latestDocs}>docs for the latest release</a>.</span>
-			<span class="short">Unreleased version. See the <a href={latestDocs}>latest docs</a>.</span>
-		</p>
-	</div>
 	{
 		path.replace(/\.html$/, '') !== upgradeGuide && (
 			<div class="top-banner upgrade" data-upgrade-banner>
@@ -30,17 +23,8 @@ const latestDocs = `https://pocket-id.org${path}`;
 	}
 	<script is:inline>
 		(() => {
-			// Production and local development need no preview notice, every other host is a preview deployment, where the notice is the only strip
-			const host = location.hostname;
-			const preview = host !== 'pocket-id.org' && host !== 'localhost' && host !== '127.0.0.1';
-			const upgrade = document.querySelector('[data-upgrade-banner]');
-			if (preview) {
-				document.querySelector('[data-preview-banner]').hidden = false;
-				if (upgrade) upgrade.hidden = true;
-				return;
-			}
-
 			// Hide the upgrade banner before it paints once the reader has dismissed it, and remember a dismissal for later visits
+			const upgrade = document.querySelector('[data-upgrade-banner]');
 			const key = 'upgrade-banner-v3-dismissed';
 			if (!upgrade) return;
 			try {
@@ -74,10 +58,6 @@ const latestDocs = `https://pocket-id.org${path}`;
 	}
 	.top-banner[hidden] {
 		display: none;
-	}
-	.preview {
-		border-bottom-color: color-mix(in oklch, #3b82f6, transparent 50%);
-		background-color: color-mix(in oklch, #3b82f6, transparent 88%);
 	}
 	/* A soft wash of blue, pink and cyan, dimmed in the dark theme so it stays a tint on the dark page */
 	.upgrade {

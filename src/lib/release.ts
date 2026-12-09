@@ -1,19 +1,5 @@
-// The current Pocket ID release, fetched once per build, and the project's public numbers, fetched whenever the stats island renders
-// The site rebuilds whenever a release lands in the changelog, so build time is fresh enough for the version, and a failed fetch only hides the value
+// The project's public numbers, fetched whenever the stats island renders, where a failed fetch only hides the value
 import { GITHUB_TOKEN } from 'astro:env/server';
-
-let version: Promise<string | undefined> | undefined;
-
-// Read from the latest GitHub release because main can hold an unreleased major version while patches ship from a maintenance branch
-export function latestVersion() {
-	version ??= fetch('https://api.github.com/repos/pocket-id/pocket-id/releases/latest', {
-		headers: githubHeaders
-	})
-		.then((res) => (res.ok ? res.json() : undefined))
-		.then((release) => release?.tag_name?.replace(/^v/, '') || undefined)
-		.catch(() => undefined);
-	return version;
-}
 
 export type Stats = {
 	instances?: number;

@@ -103,7 +103,7 @@ export default defineConfig({
 			components: {
 				// Puts the main sections next to the title and search on the right
 				Header: './src/components/overrides/Header.astro',
-				// Adds the current release next to the social links
+				// Adds a preview label next to the social links
 				SocialIcons: './src/components/overrides/SocialIcons.astro',
 				// Shows the title in the brand's display face and the description below it
 				PageTitle: './src/components/overrides/PageTitle.astro',
