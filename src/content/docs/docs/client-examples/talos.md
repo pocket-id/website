@@ -68,7 +68,7 @@ kubectl oidc-login setup \
 --oidc-issuer-url=https://id.example.com \
 --oidc-client-id=<client-id> \
 --oidc-client-secret=<client-secret> \
---oidc-extra-scope=groups,email,name,sub,email_verified
+--oidc-extra-scope=groups,email,offline_access
 ```
 
 Make sure that your email is verified, as [Kubernetes requires this](https://github.com/kubernetes/kubernetes/blob/77bd3f89fbc389d5dfebbed880e08a1e4949312c/staging/src/k8s.io/apiserver/plugin/pkg/authenticator/token/oidc/oidc.go#L833-L847) when working with OIDC.
@@ -99,13 +99,15 @@ Create a new user in your `~/.kube/config` file:
       args:
         - oidc-login
         - get-token
-        - --oidc-issuer-url=<pocket ID url>
-        - --oidc-client-id=<pocket ID url>
-        - --oidc-client-secret=<pocket ID url>
+        - --oidc-issuer-url=https://id.example.com
+        - --oidc-client-id=<client-id>
+        - --oidc-client-secret=<client-secret>
         - --oidc-extra-scope=groups
         - --oidc-extra-scope=email
-        - --oidc-extra-scope=name
+        - --oidc-extra-scope=offline_access
 ```
+
+The `offline_access` scope keeps kubectl signed in after your Pocket ID session ends, because kubelogin renews its token with a refresh token.
 
 Then update your current context to use this user:
 

@@ -108,7 +108,7 @@ directives:
 ## Create the desktop and mobile clients
 
 The client IDs and secrets are hardcoded in the ownCloud desktop and mobile clients.
-You can find these values in the [ownCloud documentation](https://doc.owncloud.com/server/10.15/admin_manual/configuration/user/oidc/oidc.html#client-ids-secrets-and-redirect-uris).
+You can find these values in the [ownCloud documentation](https://doc.owncloud.com/ocis/9.0/developer/apis/http/authorization.html).
 
 Pocket ID doesn't support hardcoded client secrets.
 Because ownCloud implements the optional PKCE extension, you can create the desktop and mobile clients as public clients instead.

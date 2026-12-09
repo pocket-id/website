@@ -44,4 +44,4 @@ To control **admin** access to Planka using Pocket ID groups:
 
 ## Additional information
 
-See the [Planka OIDC documentation](https://docs.planka.cloud/docs/configuration/oidc) for more information.
+See the [Planka environment variables](https://docs.planka.cloud/docs/configuration/environment-variables) for all OIDC options.
