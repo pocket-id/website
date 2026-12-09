@@ -30,6 +30,12 @@ const upgradeGuide = '/docs/setup/upgrade-to-v3';
 			try {
 				if (localStorage.getItem(key)) upgrade.hidden = true;
 			} catch {}
+
+			// Layouts make room for the strip's rendered height, so a strip that an ad blocker hides leaves no gap
+			new ResizeObserver(() => {
+				document.documentElement.style.setProperty('--banner-height', `${upgrade.offsetHeight}px`);
+			}).observe(upgrade);
+
 			upgrade.querySelector('[data-upgrade-banner-dismiss]').addEventListener('click', () => {
 				upgrade.hidden = true;
 				try {
@@ -41,10 +47,6 @@ const upgradeGuide = '/docs/setup/upgrade-to-v3';
 </div>
 
 <style>
-	/* Layouts read the strip's height from the root while one shows, so they can make room for it */
-	:global(:root:has(.top-banner:not([hidden]))) {
-		--banner-height: 2.25rem;
-	}
 	.top-banner {
 		position: relative;
 		display: flex;

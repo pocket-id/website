@@ -121,14 +121,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 		inset-inline: 0;
 		top: 0;
 	}
-	:global(:root:has(.top-banner:not([hidden]))) {
-		--sl-nav-height: calc(4rem + var(--banner-height));
-	}
-	:global(:root:has(.top-banner:not([hidden])) .page > .header) {
-		padding-top: calc(var(--banner-height) + var(--sl-nav-pad-y));
+	:global(.page > .header) {
+		padding-top: calc(var(--banner-height, 0px) + var(--sl-nav-pad-y));
 	}
 	/* The menu button centers itself on the whole header, so it's moved back to the middle of the bar */
-	:global(:root:has(.top-banner:not([hidden])) .sl-menu-button) {
-		top: calc(var(--banner-height) + (4rem - var(--sl-menu-button-size)) / 2);
+	:global(.sl-menu-button) {
+		top: calc(var(--banner-height, 0px) + (4rem - var(--sl-menu-button-size)) / 2);
 	}
 </style>

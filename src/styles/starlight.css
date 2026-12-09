@@ -10,7 +10,7 @@
 	/* A see-through chip, so inline code keeps its edge on the page, in a table header and in an aside alike */
 	--sl-color-bg-inline-code: color-mix(in srgb, var(--sl-color-white) 9%, transparent);
 	--sl-content-width: 46rem;
-	--sl-nav-height: 4rem;
+	--sl-nav-height: calc(4rem + var(--banner-height, 0px));
 	--radius: 1rem;
 }
 
