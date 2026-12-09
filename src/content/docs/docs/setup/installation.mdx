@@ -1,7 +1,7 @@
 ---
 title: Install Pocket ID
 description: Get Pocket ID v3 running with Docker Compose, as a single binary or on Kubernetes.
-seoTitle: Install Pocket ID with Docker Compose, a binary or Helm
+seoTitle: Install Pocket ID with Docker Compose, a binary, Helm or Podman
 ---
 
 import {
@@ -229,6 +229,80 @@ Pocket ID stops right away when something's wrong, and Docker keeps restarting i
 | `bind: address already in use`                                            | Something else already uses port `1411`. With Docker, change the left side of `1411:1411` in the compose file. With the binary, set `PORT`. |
 
 More fixes are on [common issues](/docs/troubleshooting/common-issues).
+
+## Community installation methods
+
+:::caution
+The community maintains these, not the Pocket ID team, so they may lag behind releases.
+:::
+
+### Podman Quadlet
+
+For rootless Podman, save this as `~/.config/containers/systemd/pocket-id.container`.
+For rootful Podman, save it in `/etc/containers/systemd/` and change `WantedBy` to `multi-user.target`.
+
+```ini title="pocket-id.container"
+[Container]
+Image=ghcr.io/pocket-id/pocket-id:v3
+PublishPort=1411:1411
+Volume=pocket-id-data:/app/data:Z
+Volume=pocket-id-cache:/app/cache:Z
+
+# Optional: updates the image automatically, needs podman-auto-update.timer
+AutoUpdate=registry
+
+HealthCmd=CMD /app/pocket-id healthcheck
+HealthInterval=1m30s
+HealthTimeout=5s
+HealthRetries=2
+HealthStartPeriod=10s
+
+Environment=APP_URL=https://id.example.com
+# Generate it with: openssl rand -base64 32
+Environment=ENCRYPTION_KEY=paste-the-generated-key-here
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+```
+
+### Proxmox
+
+Run the [community helper script](https://community-scripts.github.io/ProxmoxVE/scripts?id=pocketid) as root in the Proxmox shell:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/pocketid.sh)"
+```
+
+The script installs Pocket ID as a service in `/opt/pocket-id`, with its configuration in `/opt/pocket-id/.env`.
+
+### Other platforms
+
+- **Unraid:** install Pocket ID from the Community Apps store.
+- **NixOS:** enable the module with `services.pocket-id.enable = true;`, and see its [options](https://search.nixos.org/options?channel=unstable&query=pocket-id).
+- **Homebrew:** `brew install pocket-id`
+
+## Build from source
+
+Building from source needs [Go](https://go.dev/doc/install) 1.27 or newer, [Node.js](https://nodejs.org) 24 or newer with [pnpm](https://pnpm.io), and Git:
+
+```bash
+git clone https://github.com/pocket-id/pocket-id
+cd pocket-id
+git checkout "$(git describe --tags "$(git rev-list --tags --max-count=1)")"
+
+# The frontend builds into the backend, which embeds it into the binary
+pnpm install
+pnpm --filter pocket-id-frontend build
+
+# Stamp the release version, which the build otherwise takes from the commit
+cd backend
+go build -ldflags "-X github.com/pocket-id/pocket-id/backend/internal/version.Current=$(cat ../.version)" -o ../pocket-id ./cmd
+```
+
+Then create a `.env` file in the folder you'll start Pocket ID from, and start it like in the binary steps above.
 
 ## Next
 
