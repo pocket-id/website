@@ -180,6 +180,7 @@ export default defineConfig({
 					items: [
 						'docs/guides/apis',
 						'docs/api',
+						'docs/guides/terraform',
 						'docs/guides/mcp',
 						{ label: 'API endpoints', link: '/docs/api/endpoints' }
 					]

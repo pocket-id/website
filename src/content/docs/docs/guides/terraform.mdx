@@ -1,0 +1,92 @@
+---
+title: Terraform
+description: Keep your users, groups, clients and settings in code, and let Terraform or OpenTofu apply them.
+seoTitle: Manage Pocket ID as code with Terraform or OpenTofu
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Instead of clicking through the admin UI, you can describe Pocket ID in files, keep them in Git and apply every change with a plan you can review first.
+The official [Pocket ID provider](https://registry.terraform.io/providers/pocket-id/pocketid/latest/docs) works with Terraform 1.5 or OpenTofu 1.6 and later.
+
+## Set it up
+
+<Steps>
+
+1. [Create an API key](/docs/api#create-an-api-key) with the permissions your configuration needs.
+2. Add the provider to your configuration:
+
+   ```hcl
+   terraform {
+     required_providers {
+       pocketid = {
+         source = "pocket-id/pocketid"
+       }
+     }
+   }
+
+   provider "pocketid" {
+     base_url  = "https://id.example.com"
+     api_token = var.pocketid_api_token
+   }
+   ```
+
+   You can leave both out and set `POCKETID_BASE_URL` and `POCKETID_API_TOKEN` instead.
+3. Run `terraform init`, or `tofu init`.
+
+</Steps>
+
+A fresh instance has no account yet to create a key with.
+Set [`STATIC_API_KEY`](/docs/api#provision-with-static_api_key) and give that to the provider instead.
+
+## An example
+
+This adds Jason to a Family group and connects [Immich](/docs/client-examples/immich), but only for that group:
+
+```hcl
+resource "pocketid_group" "family" {
+  name          = "family"
+  friendly_name = "Family"
+}
+
+resource "pocketid_user" "jason" {
+  username   = "jason"
+  email      = "jason@example.com"
+  first_name = "Jason"
+  last_name  = "Duval"
+  groups     = [pocketid_group.family.id]
+}
+
+resource "pocketid_client" "immich" {
+  name = "Immich"
+  callback_urls = [
+    "https://immich.example.com/auth/login",
+    "https://immich.example.com/user-settings",
+    "app.immich:///oauth-callback",
+  ]
+  allowed_user_groups = [pocketid_group.family.id]
+}
+
+output "immich_client_id" {
+  value = pocketid_client.immich.id
+}
+
+output "immich_client_secret" {
+  value     = pocketid_client.immich.client_secret
+  sensitive = true
+}
+```
+
+Terraform can't add a passkey, so Jason adds one in Pocket ID, for example with a login code from `pocketid_one_time_access_token`.
+Client secrets and login codes end up in your Terraform state, so keep the state private.
+
+The [provider documentation](https://registry.terraform.io/providers/pocket-id/pocketid/latest/docs) lists every resource, including the application configuration, LDAP sync and SCIM.
+
+## Moving from trozz/pocketid
+
+The provider used to be published as `trozz/pocketid`.
+Change the `source` to `pocket-id/pocketid` and move your state over:
+
+```bash
+terraform state replace-provider trozz/pocketid pocket-id/pocketid
+```
