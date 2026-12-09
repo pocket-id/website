@@ -4,7 +4,7 @@ description: The errors people run into most, what causes each one and how to fi
 seoTitle: Pocket ID troubleshooting – common errors and how to fix them
 ---
 
-import Screenshot from '../../../../components/Screenshot.astro';
+import Screenshot from "../../../../components/Screenshot.astro";
 
 Search this page for the message you're seeing.
 Messages in `code` come from the server log, the others show up in the browser.
@@ -43,11 +43,6 @@ Any random string of 16 bytes or more works, like the output of `openssl rand -b
 Use the bare address with its scheme, like `https://id.example.com`.
 Pocket ID can't run under a path, so give it its own subdomain.
 
-### `DB_CONNECTION_STRING must be the folder of the SQLite databases instead of a database file`
-
-A connection string from v2 still points at the SQLite file itself.
-Point it at the folder, or drop the variable if the database sits in the default data folder, see [Upgrade to v3](/docs/setup/upgrade-to-v3).
-
 ### `the SQLite database folder … isn't writable by user 65532:65532`
 
 The v3 image runs as user `65532:65532` and no longer changes the owner of mounted folders, so a bind mount like `./data:/app/data` keeps its owner from the host.
@@ -62,26 +57,20 @@ Another Pocket ID uses the same database, or the last one crashed less than 90 s
 Stop the other instance, or after a crash, give it 90 seconds.
 Don't set `HA_ENABLED` for this.
 
-### Pocket ID is starting
-
-Pocket ID isn't ready yet, for example during a database migration after an update.
-Wait a moment and reload.
-
 ### A critical error occurred
 
 The page couldn't load its configuration from the server.
 The browser console has the reason and a request ID to look up in the server log.
 
+### Pocket ID only works over HTTPS or on localhost
+
+Pocket ID is open over plain `http://`, and browsers turn passkeys and sign-in cookies off there.
+Put Pocket ID [behind HTTPS](/docs/setup/reverse-proxy) and set `APP_URL` to the `https://` address.
+
 ## Passkeys
 
 Passkeys are tied to `APP_URL`, so the address in the browser has to match it exactly: same scheme, same host, same port.
 Most of the errors below come down to that one rule.
-
-### An unknown error occurred
-
-Pocket ID is open over plain `http://` on something other than `localhost`, and browsers turn passkeys off outside HTTPS.
-
-Put Pocket ID [behind HTTPS](/docs/setup/reverse-proxy) and set `APP_URL` to the `https://` address.
 
 ### Passkeys can’t be used on the configured domain
 
@@ -97,7 +86,7 @@ After a domain change, everyone has to add a new passkey.
 
 ### We couldn't verify your passkey
 
-Or, when adding a passkey, *We couldn't process the response from your passkey*.
+Or, when adding a passkey, _We couldn't process the response from your passkey_.
 If the log shows `Error validating origin`, the hostname matches but the scheme or port doesn't, like `https://id.example.com:8443` while `APP_URL` has no port.
 
 Put the port in `APP_URL`, or serve Pocket ID on port 443 through your reverse proxy.
@@ -111,17 +100,12 @@ Set a FIDO2 PIN on the key, or set **User verification** to **Preferred** under 
 
 ### The passkey prompt was canceled or timed out
 
-Or *The passkey prompt was closed before you finished.*
+Or _The passkey prompt was closed before you finished._
 The prompt was closed, the authenticator didn't answer, or this device has no passkey for this site.
 
 Try again.
 If one password manager keeps failing, try it on a passkey test site like webauthn.io.
 When it fails there too, the problem isn't Pocket ID.
-
-### Your passkey request has expired
-
-The passkey prompt was open for more than 60 seconds.
-Try again.
 
 ### Synced passkeys are not allowed by your administrator
 
@@ -148,7 +132,10 @@ New clients start with no allowed groups, so nobody gets in until you choose.
 
 On the client's **Access** tab, under **Who can sign in**, pick **All users**, or **Selected groups** and tick the person's group.
 
-<Screenshot name="client-allowed-groups" alt="The Who can sign in card on a client's Access tab, with Selected groups chosen and Admins and Family ticked" />
+<Screenshot
+  name="client-allowed-groups"
+  alt="The Who can sign in card on a client's Access tab, with Selected groups chosen and Admins and Family ticked"
+/>
 
 ### The redirect_uri '…' is not registered for this client.
 
@@ -162,18 +149,6 @@ Patterns are in [Callback URLs](/docs/advanced/callback-url-wildcards).
 
 The client ID in the app is wrong.
 Copy it again from the client in Pocket ID.
-
-### This app has been disabled by an administrator
-
-Someone disabled the client.
-Open it and click **Enable client**.
-
-### OIDC interaction not found or expired
-
-Or *This sign-in link is incomplete. Start again from the app.*
-The sign-in started more than an hour ago, or the page came from a bookmark or the browser history.
-
-Start again from the app.
 
 ### This client requires PKCE, but the 'code_challenge' parameter is missing.
 
@@ -216,40 +191,14 @@ Pocket ID couldn't reach the mail server or sign in to it, and the log has the r
 Most often the **Encryption** doesn't match the port: **None** goes with 25, **StartTLS** with 587 and **TLS** with 465.
 After that, check the host and the credentials in [Email](/docs/configuration/email).
 
-### Emails are turned off
-
-That's the default.
-Set up the mail server under **Administration → Configuration → Email** and click **Enable emails…**.
-
 ### Check your email, but nothing arrives
 
 The page says this whether or not sending worked, and whether or not the address belongs to an account.
 
 Look for `Failed to send one-time access token email` in the log, and check that the address is the one on the account.
-A person who turned off **Login codes by email** gets an email saying so instead of a code.
-
-### That code didn’t work
-
-The code expired or was already used.
-Codes people email themselves last 15 minutes and only work in the browser that asked for them.
-Ask for a new code in the same browser.
+Someone whose login codes are off gets an email saying so instead of a code, and an admin gets nothing unless **Include admins** is on.
 
 ## Sessions and IP addresses
-
-### Signed in, then straight back on the sign-in page
-
-Pocket ID is open over plain `http://` on something other than `localhost`.
-Its cookies are always secure-only, so the browser throws them away.
-
-Serve Pocket ID [over HTTPS](/docs/setup/reverse-proxy).
-
-### You’ve been signed out
-
-The session ended.
-It lasts the **Session duration** from sign-in, one day by default, set under **Administration → Configuration → Sign-in**.
-Without **Stay signed in**, it also ends after 20 minutes of doing nothing, or when the browser closes.
-
-Sign in again in the dialog, and you're back where you were.
 
 ### Every audit log entry shows the same IP and “Internal Network”
 

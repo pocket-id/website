@@ -241,7 +241,8 @@ Without the variable and with `UI_CONFIG_DISABLED=true`, only features already i
 | `WEBAUTHN_ALLOW_SYNCED_PASSKEYS`                   | `true`     | **Allow synced passkeys**                                                                                                 |
 | `WEBAUTHN_AUTHENTICATOR_ATTACHMENT`                | `any`      | **Allowed authenticator type**: `any`, `platform` (**Device passkeys only**) or `cross-platform` (**Security keys only**) |
 | `WEBAUTHN_ATTESTATION`                             | `none`     | **Authenticator verification**: `none`, `verified`, `l1`, `l2` or `l3`                                                    |
-| `EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED` | `false`    | **Login codes requested by people**; needs emails on                                                                      |
+| `EMAIL_LOGIN_CODES`                                | `disabled` | **Login codes by email**: `disabled`, `enabled` or `optIn`; needs emails on                                               |
+| `EMAIL_LOGIN_CODES_FOR_ADMINS`                     | `false`    | **Include admins**                                                                                                        |
 | `DEVICE_LOGIN_ENABLED`                             | `true`     | **Sign-in with another device**                                                                                           |
 
 ### Email

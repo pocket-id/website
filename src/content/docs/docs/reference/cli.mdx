@@ -17,7 +17,7 @@ With one, it does a single job and exits.
 | [`one-time-access-token`](#one-time-access-token) | Prints a one-time sign-in link for a user | Yes |
 | [`export`](#export) | Writes all data into one ZIP file | Yes |
 | [`import`](#import) | Replaces all data with the content of an export | Stop it first |
-| [`key-rotate`](#key-rotate) | Replaces the key that signs tokens | Stop it first |
+| [`key-rotate`](#key-rotate) | Replaces the keys that sign tokens | Stop it first |
 | [`encryption-key-rotate`](#encryption-key-rotate) | Re-encrypts the secrets under a new `ENCRYPTION_KEY` | Stop it first |
 
 ## Run a command
@@ -181,20 +181,23 @@ The prompt reads from stdin as well, so pass `--yes` together with `--path -`.
 
 ## key-rotate
 
-Generates a new key for signing tokens and throws the old one away.
-Every token signed with the old key stops working, and apps that hold on to the old key may need a restart.
+Generates new keys for signing tokens.
+Tokens signed with the old keys keep working until the next rotation, unless you pass `--discard-old-keys`.
 
 | Flag | Default | What it does |
 | --- | --- | --- |
-| `-a`, `--alg` | `RS256` | `RS256`, `RS384`, `RS512`, `ES256`, `ES384`, `ES512` or `EdDSA` |
+| `-a`, `--alg` | `RS256` | The algorithm of the default key: `RS256`, `RS384`, `RS512`, `PS256`, `ES256`, `ES384`, `ES512`, `EdDSA`, `ML-DSA-65` or `ML-DSA-87` |
 | `-c`, `--crv` | none | The curve for `EdDSA`, which must be `Ed25519` |
-| `--session-key` | off | Rotates the key of the known-browser cookie instead, can't be combined with `--alg` or `--crv` |
+| `--discard-old-keys` | off | Throws the old keys away, so every token signed before stops working right away, for example after a key leaked |
+| `--session-key` | off | Rotates the key of the known-browser cookie instead, can't be combined with `--alg`, `--crv` or `--discard-old-keys` |
 | `-y`, `--yes` | off | Skips the confirmation prompt |
 | `--forcefully-acquire-lock` | off | Shuts running instances down instead of refusing, see [below](#stop-pocket-id-or-force-it) |
 
 ```bash
 pocket-id key-rotate --alg ES256
 ```
+
+A new `--alg` also stops tokens signed with the old default key from working in apps that check them themselves.
 
 `--session-key` is the gentler one: sessions and tokens keep working, but every browser counts as new, so people get a new sign-in notification next time.
 

@@ -54,8 +54,8 @@ Creating an account doesn't send anything either, so nobody gets a welcome email
 
 | Email                 | Sent when                                                                                                                                                       | Who can switch it off                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Login code            | Someone asks for one with **Email me a login code** on the sign-in page                                                                                         | You, with **Login codes requested by people** on the **Sign-in** tab, or the person, with **Login codes by email** |
-| "Login codes are off" | Someone asks for a code, but the person turned **Login codes by email** off                                                                                     | You, with **Login codes requested by people**                                                                      |
+| Login code            | Someone asks for one with **Email me a login code** on the sign-in page                                                                                         | You, on the **Sign-in** tab, or the person, under **My account → Preferences**                                     |
+| "Login codes are off" | Someone asks for a code, but login codes are off for that person                                                                                                | You, by setting **Login codes by email** to **Off** on the **Sign-in** tab                                         |
 | Login code from you   | You click **Login code…** on a user, then **Send by email**                                                                                                     | Nobody, you send it by hand                                                                                        |
 | Signup link           | You create a [signup token](/docs/setup/user-management#signup-links) and fill in its **Email** field                                                           | Nobody, you send it by hand                                                                                        |
 | New sign-in           | Someone signs in to the account                                                                                                                                 | The person, with **Sign-in notifications**                                                                         |
@@ -71,8 +71,8 @@ Sign-in and API key emails are each person's call, under **My account → Prefer
 | --------------------------- | ------------------------------------------------------ | ------------------------ |
 | **Sign-in notifications**   | **Never**, **Every sign-in**, **Unrecognized browser** | **Unrecognized browser** |
 | **API key expiry warnings** | On or off                                              | On                       |
-| **Login codes by email**    | On or off                                              | On                       |
+| **Login codes by email**    | On or off                                              | On, or off with **Opt-in** |
 
-A row only shows up for someone with an email address, and only while the switch behind it is on: emails for the first two, **Login codes requested by people** for the last.
+A row only shows up for someone with an email address, and only while the switch behind it is on: emails for the first two, **Login codes by email** on the **Sign-in** tab for the last.
 The API key row also waits until the person has an API key.
 You can't change these for someone else.

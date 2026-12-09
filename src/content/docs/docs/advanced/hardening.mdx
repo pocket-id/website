@@ -157,11 +157,11 @@ Both commands need every Pocket ID instance stopped.
 
 ```bash
 docker compose stop pocket-id
-docker compose run --rm pocket-id /app/pocket-id key-rotate
+docker compose run --rm pocket-id /app/pocket-id key-rotate --discard-old-keys
 docker compose start pocket-id
 ```
 
-Tokens signed with the old key stop working, so restart apps that cache Pocket ID's keys.
+Tokens signed with the old keys stop working right away, so restart apps that cache Pocket ID's keys.
 
 ### The encryption key
 

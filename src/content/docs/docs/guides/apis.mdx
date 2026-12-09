@@ -180,6 +180,8 @@ Accept it only when all five checks pass:
 
 `sub` tells you who's calling: the person's user ID, or `client-` plus the client ID for a token the app got for itself.
 
+If your JWT library needs a specific algorithm, pick it under **Signing algorithm** on the API's **General** tab.
+
 Don't use Pocket ID's introspection endpoint for this.
 It only tells a client about its *own* tokens, so a token issued to the Orders App looks inactive to any other client.
 

@@ -20,7 +20,8 @@ The rest lives on the client's page under **Administration → Clients**.
 | [Pick between public and confidential](#public-clients-and-pkce) | **General → Application** and **Security** |
 | [Skip the consent screen](#skip-the-consent-screen) | **General → Advanced → Authorization** |
 | [Turn off device code sign-in](#turn-off-device-code-sign-in) | **General → Advanced → Authorization** |
-| [Change token lifetimes](#change-token-lifetimes) | **General → Advanced → Token lifetimes** |
+| [Change token lifetimes](#change-token-lifetimes) | **General → Advanced → Tokens** |
+| [Pick a signing algorithm](#pick-a-signing-algorithm) | **General → Advanced → Tokens** |
 | [Shut an app off for a while](#disable-a-client) | **More actions → Disable client…** |
 
 Changes on the **General** tab only apply once you click **Save** in the bar at the bottom.
@@ -145,6 +146,12 @@ Refresh tokens also end when the person's Pocket ID session ends, unless the app
 Phone apps, sync clients and TVs should ask for it.
 More in [Scopes and claims](/docs/guides/scopes-and-claims).
 :::
+
+## Pick a signing algorithm
+
+**Signing algorithm** signs the app's ID tokens, and **Default** works with almost every app.
+Change it only when the app asks for a specific algorithm, and pick one the app supports.
+**ML-DSA-65** and **ML-DSA-87** are quantum-safe, but only recent libraries can verify them.
 
 ## Disable a client
 

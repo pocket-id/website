@@ -69,9 +69,9 @@ We recommend Docker Compose.
    docker compose up -d
    ```
 
-5. Open `http://localhost:1411` in your browser, or port `1411` on your server's address.
+5. Open `http://localhost:1411` in a browser on the same machine.
    You should see **Set up Pocket ID**.
-   Hold off on creating the account until Pocket ID runs on its HTTPS address, because your passkey only works there.
+   From another computer, Pocket ID only opens on its HTTPS address, which the [reverse proxy](/docs/setup/reverse-proxy) gives it.
 
 </Steps>
 
@@ -107,9 +107,10 @@ Every release ships one binary per platform, and nothing else needs to be instal
    ./pocket-id_linux_amd64
    ```
 
-5. Open `http://localhost:1411` in your browser, or port `1411` on your server's address.
+5. Open `http://localhost:1411` in a browser on the same machine.
    You should see **Set up Pocket ID**.
-   Hold off on creating the account until Pocket ID runs on its HTTPS address, because your passkey only works there.
+   From another computer, Pocket ID only opens on its HTTPS address, which the [reverse proxy](/docs/setup/reverse-proxy) gives it.
+   Hold off on creating the account until then, because your passkey only works there.
 
 </Steps>
 

@@ -216,6 +216,7 @@ The [Docker Compose steps](#upgrade) already cover these.
   Leave them in for the first start, which carries your choice over, then remove them.
 - Remove `EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED`.
   Admins can always send login codes once emails are on.
+- Replace `EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED=true` with `EMAIL_LOGIN_CODES=enabled`.
 
 </SetupChange>
 
@@ -223,6 +224,8 @@ The [Docker Compose steps](#upgrade) already cover these.
 
 Sending email has its own switch, `SMTP_ENABLED`.
 The upgrade turns it on if SMTP was set up, but with `UI_CONFIG_DISABLED=true` you add `SMTP_ENABLED=true` yourself.
+
+Admins no longer get login codes by email, unless you turn on **Include admins** under **Administration → Configuration → Sign-in**.
 
 </SetupChange>
 

@@ -38,7 +38,7 @@ Which rows show up depends on the [admin settings](#admin-settings).
 | ------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **Use another device**    | Approve the sign-in on a phone or computer that has the passkey | **Sign-in with another device** is on, which it is by default        |
 | **Enter a login code**    | Type a one-time code from an admin or from an email             | Always                                                               |
-| **Email me a login code** | Get a 6-character code by email                                 | **Login codes requested by people** is on, which it isn't by default |
+| **Email me a login code** | Get a 6-character code by email                                 | **Login codes by email** is turned on, which it isn't by default     |
 
 ### Use another device
 
@@ -86,7 +86,8 @@ A link with a code in it fills the code in, and you still select **Sign in** to 
 That way a mail scanner that opens every link can't use up the code.
 Someone without a passkey lands on **Add a passkey** right after.
 
-People can turn emailed codes off for themselves with **Login codes by email** under **My account → Preferences**.
+People can turn emailed codes on or off for themselves with **Login codes by email** under **My account → Preferences**.
+They start on, or off with **Opt-in**.
 For someone who's locked out, [Lost passkey](/docs/troubleshooting/account-recovery) walks through the admin side.
 
 ## Stay signed in?
@@ -150,7 +151,8 @@ Everything lives under **Administration → Configuration → Sign-in**.
 | **Allowed authenticator type**      | **Any passkey**  | **Device passkeys only** or **Security keys only**, checked when a passkey is added                                                                    |
 | **Authenticator verification**      | **Not required** | Whether new passkeys have to prove which device they're on, see below                                                                                  |
 | **Sign-in with another device**     | On               | Whether **Use another device** is offered                                                                                                              |
-| **Login codes requested by people** | Off              | Whether **Email me a login code** is offered. Needs [emails](/docs/configuration/email) to be on.                                                      |
+| **Login codes by email**            | **Off**          | Whether **Email me a login code** is offered, with **On** or **Opt-in**. Needs [emails](/docs/configuration/email) to be on.                          |
+| **Include admins**                  | Off              | Whether admins can get login codes by email too, which lets anyone with access to an admin's inbox take over Pocket ID                                 |
 | **Session duration**                | 1 day            | Anything from 1 minute to 1 year, counted from sign-in. Only sessions that start afterwards get the new length.                                        |
 
 Changing the passkey rules never removes a passkey someone already has.

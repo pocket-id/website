@@ -113,7 +113,7 @@ Which claims go into which token is on [Scopes and claims](/docs/guides/scopes-a
 | Device code and user code | Opaque, user code 8 characters | 15 minutes | No |
 | PAR `request_uri` | Opaque | 90 seconds | No |
 
-The two per-client values are **Access token lifetime** and **Refresh token inactivity timeout**, on the client's **General → Advanced → Token lifetimes**.
+The two per-client values are **Access token lifetime** and **Refresh token inactivity timeout**, on the client's **General → Advanced → Tokens**.
 There's no instance-wide setting, and [Change token lifetimes](/docs/guides/clients#change-token-lifetimes) has the details.
 
 :::caution[A signed JWT stays valid until it expires]
@@ -130,26 +130,24 @@ Whether a refresh token outlives the Pocket ID session depends on `offline_acces
 
 ## Signing keys and the JWKS
 
-One key signs every ID token and access token.
-Pocket ID creates it as RS256 on first start, stores it encrypted in the database and publishes the public half at `/.well-known/jwks.json`.
+Pocket ID creates its signing keys on first start, stores them encrypted in the database and publishes the public halves at `/.well-known/jwks.json`.
+The default key signs every token, unless a client or an API picks its own **Signing algorithm**.
 
-| Algorithm | Key |
-| --- | --- |
-| `RS256` (default) | RSA 2048 |
-| `RS384` | RSA 3072 |
-| `RS512` | RSA 4096 |
-| `ES256` | ECDSA P-256 |
-| `ES384` | ECDSA P-384 |
-| `ES512` | ECDSA P-521 |
-| `EdDSA` | Ed25519 |
+| Algorithm | Key | Per client or API |
+| --- | --- | --- |
+| `RS256` (default) | RSA 3072 | Yes |
+| `RS384` | RSA 3072 | No |
+| `RS512` | RSA 4096 | No |
+| `PS256` | RSA 3072 | Yes |
+| `ES256` | ECDSA P-256 | Yes |
+| `ES384` | ECDSA P-384 | Yes |
+| `ES512` | ECDSA P-521 | No |
+| `EdDSA` | Ed25519 | No |
+| `ML-DSA-65` | ML-DSA-65 | Yes |
+| `ML-DSA-87` | ML-DSA-87 | Yes |
 
-To switch algorithms, generate a new key with [`pocket-id key-rotate`](/docs/reference/cli#key-rotate).
+To change the default algorithm, rotate the keys with [`pocket-id key-rotate`](/docs/reference/cli#key-rotate).
 There's no way to bring your own key file.
-
-:::caution[Old tokens stop verifying after a rotation]
-The JWKS never holds the old key next to the new one.
-Every ID token and access token signed with the old key fails verification, and apps that cache the JWKS may need a restart.
-:::
 
 ## Userinfo and introspection
 
