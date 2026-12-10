@@ -188,8 +188,7 @@ Tokens signed with the old keys keep working until the next rotation, unless you
 | --- | --- | --- |
 | `-a`, `--alg` | `RS256` | The algorithm of the default key: `RS256`, `RS384`, `RS512`, `PS256`, `ES256`, `ES384`, `ES512`, `EdDSA`, `ML-DSA-65` or `ML-DSA-87` |
 | `-c`, `--crv` | none | The curve for `EdDSA`, which must be `Ed25519` |
-| `--discard-old-keys` | off | Throws the old keys away, so every token signed before stops working right away, for example after a key leaked |
-| `--session-key` | off | Rotates the key of the known-browser cookie instead, can't be combined with `--alg`, `--crv` or `--discard-old-keys` |
+| `--discard-old-keys` | off | Throws the old keys away and also replaces the secret of Pocket ID's internal tokens, so every token signed before stops working right away, for example after a key leaked |
 | `-y`, `--yes` | off | Skips the confirmation prompt |
 | `--forcefully-acquire-lock` | off | Shuts running instances down instead of refusing, see [below](#stop-pocket-id-or-force-it) |
 
@@ -198,8 +197,6 @@ pocket-id key-rotate --alg ES256
 ```
 
 A new `--alg` also stops tokens signed with the old default key from working in apps that check them themselves.
-
-`--session-key` is the gentler one: sessions and tokens keep working, but every browser counts as new, so people get a new sign-in notification next time.
 
 ## encryption-key-rotate
 
