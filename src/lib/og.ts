@@ -25,10 +25,9 @@ function loadAssets() {
 			file('src/assets/fonts/dm-sans-latin-400-normal.woff'),
 			file('src/assets/fonts/dm-sans-latin-600-normal.woff'),
 			// Satori can't read WebP, so the photo is cropped to the panel and embedded as a JPEG
-			sharp(await file('src/assets/brand/mountain.webp'))
-				.resize(396, 582)
-				.jpeg({ quality: 80 })
-				.toBuffer()
+			file('src/assets/brand/mountain.webp').then((webp) =>
+				sharp(webp).resize(396, 582).jpeg({ quality: 80 }).toBuffer()
+			)
 		]);
 		const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${markViewBox}"><path fill="${colors.fg}" d="${markPath}"/></svg>`;
 		return {

@@ -154,7 +154,7 @@ export async function fetchSponsors(): Promise<
 				b.monthly - a.monthly ||
 				a.since.localeCompare(b.since)
 		)
-		.map(({ monthly, since, ...s }): Sponsor => ({
+		.map(({ monthly, since: _since, ...s }): Sponsor => ({
 			...s,
 			tier: monthly > 0 ? tiers.find((t) => monthly >= t.from)!.name : 'past'
 		}));

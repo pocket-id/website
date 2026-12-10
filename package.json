@@ -12,22 +12,22 @@
 		"prepare": "vp config"
 	},
 	"dependencies": {
-		"@astrojs/starlight": "^0.42.4",
-		"@astrojs/vercel": "^11.0.11",
-		"@lucide/astro": "^1.49.0",
-		"@tailwindcss/vite": "^4.3.3",
-		"astro": "^7.3.5",
+		"@astrojs/starlight": "^0.43.2",
+		"@astrojs/vercel": "^12.0.0",
+		"@lucide/astro": "^1.89.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"astro": "^7.4.14",
 		"fflate": "^0.8.4",
-		"satori": "^0.35.0",
-		"sharp": "^0.35.4",
+		"satori": "^0.64.3",
+		"sharp": "^0.35.6",
 		"starlight-llms-txt": "^0.12.0",
-		"tailwindcss": "^4.3.3"
+		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
-		"@astrojs/check": "^0.9.10",
-		"playwright": "1.63.0",
+		"@astrojs/check": "^0.9.12",
+		"playwright": "1.65.2",
 		"typescript": "^6.0.3",
 		"vite-plus": "catalog:"
 	},
-	"packageManager": "pnpm@11.20.0+sha512.9a6f330a95b66446ea088faf1521405a8a01f07fde7124cc9958dfed52d4bb436737e65b08f85f37b46fcba375092558ac51262b816844b22f63406ed166bfee"
+	"packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73"
 }

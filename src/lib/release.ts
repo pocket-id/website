@@ -71,7 +71,7 @@ async function count(
 		return Number.isFinite(n) ? n : undefined;
 	} catch (err) {
 		if (retry) return count(url, read, headers, attempt + 1);
-		console.warn(`Fetching ${url} failed: ${err}`);
+		console.warn(`Fetching ${url} failed: ${String(err)}`);
 		return undefined;
 	}
 }
