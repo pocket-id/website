@@ -102,29 +102,30 @@ Turning a feature off only hides it, so nothing gets deleted.
   ]}
 />
 
-## Protect your own APIs
+## Your own Pocket ID dashboard
 
-One of those switches turns on the biggest new feature for developers: **APIs**.
+Pocket ID's own API now works with OAuth.
+So an app can sign you in with Pocket ID and call the Pocket ID API for you.
+No API key needed.
 
-Say you run your own HTTP API, like an orders service.
-Pocket ID can now hand your apps access tokens for it, and your API checks each token before it answers.
-All your API needs for that is Pocket ID's public signing keys.
+That opens up a fun idea: a Pocket ID dashboard of your own.
 
-You add the API in Pocket ID with the permissions it knows, like `read:orders` and `write:orders`, and decide which apps may ask for them.
-When an app asks, people see on the consent screen which API it wants and what it wants to do there.
+And it's hard to get wrong.
+The app can only do what the person signed in may do, and only what you allowed it.
+So go ahead and vibe-code the whole thing.
+Even if the code is a mess, it can't give anyone more than they already have.
 
-<Carousel
-  label="An API's permissions and the consent screen that asks for them"
-  slides={[
-    { name: 'api-permissions', alt: 'The Permissions tab of the Orders API with read:orders and write:orders, each with an icon, a name and a description', caption: 'The permissions of an API, each with a name and a description.' },
-    { name: 'consent-api', alt: 'The Allow access screen for the Orders App, with the Orders API and its resource URI on top and Read orders and Write orders below, each with its icon and description', caption: 'What people see when an app asks for them.' },
-  ]}
+It doesn't even need a backend, since it can call the API right from the browser.
+And it can look just like Pocket ID.
+The buttons, dialogs, tables, colors and fonts are now on npm as [`@pocket-id/ui`](https://www.npmjs.com/package/@pocket-id/ui).
+
+<Screenshot
+  name="dashboard-example"
+  alt="A Family dashboard in the Pocket ID look, with a sidebar, a card per group with its members, and a table of people with their groups and last sign-in"
+  caption="A small dashboard built with @pocket-id/ui, running in the browser with nothing but the signed-in person's token."
 />
 
-Pocket ID itself is on that list too, so an app can call the Pocket ID API with a token instead of an API key.
-Custom scopes let an app ask for extra claims by name, and claim mappings decide which claims apps get, and in which token.
-
-The [APIs guide](/docs/guides/apis) walks you through it.
+The [APIs guide](/docs/guides/apis#pocket-id-is-an-api-too) shows how to give an app access.
 
 ## Ask your AI assistant
 
@@ -158,6 +159,7 @@ If you already use it as `trozz/pocketid`, [here's how to switch](/docs/guides/t
 - Everyone picks their own email notifications under **My account → Preferences**.
 - Admins can send signup links by email.
 - Admins can disable a client, turn off the device code flow for a single client, and add notes to clients and groups.
+- Custom scopes let an app ask for extra claims by name, and claim mappings decide which claims apps get, and in which token.
 - Changes to who has admin access ask for a passkey first, so a stolen session cookie isn't enough to take over.
 - The audit log records more events, and you choose which columns it shows.
 - There's an official Helm chart, and Docker images for `linux/arm/v7`.
