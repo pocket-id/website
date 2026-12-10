@@ -133,22 +133,26 @@ Grant the left column to let it look things up, and the right one to let it make
 
 | Tools for | To look up | To change |
 | --- | --- | --- |
-| Users | **Users · Read** | **Users · Write** |
-| Groups and who's in them | **Groups · Read** | **Groups · Write** |
-| Clients | **Clients · Read** | **Clients · Write** |
+| Users, where they're signed in and their custom claims | **Users · Read** | **Users · Write** |
+| Groups, who's in them and their custom claims | **Groups · Read** | **Groups · Write** |
+| Clients and which groups may sign in to them | **Clients · Read** | **Clients · Write** |
+| Claim mappings | **Claim mappings · Read** | **Claim mappings · Write** |
+| APIs, their permissions and which clients may use them | **APIs · Read** | **APIs · Write** |
+| The settings under **Administration → Configuration** | **Configuration · Read** | **Configuration · Write** |
 | Login codes, sent by email if you like | | **Login codes** |
 | Signup links | | **Signup links** |
 | The audit log | **Audit log** | |
 | Your own profile | **Profile · Read** | |
 | These docs | always, as long as Pocket ID can reach pocket-id.org | |
 
-There are no tools for APIs, claim mappings, configuration or API keys.
+There are no tools for API keys, custom scopes or SCIM.
 Those stay in the admin UI and the [REST API](/docs/api).
 
 ## Keep it in check
 
 No tool needs **Admin access**, so leave it off.
-Without it, the assistant can't create, edit or delete an admin, make someone an admin or create a login code for one.
+Without it, the assistant can't create, edit, delete or sign out an admin, make someone an admin or create a login code for one.
+It also can't change the LDAP or email server settings or the allowed metadata document URLs, or give a client access to the Pocket ID API.
 
 Whatever it changes shows up in the [audit log](/docs/advanced/monitoring) under your name.
 Each entry is marked *via Claude (MCP)*, with your key's or client's name in place of Claude.
