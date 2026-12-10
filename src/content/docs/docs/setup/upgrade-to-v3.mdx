@@ -29,6 +29,9 @@ Your clients don't need any change, unless one uses a plain http callback URL.
 :::caution[`latest` is v3 now]
 If you pull `latest`, or an auto-updater follows it, the next update is this upgrade, backup or not.
 Always pin Pocket ID to a major version like `v2` or `v3`.
+
+v3 publishes no `-distroless` tags, so `latest-distroless` stays on v2 and an install that follows it never reaches v3.
+Switch to the plain tag, which is distroless now.
 :::
 
 ## Upgrade
@@ -173,7 +176,7 @@ Answer a few questions about your setup to see only the changes that affect you.
     { id: "settings", label: "Do you set app settings like `APP_NAME` or `SMTP_HOST` as environment variables?" },
     { id: "email", label: "Does Pocket ID send emails?" },
     { id: "http", label: "Does an app use a plain `http://` callback URL that isn't localhost?" },
-    { id: "api", label: "Are you depended on the Pocket ID API? E.g with a script or reverse proxy path matches?" },
+    { id: "api", label: "Do you depend on the Pocket ID API, for example in a script or a reverse proxy path rule?" },
     { id: "claims", label: "Do you use custom claims?" },
   ]}
 >
