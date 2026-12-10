@@ -253,8 +253,10 @@ The [endpoint reference](/docs/api/endpoints) has the new paths.
 
 <SetupChange title="Custom claims" question="claims">
 
-Custom claims named `picture`, `at_hash`, `c_hash`, `rat`, `sid`, `scope` or `scp` are deleted.
-Use another name if an app relied on one.
+- Custom claims named `picture`, `at_hash`, `c_hash`, `rat`, `sid`, `scope` or `scp` are deleted.
+  Use another name if an app relied on one.
+- When several of a person's groups set the same key to different values, apps get all of them as a list instead of one picked at random.
+  If an app expects a single value, set the claim on the person, which still overrides their groups.
 
 </SetupChange>
 

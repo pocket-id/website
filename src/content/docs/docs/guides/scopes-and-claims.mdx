@@ -60,8 +60,8 @@ People synced from LDAP don't get these.
 ### Which value wins
 
 - A claim set on the person beats a group claim with the same key.
-- When two of the person's groups set the same key, there's no fixed winner.
-  Use different keys, or set it on the person.
+- When several of the person's groups set the same key, the app gets all their values as a list, without duplicates.
+  Values that are already lists are combined into it, and groups that agree on one value keep it a single value.
 - Names Pocket ID already sends, like `email`, `groups` or `sub`, can't be used as a key.
 
 ### What the app receives
