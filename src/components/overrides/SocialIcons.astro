@@ -1,24 +1,48 @@
 ---
-// Starlight's social links with a preview label in front, since these docs describe a Pocket ID version that isn't released yet
+// Starlight's social links with a label in front: on the preview branch a note that the docs describe an unreleased version, everywhere else the current release
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { VERCEL_GIT_COMMIT_REF } from 'astro:env/server';
+import { latestVersion } from '../../lib/release';
+
+const preview = VERCEL_GIT_COMMIT_REF === 'preview';
+const version = preview ? undefined : await latestVersion();
 ---
 
-<span class="preview-label" tabindex="0">
-	Preview
-	<span class="tooltip">These docs are a preview of an unreleased version of Pocket ID.</span>
-</span>
+{
+	preview && (
+		<span class="preview-label" tabindex="0">
+			Preview
+			<span class="tooltip">These docs are a preview of an unreleased version of Pocket ID.</span>
+		</span>
+	)
+}
+{
+	version && (
+		<a class="release" href={`https://github.com/pocket-id/pocket-id/releases/tag/v${version}`} title="Latest release">
+			v{version}
+		</a>
+	)
+}
 <Default />
 
 <style>
-	.preview-label {
+	.preview-label,
+	.release {
 		position: relative;
 		margin-inline-end: 0.5rem;
 		color: var(--sl-color-gray-3);
 		font-size: var(--sl-text-xs);
+	}
+	.preview-label {
 		cursor: default;
 	}
+	.release {
+		text-decoration: none;
+		font-variant-numeric: tabular-nums;
+	}
 	.preview-label:hover,
-	.preview-label:focus-visible {
+	.preview-label:focus-visible,
+	.release:hover {
 		color: var(--sl-color-white);
 	}
 

@@ -53,6 +53,12 @@ export default defineConfig({
 	},
 	env: {
 		schema: {
+			// Set by Vercel to the deployed branch, where the preview branch labels the docs as unreleased
+			VERCEL_GIT_COMMIT_REF: envField.string({
+				context: 'server',
+				access: 'public',
+				optional: true
+			}),
 			// Optional, raises the GitHub API rate limit for the stats on the landing page
 			GITHUB_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
 			// Classic tokens with the read:user scope of each maintainer, without which the sponsors page shows no sponsor list
@@ -103,7 +109,7 @@ export default defineConfig({
 			components: {
 				// Puts the main sections next to the title and search on the right
 				Header: './src/components/overrides/Header.astro',
-				// Adds a preview label next to the social links
+				// Adds a preview label or the current release next to the social links
 				SocialIcons: './src/components/overrides/SocialIcons.astro',
 				// Shows the title in the brand's display face and the description below it
 				PageTitle: './src/components/overrides/PageTitle.astro',
