@@ -77,7 +77,15 @@
           "deviceLoginEnabled": {
             "type": "string"
           },
-          "emailOneTimeAccessAsUnauthenticatedEnabled": {
+          "emailLoginCodes": {
+            "enum": [
+              "disabled",
+              "enabled",
+              "optIn"
+            ],
+            "type": "string"
+          },
+          "emailLoginCodesForAdmins": {
             "type": "string"
           },
           "emailVerification": {
@@ -253,7 +261,8 @@
           "webauthnAuthenticatorAttachment",
           "webauthnAttestation",
           "deviceLoginEnabled",
-          "emailOneTimeAccessAsUnauthenticatedEnabled",
+          "emailLoginCodes",
+          "emailLoginCodesForAdmins",
           "emailVerification",
           "autoCreateClientSecret"
         ],
@@ -552,6 +561,17 @@
           },
           "skipConsent": {
             "type": "boolean"
+          },
+          "tokenSigningAlg": {
+            "enum": [
+              "RS256",
+              "PS256",
+              "ES256",
+              "ES384",
+              "ML-DSA-65",
+              "ML-DSA-87"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -658,6 +678,9 @@
           },
           "skipConsent": {
             "type": "boolean"
+          },
+          "tokenSigningAlg": {
+            "type": "string"
           }
         },
         "required": [
@@ -683,7 +706,8 @@
           "refreshTokenDurationMinutes",
           "requiresPushedAuthorizationRequests",
           "requiresReauthentication",
-          "skipConsent"
+          "skipConsent",
+          "tokenSigningAlg"
         ],
         "type": "object"
       },
@@ -708,121 +732,6 @@
             ]
           }
         },
-        "type": "object"
-      },
-      "ClientDto": {
-        "properties": {
-          "accessTokenDurationMinutes": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "backchannelLogoutURL": {
-            "type": "string"
-          },
-          "callbackURLs": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "claimMappingPolicyId": {
-            "type": "string"
-          },
-          "clientType": {
-            "type": "string"
-          },
-          "credentials": {
-            "$ref": "#/components/schemas/ClientCredentialsDto"
-          },
-          "deviceCodeEnabled": {
-            "type": "boolean"
-          },
-          "disabled": {
-            "type": "boolean"
-          },
-          "hasDarkLogo": {
-            "type": "boolean"
-          },
-          "hasLogo": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "string"
-          },
-          "isGroupRestricted": {
-            "type": "boolean"
-          },
-          "isPublic": {
-            "type": "boolean"
-          },
-          "launchURL": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "logoutCallbackURLs": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "notes": {
-            "type": "string"
-          },
-          "pkceEnabled": {
-            "type": "boolean"
-          },
-          "pkceSupported": {
-            "type": "boolean"
-          },
-          "refreshTokenDurationMinutes": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "requiresPushedAuthorizationRequests": {
-            "type": "boolean"
-          },
-          "requiresReauthentication": {
-            "type": "boolean"
-          },
-          "skipConsent": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "accessTokenDurationMinutes",
-          "backchannelLogoutURL",
-          "callbackURLs",
-          "claimMappingPolicyId",
-          "clientType",
-          "credentials",
-          "deviceCodeEnabled",
-          "disabled",
-          "hasDarkLogo",
-          "hasLogo",
-          "id",
-          "isGroupRestricted",
-          "isPublic",
-          "launchURL",
-          "logoutCallbackURLs",
-          "name",
-          "notes",
-          "pkceEnabled",
-          "refreshTokenDurationMinutes",
-          "requiresPushedAuthorizationRequests",
-          "requiresReauthentication",
-          "skipConsent"
-        ],
         "type": "object"
       },
       "ClientFederatedIdentityDto": {
@@ -1107,6 +1016,17 @@
           },
           "skipConsent": {
             "type": "boolean"
+          },
+          "tokenSigningAlg": {
+            "enum": [
+              "RS256",
+              "PS256",
+              "ES256",
+              "ES384",
+              "ML-DSA-65",
+              "ML-DSA-87"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -1210,6 +1130,9 @@
           },
           "skipConsent": {
             "type": "boolean"
+          },
+          "tokenSigningAlg": {
+            "type": "string"
           }
         },
         "required": [
@@ -1235,7 +1158,8 @@
           "refreshTokenDurationMinutes",
           "requiresPushedAuthorizationRequests",
           "requiresReauthentication",
-          "skipConsent"
+          "skipConsent",
+          "tokenSigningAlg"
         ],
         "type": "object"
       },
@@ -1335,6 +1259,9 @@
           },
           "skipConsent": {
             "type": "boolean"
+          },
+          "tokenSigningAlg": {
+            "type": "string"
           }
         },
         "required": [
@@ -1360,7 +1287,8 @@
           "refreshTokenDurationMinutes",
           "requiresPushedAuthorizationRequests",
           "requiresReauthentication",
-          "skipConsent"
+          "skipConsent",
+          "tokenSigningAlg"
         ],
         "type": "object"
       },
@@ -2247,7 +2175,10 @@
             "type": "boolean"
           },
           "emailLoginCodes": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "pinnedApps": {
             "items": {
@@ -2761,6 +2692,9 @@
       },
       "apiResponseDto": {
         "properties": {
+          "accessTokenSigningAlg": {
+            "type": "string"
+          },
           "allowCimdClients": {
             "type": "boolean"
           },
@@ -2788,6 +2722,7 @@
           }
         },
         "required": [
+          "accessTokenSigningAlg",
           "allowCimdClients",
           "createdAt",
           "id",
@@ -2799,6 +2734,17 @@
       },
       "apiUpdateDto": {
         "properties": {
+          "accessTokenSigningAlg": {
+            "enum": [
+              "RS256",
+              "PS256",
+              "ES256",
+              "ES384",
+              "ML-DSA-65",
+              "ML-DSA-87"
+            ],
+            "type": "string"
+          },
           "name": {
             "maxLength": 50,
             "minLength": 1,
@@ -3478,7 +3424,7 @@
   "info": {
     "description": "The REST API of Pocket ID.",
     "title": "Pocket ID API",
-    "version": "f24b296"
+    "version": "4f44b47"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4110,6 +4056,17 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "accessTokenSigningAlg": {
+                    "enum": [
+                      "RS256",
+                      "PS256",
+                      "ES256",
+                      "ES384",
+                      "ML-DSA-65",
+                      "ML-DSA-87"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "maxLength": 50,
                     "minLength": 1,
@@ -4122,6 +4079,17 @@
             "application/merge-patch+json": {
               "schema": {
                 "properties": {
+                  "accessTokenSigningAlg": {
+                    "enum": [
+                      "RS256",
+                      "PS256",
+                      "ES256",
+                      "ES384",
+                      "ML-DSA-65",
+                      "ML-DSA-87"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "maxLength": 50,
                     "minLength": 1,
@@ -5782,7 +5750,15 @@
                   "deviceLoginEnabled": {
                     "type": "string"
                   },
-                  "emailOneTimeAccessAsUnauthenticatedEnabled": {
+                  "emailLoginCodes": {
+                    "enum": [
+                      "disabled",
+                      "enabled",
+                      "optIn"
+                    ],
+                    "type": "string"
+                  },
+                  "emailLoginCodesForAdmins": {
                     "type": "string"
                   },
                   "emailVerification": {
@@ -5972,7 +5948,15 @@
                   "deviceLoginEnabled": {
                     "type": "string"
                   },
-                  "emailOneTimeAccessAsUnauthenticatedEnabled": {
+                  "emailLoginCodes": {
+                    "enum": [
+                      "disabled",
+                      "enabled",
+                      "optIn"
+                    ],
+                    "type": "string"
+                  },
+                  "emailLoginCodesForAdmins": {
                     "type": "string"
                   },
                   "emailVerification": {
@@ -8244,6 +8228,17 @@
                   },
                   "skipConsent": {
                     "type": "boolean"
+                  },
+                  "tokenSigningAlg": {
+                    "enum": [
+                      "RS256",
+                      "PS256",
+                      "ES256",
+                      "ES384",
+                      "ML-DSA-65",
+                      "ML-DSA-87"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -8345,6 +8340,17 @@
                   },
                   "skipConsent": {
                     "type": "boolean"
+                  },
+                  "tokenSigningAlg": {
+                    "enum": [
+                      "RS256",
+                      "PS256",
+                      "ES256",
+                      "ES384",
+                      "ML-DSA-65",
+                      "ML-DSA-87"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -8506,7 +8512,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClientDto"
+                  "$ref": "#/components/schemas/ClientWithAllowedUserGroupsDto"
                 }
               }
             },
@@ -15069,7 +15075,10 @@
                     "type": "boolean"
                   },
                   "emailLoginCodes": {
-                    "type": "boolean"
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "pinnedApps": {
                     "items": {
@@ -15098,7 +15107,10 @@
                     "type": "boolean"
                   },
                   "emailLoginCodes": {
-                    "type": "boolean"
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "pinnedApps": {
                     "items": {
