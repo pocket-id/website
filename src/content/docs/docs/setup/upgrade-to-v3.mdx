@@ -125,7 +125,7 @@ Switch to the plain tag, which is distroless now.
 </Steps>
 
 v3 creates a `cache` folder next to `data`, so the user Pocket ID runs as needs write access to the folder you start it from.
-The upgrade tool runs from the temp folder, so that folder must allow running programs, or point `TMPDIR` at one that does.
+The upgrade tool runs from that `cache` folder, so it must be on a filesystem that allows running programs.
 
 </TabItem>
 </Tabs>
