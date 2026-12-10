@@ -53,12 +53,6 @@ export default defineConfig({
 	},
 	env: {
 		schema: {
-			// Set by Vercel to the deployed branch, where the preview branch labels the docs as unreleased
-			VERCEL_GIT_COMMIT_REF: envField.string({
-				context: 'server',
-				access: 'public',
-				optional: true
-			}),
 			// Optional, raises the GitHub API rate limit for the stats on the landing page
 			GITHUB_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
 			// Classic tokens with the read:user scope of each maintainer, without which the sponsors page shows no sponsor list

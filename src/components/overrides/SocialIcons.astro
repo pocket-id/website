@@ -1,10 +1,9 @@
 ---
 // Starlight's social links with a label in front: on the preview branch a note that the docs describe an unreleased version, everywhere else the current release
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
-import { VERCEL_GIT_COMMIT_REF } from 'astro:env/server';
 import { latestVersion } from '../../lib/release';
+import { preview } from '../../sharedHead';
 
-const preview = VERCEL_GIT_COMMIT_REF === 'preview';
 const version = preview ? undefined : await latestVersion();
 ---
 
