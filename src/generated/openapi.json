@@ -3424,7 +3424,7 @@
   "info": {
     "description": "The REST API of Pocket ID.",
     "title": "Pocket ID API",
-    "version": "4f44b47"
+    "version": "unknown"
   },
   "openapi": "3.1.0",
   "paths": {
