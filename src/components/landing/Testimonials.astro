@@ -1,6 +1,19 @@
 ---
 // Comments from r/selfhosted on a slow, endless marquee that pauses on hover and stands still for readers who prefer less motion
 const comments = [
+	{ author: 'lordpuddingcup', text: 'Easily one of the best OSS that’s come out can’t get enough stars', url: 'https://www.reddit.com/r/selfhosted/comments/1yhtuqi/comment/19txkdr1i4g76/' },
+	{
+		author: 'Fuzzdump',
+		text: 'Thank you for making this and forcing me and my users to switch to passkeys and saving me from a gazillion user password resets over the past several years. 😅',
+		url: 'https://www.reddit.com/r/selfhosted/comments/1yhtuqi/comment/19txpiylbgydg/'
+	},
+	{
+		author: 'Nordikk',
+		text: 'Upgrade went super flawless, really like the new UI. Thank you for your work! My life is so much better since I switched to Pocket ID lol.',
+		url: 'https://www.reddit.com/r/selfhosted/comments/1yhtuqi/comment/19txqn8v0fe2s/'
+	},
+	{ author: 'Angelsomething', text: 'Nice! It’s by far my most useful self-hosted app.', url: 'https://www.reddit.com/r/selfhosted/comments/1yhtuqi/comment/19txlryy8ptdu/' },
+	{ author: 'Temporary-Mode5763', text: 'Incredible piece of software, thank you', url: 'https://www.reddit.com/r/selfhosted/comments/1yhtuqi/comment/19txktai8exhg/' },
 	{
 		author: 'huzzyz',
 		text: 'I have been using Pocket ID since 2025 and it has been an excellent experience. It was incredibly easy to set up uses very few resources, and does exactly what I need without any unnecessary complexity.',
@@ -46,7 +59,7 @@ const initial = (name: string) => name.replace(/[^A-Za-z]/g, '').charAt(0).toUpp
 
 <div class="group overflow-hidden mask-[linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:overflow-x-auto motion-reduce:mask-none">
 	{/* The list repeats once, so shifting it by half its width loops without a seam, and the copy is hidden from screen readers */}
-	<div class="flex w-max animate-marquee gap-4 pr-4 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+	<div data-marquee class="flex w-max animate-marquee gap-4 pr-4 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
 		{
 			[0, 1].map((copy) =>
 				comments.map((c) => (
@@ -69,3 +82,18 @@ const initial = (name: string) => name.replace(/[^A-Za-z]/g, '').charAt(0).toUpp
 		}
 	</div>
 </div>
+
+<script>
+	// The page is prerendered, so the quotes are shuffled in the browser to show a different order on every visit
+	const track = document.querySelector<HTMLElement>('[data-marquee]')!;
+	const cards = [...track.children];
+	const count = cards.length / 2;
+	const order = [...Array(count).keys()];
+	for (let i = count - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[order[i], order[j]] = [order[j], order[i]];
+	}
+
+	// Both copies take the same order, so the loop stays seamless
+	track.append(...order.map((i) => cards[i]), ...order.map((i) => cards[count + i]));
+</script>
