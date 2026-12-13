@@ -34,5 +34,5 @@ client:
 ## Notes
 
 - You need to enter the client secret every time you edit the OpenID configuration.
-  Instead of managing the secret, you can add a new one on the client's **Credentials** tab in Pocket ID with **Generate secret…** and enter that.
+  Instead of managing the secret, you can add a new one on the client's **Credentials** tab in Pocket ID with **Generate secret** and enter that.
 - If you use `MINIO_BROWSER_REDIRECT_URL=https://minio.example.com/minio-console/` in your MinIO configuration, use `https://minio.example.com/minio-console/oauth_callback` as the callback URL in Pocket ID and as the **Redirect URI** in the MinIO OpenID configuration.

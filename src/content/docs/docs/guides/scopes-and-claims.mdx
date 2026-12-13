@@ -31,6 +31,7 @@ Most apps ask for `openid profile email`, and some add `groups`.
 | `email` | `email` | Email address, left out when the person has none |
 | | `email_verified` | `true` or `false`, left out when there's no email |
 | `groups` | `groups` | A list of group names, like `["admins", "family"]` |
+| `client_groups` | `client_groups` | Only the person's groups that [may sign in to the app](/docs/setup/connect-an-app#who-can-sign-in), and an empty list when **All users** may |
 | `offline_access` | none | Lets the app keep access after the person signs out of Pocket ID |
 
 A few things that catch people out:
@@ -138,7 +139,7 @@ Say an app uses `preferred_username` as the account name, and you'd rather it go
 4. In the **Preview** next to the table, pick a **Person** and open **Access token**.
    It shows `"preferred_username"` with their email.
 5. Click **Save**.
-6. Go to the **Clients** tab, click **Assign clients…**, pick the app and click **Assign 1 client**.
+6. Go to the **Clients** tab, click **Assign clients**, pick the app and click **Assign 1 client**.
 
 </Steps>
 

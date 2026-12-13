@@ -126,14 +126,15 @@ Pocket ID can always reach public addresses.
 These lists also open private ones, each for one kind of request.
 They take IPs, CIDR ranges, hostnames (`*.example.com` for subdomains) and the keywords `private`, `loopback` and `none`.
 
-| Variable                                    | Default            | Used when Pocket ID fetches               |
-| ------------------------------------------- | ------------------ | ----------------------------------------- |
-| `OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO`        | none               | A client logo from a URL                  |
-| `OUTBOUND_ALLOWED_HOSTS_CLIENT_METADATA`    | none               | A client ID metadata document             |
-| `OUTBOUND_ALLOWED_HOSTS_LDAP_PICTURE`       | none               | A profile picture URL from LDAP           |
-| `OUTBOUND_ALLOWED_HOSTS_SCIM`               | `private,loopback` | A SCIM endpoint                           |
-| `OUTBOUND_ALLOWED_HOSTS_BACKCHANNEL_LOGOUT` | `private,loopback` | A client's back-channel logout URL        |
-| `OUTBOUND_ALLOWED_HOSTS_FEDERATED_JWKS`     | `private,loopback` | The keys for federated client credentials |
+| Variable                                    | Default            | Used when Pocket ID fetches                       |
+| ------------------------------------------- | ------------------ | ------------------------------------------------- |
+| `OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO`        | none               | A client logo from a URL                          |
+| `OUTBOUND_ALLOWED_HOSTS_APPLICATION_IMAGE`  | none               | A logo or other application image set from a URL  |
+| `OUTBOUND_ALLOWED_HOSTS_CLIENT_METADATA`    | none               | A client ID metadata document                     |
+| `OUTBOUND_ALLOWED_HOSTS_LDAP_PICTURE`       | none               | A profile picture URL from LDAP                   |
+| `OUTBOUND_ALLOWED_HOSTS_SCIM`               | `private,loopback` | A SCIM endpoint                                   |
+| `OUTBOUND_ALLOWED_HOSTS_BACKCHANNEL_LOGOUT` | `private,loopback` | A client's back-channel logout URL                |
+| `OUTBOUND_ALLOWED_HOSTS_FEDERATED_JWKS`     | `private,loopback` | The keys for federated client credentials         |
 
 A logo served from your LAN, for example, needs `OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO=private`.
 
@@ -249,7 +250,7 @@ Without the variable and with `UI_CONFIG_DISABLED=true`, only features already i
 
 | Variable                | Default    | Setting                                                                 |
 | ----------------------- | ---------- | ----------------------------------------------------------------------- |
-| `SMTP_ENABLED`          | `false`    | Turns emails on (**Enable emails…**); needs `SMTP_HOST` and `SMTP_FROM` |
+| `SMTP_ENABLED`          | `false`    | Turns emails on (**Enable emails**); needs `SMTP_HOST` and `SMTP_FROM`  |
 | `SMTP_HOST`             | none       | **Host**                                                                |
 | `SMTP_PORT`             | none       | **Port**                                                                |
 | `SMTP_FROM`             | none       | **From address**                                                        |
@@ -267,7 +268,7 @@ Setting up the mail server itself is on [Email](/docs/configuration/email).
 
 | Variable                                 | Default                      | Setting                                                                  |
 | ---------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| `LDAP_ENABLED`                           | `false`                      | Turns LDAP on (**Enable LDAP…**)                                         |
+| `LDAP_ENABLED`                           | `false`                      | Turns LDAP on (**Enable LDAP**)                                          |
 | `LDAP_URL`                               | none                         | **Server URL**                                                           |
 | `LDAP_BIND_DN`                           | none                         | **Bind DN**                                                              |
 | `LDAP_BIND_PASSWORD`                     | none                         | **Bind password**, never written to the database when it comes from here |
@@ -303,5 +304,18 @@ Setting up the mail server itself is on [Email](/docs/configuration/email).
 | ------------ | ------- | ------------------------------------------------- |
 | `APPEARANCE` | `{}`    | The whole tab except the images, as a JSON object |
 
-Logos, backgrounds and the other images are uploads, so no variable sets them.
+The images and the title font are files instead.
+Set a variable to a file's path, and it replaces the upload, which can then no longer be changed in the UI.
+
+| Variable                       | Default | Replaces                                                                     |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------- |
+| `LOGO_LIGHT_PATH`              | none    | **Logo · Light**                                                             |
+| `LOGO_DARK_PATH`               | none    | **Logo · Dark**                                                              |
+| `BACKGROUND_IMAGE_PATH`        | none    | **Sign-in background**                                                       |
+| `EMAIL_LOGO_PATH`              | none    | **Email logo**, a PNG or JPEG                                                |
+| `FAVICON_PATH`                 | none    | **Favicon**, an SVG, PNG or ICO                                              |
+| `DEFAULT_PROFILE_PICTURE_PATH` | none    | **Default profile picture**                                                  |
+| `FONT_PATH`                    | none    | **Title font**, a WOFF2, WOFF, TTF or OTF file, which titles then always use |
+
+A missing file, or one of the wrong type, stops the start.
 What each option does is on [Appearance](/docs/configuration/appearance).

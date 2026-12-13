@@ -1197,7 +1197,7 @@ const steps = [
 			await page.goto(`${base}/settings/admin/apis/${data.ordersApiId}`);
 			await page.getByRole('tab', { name: 'Clients' }).click();
 			await page.getByRole('button', { name: 'Actions for Orders App' }).click();
-			await page.getByRole('menuitem', { name: 'Edit access…' }).click();
+			await page.getByRole('menuitem', { name: 'Edit access' }).click();
 			const sheet = page.getByRole('dialog', { name: 'Access for Orders App' });
 			await sheet.getByRole('switch', { name: 'As itself' }).click();
 			await sheet.getByRole('checkbox', { name: 'As itself: Read orders' }).click();

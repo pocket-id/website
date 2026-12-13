@@ -30,7 +30,7 @@ Have the SMTP details from your mail provider at hand.
 
 3. Pick the **Encryption** that matches your port, see the table below.
 
-4. In the **Status** card, click **Enable emails…** and confirm with **Enable emails**.
+4. In the **Status** card, click **Enable emails** and confirm with **Enable emails**.
    This saves the server settings and starts sending in one go, after a passkey check if Pocket ID asks for one.
 
 5. Click **Send test email**.
@@ -44,7 +44,7 @@ Every other email is sent in the background, so if one doesn't arrive, the reaso
 ## Set it with environment variables
 
 Every field on this tab can also come from an environment variable, like `SMTP_HOST`, which then locks that field in the UI.
-That alone doesn't switch emails on, so click **Enable emails…** or set `SMTP_ENABLED=true` as well.
+That alone doesn't switch emails on, so click **Enable emails** or set `SMTP_ENABLED=true` as well.
 The full list is in the [environment variable reference](/docs/configuration/environment-variables#email).
 
 ## What Pocket ID sends
@@ -56,7 +56,7 @@ Creating an account doesn't send anything either, so nobody gets a welcome email
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Login code            | Someone asks for one with **Email me a login code** on the sign-in page                                                                                         | You, on the **Sign-in** tab, or the person, under **My account → Preferences**                                     |
 | "Login codes are off" | Someone asks for a code, but login codes are off for that person                                                                                                | You, by setting **Login codes by email** to **Off** on the **Sign-in** tab                                         |
-| Login code from you   | You click **Login code…** on a user, then **Send by email**                                                                                                     | Nobody, you send it by hand                                                                                        |
+| Login code from you   | You click **Login code** on a user, then **Send by email**                                                                                                     | Nobody, you send it by hand                                                                                        |
 | Signup link           | You create a [signup token](/docs/setup/user-management#signup-links) and fill in its **Email** field                                                           | Nobody, you send it by hand                                                                                        |
 | New sign-in           | Someone signs in to the account                                                                                                                                 | The person, with **Sign-in notifications**                                                                         |
 | API key expiring      | A nightly check finds a key that expires within 7 days                                                                                                          | The person, with **API key expiry warnings**                                                                       |

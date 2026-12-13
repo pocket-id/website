@@ -100,7 +100,7 @@ Also verify that **Allowed groups** on the client's **Access** tab in Pocket ID 
 ### Authentication fails silently after redirect
 
 The client secret in Pocket ID does not match the one configured in Technitium.
-Add a new secret on the client's **Credentials** tab in Pocket ID with **Generate secret…**, then update the Technitium SSO config with the new value.
+Add a new secret on the client's **Credentials** tab in Pocket ID with **Generate secret**, then update the Technitium SSO config with the new value.
 
 ### Group mapping has no effect (user logs in but gets wrong permissions)
 

@@ -21,7 +21,8 @@ Open the account menu behind your avatar and pick **MCP server**.
 <Screenshot name="mcp-server" alt="The MCP server dialog with the server URL and a copy button" narrow />
 
 It's your Pocket ID address with `/api/admin/mcp` on the end, like `https://id.example.com/api/admin/mcp`.
-Only admins see the menu item, and only admins get in: every request needs at least one admin permission.
+Only admins see the menu item, and only while **API keys** or **Client ID metadata documents** is on under **Administration → Configuration → Features**.
+Only admins get in, too: every request needs at least one admin permission.
 
 There's no switch to turn it off, so to keep it off the internet, [block `/api/admin/` at your reverse proxy](/docs/advanced/hardening#keep-the-admin-api-private).
 
@@ -110,7 +111,7 @@ For assistants that ask you for a client ID.
 
 1. Turn on **APIs** under **Administration → Configuration → Features**.
 2. [Add a client](/docs/setup/connect-an-app) with the assistant's callback URL.
-3. Open **Administration → APIs → Pocket ID → Clients**, click **Add client…** and pick the new client.
+3. Open **Administration → APIs → Pocket ID → Clients**, click **Add client** and pick the new client.
 4. Tick permissions under **On behalf of people**, then click **Save access**.
    Confirm with your passkey if Pocket ID asks.
 5. Enter the client ID in your assistant.
