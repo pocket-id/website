@@ -2174,6 +2174,13 @@
           "apiKeyExpiryEmails": {
             "type": "boolean"
           },
+          "backupPasskeyReminderDismissedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "emailLoginCodes": {
             "type": [
               "boolean",
@@ -3045,6 +3052,17 @@
         ],
         "type": "object"
       },
+      "passkeyEndpointsDto": {
+        "properties": {
+          "enroll": {
+            "type": "string"
+          },
+          "manage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "requestCreateDto": {
         "properties": {
           "expiresAt": {
@@ -3555,6 +3573,38 @@
           }
         },
         "summary": "Get OpenID Connect discovery configuration",
+        "tags": [
+          "Well Known"
+        ]
+      }
+    },
+    "/.well-known/passkey-endpoints": {
+      "get": {
+        "description": "Returns the W3C passkey endpoints document, which tells credential managers where a user adds and manages passkeys",
+        "operationId": "GET_/.well-known/passkey-endpoints",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/passkeyEndpointsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get passkey endpoints",
         "tags": [
           "Well Known"
         ]
@@ -5006,11 +5056,13 @@
                     "description": "Background image file",
                     "format": "binary",
                     "type": "string"
+                  },
+                  "url": {
+                    "description": "HTTP or HTTPS URL that Pocket ID downloads the file from instead of an uploaded file, which it takes precedence over",
+                    "format": "uri",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ],
                 "type": "object"
               }
             }
@@ -5224,11 +5276,13 @@
                     "description": "Profile picture image file",
                     "format": "binary",
                     "type": "string"
+                  },
+                  "url": {
+                    "description": "HTTP or HTTPS URL that Pocket ID downloads the file from instead of an uploaded file, which it takes precedence over",
+                    "format": "uri",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ],
                 "type": "object"
               }
             }
@@ -5291,11 +5345,13 @@
                     "description": "Email logo image file",
                     "format": "binary",
                     "type": "string"
+                  },
+                  "url": {
+                    "description": "HTTP or HTTPS URL that Pocket ID downloads the file from instead of an uploaded file, which it takes precedence over",
+                    "format": "uri",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ],
                 "type": "object"
               }
             }
@@ -5358,11 +5414,13 @@
                     "description": "Favicon file (.svg/.png/.ico)",
                     "format": "binary",
                     "type": "string"
+                  },
+                  "url": {
+                    "description": "HTTP or HTTPS URL that Pocket ID downloads the file from instead of an uploaded file, which it takes precedence over",
+                    "format": "uri",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ],
                 "type": "object"
               }
             }
@@ -5604,11 +5662,13 @@
                     "description": "Logo image file",
                     "format": "binary",
                     "type": "string"
+                  },
+                  "url": {
+                    "description": "HTTP or HTTPS URL that Pocket ID downloads the file from instead of an uploaded file, which it takes precedence over",
+                    "format": "uri",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ],
                 "type": "object"
               }
             }
@@ -15074,6 +15134,13 @@
                   "apiKeyExpiryEmails": {
                     "type": "boolean"
                   },
+                  "backupPasskeyReminderDismissedAt": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "emailLoginCodes": {
                     "type": [
                       "boolean",
@@ -15105,6 +15172,13 @@
                 "properties": {
                   "apiKeyExpiryEmails": {
                     "type": "boolean"
+                  },
+                  "backupPasskeyReminderDismissedAt": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "emailLoginCodes": {
                     "type": [
