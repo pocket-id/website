@@ -224,7 +224,7 @@ Pocket ID stops right away when something's wrong, and Docker keeps restarting i
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config error: ENCRYPTION_KEY must be at least 16 bytes long`             | The key is missing or too short. Check `ENCRYPTION_KEY` in your `.env`.                                                                     |
 | `config error: APP_URL must not contain a path`                           | Pocket ID can't live below a path. Give it its own host name, like `id.example.com`.                                                        |
-| `the SQLite database folder /app/data isn't writable by user 65532:65532` | You mounted a host folder. Change its owner to `65532:65532`, or run the container as the folder's owner with `user:`.                      |
+| `the SQLite database folder /app/data isn't writable by user 65532:65532` | You mounted a host folder. Change its owner to `65532:65532`.                                                                               |
 | `it appears that there's already one instance of Pocket ID running`       | Another container uses the same data, so stop it. Or the last one crashed less than 90 seconds ago, and it comes back by itself after that. |
 | `bind: address already in use`                                            | Something else already uses port `1411`. With Docker, change the left side of `1411:1411` in the compose file. With the binary, set `PORT`. |
 

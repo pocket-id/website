@@ -48,6 +48,7 @@ Pocket ID can't run under a path, so give it its own subdomain.
 The v3 image runs as user `65532:65532` and no longer changes the owner of mounted folders, so a bind mount like `./data:/app/data` keeps its owner from the host.
 
 Run `sudo chown -R 65532:65532 ./data`, or run Pocket ID as the folder's owner with `user:` in your compose file.
+With `user:`, every folder has to be a host folder that belongs to that user, because a new named volume belongs to `65532`.
 `PUID` and `PGID` don't do anything in v3.
 
 ### `it appears that there's already one instance of Pocket ID running`

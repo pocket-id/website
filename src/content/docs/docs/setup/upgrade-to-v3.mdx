@@ -55,7 +55,7 @@ Switch to the plain tag, which is distroless now.
 
    On Postgres, dump the database too.
 
-3. Change the image tag and add a volume for the new cache folder.
+3. Change the image tag and mount a folder for the new cache.
 
    ```diff title="docker-compose.yml"
     services:
@@ -68,22 +68,23 @@ Switch to the plain tag, which is distroless now.
           - 1411:1411
         volumes:
           - "./data:/app/data"
-   +      - "pocket-id-cache:/app/cache"
-   +
-   +volumes:
-   +  pocket-id-cache:
+   +      - "./cache:/app/cache"
    ```
 
    On a `-distroless` tag, drop the suffix: the plain tag is distroless now.
 
-4. Hand the data folder to the new container user.
+4. Create the cache folder and hand both folders to the new container user.
 
    ```bash
-   sudo chown -R 65532:65532 ./data
+   mkdir -p cache
+   sudo chown -R 65532:65532 ./data ./cache
    ```
 
    v3 runs as user `65532` and no longer changes owners for you, so without this it stops with _isn't writable by user 65532:65532_.
-   If your data is on a named volume, or you'd rather keep the old owner, set `user: "1000:1000"` (your old `PUID:PGID`) on the service.
+   Create the cache folder yourself, because Docker creates a missing one as root.
+   The upgrade tool runs from it, so it has to be on a filesystem that allows running programs.
+
+   To keep your old user instead, for example on a NAS that expects a fixed owner, set `user: "1000:1000"` (your old `PUID:PGID`) on the service and use that owner in the command above.
 
 5. Clean up your `.env` with the [changes for your setup](#what-changed): remove `PUID` and `PGID`, rename the old variables, and point a SQLite `DB_CONNECTION_STRING` at a folder.
 
@@ -158,7 +159,7 @@ In Docker, mount it there:
 ```yaml title="docker-compose.yml" ins={4}
 volumes:
   - "./data:/app/data"
-  - "pocket-id-cache:/app/cache"
+  - "./cache:/app/cache"
   - "./pocket-id-upgrade_linux_amd64.gz:/app/pocket-id-upgrade_linux_amd64.gz:ro"
 ```
 
@@ -198,7 +199,7 @@ The [Docker Compose steps](#upgrade) already cover these.
 - `PUID` and `PGID` are gone.
   Make the data folder writable for `65532`, or set `user:` on the service.
 - Pocket ID keeps the GeoLite database and default profile pictures in a new cache folder, `/app/cache`.
-  Mount a volume there, it doesn't need a backup.
+  Mount a folder with the same owner as the data folder there, it doesn't need a backup.
 
 </SetupChange>
 
