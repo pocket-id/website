@@ -40,6 +40,8 @@ A few things that catch people out:
   The access token gets none of them unless you [map them there](#shape-claims-with-a-policy).
 - The person can untick every scope except `openid`, so an app can't count on getting `groups`.
 - A scope Pocket ID doesn't know is dropped without an error, so the app signs in fine but misses the claims.
+- The `picture` link works without signing in, because apps load it directly.
+  Anyone who knows a person's ID can see their profile picture.
 
 ## Add your own claims
 
