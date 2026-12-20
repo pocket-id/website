@@ -12,15 +12,15 @@ client:
 ---
 
 :::note
-Native OIDC authentication was introduced in Bazarr v1.6.3-beta.36. Earlier releases do not support OIDC.
+Native OIDC authentication is supported in Bazarr v1.6.3 and later
 :::
 
 ::create-client
 
 ## Configure Bazarr
 
-:::note
-Local password login is disabled while OIDC authentication is enabled. For more information on configuring Bazarr, see the [Bazarr OpenID Connect authentication docs](https://wiki.bazarr.media/Additional-Configuration/OpenID-Connect/)
+:::caution
+Local password login is disabled while OIDC authentication is enabled.
 :::
 
 ### Via the web interface
@@ -70,15 +70,15 @@ auth:
 
 A public client does not need a client secret. If you use a confidential client, provide its secret through a secret file or the `BAZARR_OIDC_CLIENT_SECRET` environment variable.
 
-For more information, check the [Bazarr wiki](https://wiki.bazarr.media)
+For more information, check the [Bazarr wiki](https://wiki.bazarr.media) and the [Bazarr OpenID Connect authentication docs](https://wiki.bazarr.media/Additional-Configuration/OpenID-Connect/).
 
 ## Troubleshooting
 
-- Check that the URLs use HTTPs. HTTP callbacks are not supported.
-- Check that PKCE is enabled in the client configuration in case a client secret is not provided.
-- Check that the client secret file is readable by Bazarr and contains the correct secret.
-
 :::danger
-If for some reason you can't log in, you'll need to modify the `config.yaml` file. Under `auth`, change the `type` back to `form` or `basic` to disable OIDC login.
+If for some reason you can't log in, you'll need to modify the `config.yaml` file.\
+Under `auth`, change the `type` back to `form` or `basic` to disable OIDC login.
 :::
 
+- Check that the URLs use **HTTPs**. HTTP callbacks are not supported.
+- Check that **PKCE** is enabled in the client configuration in case a client secret is not provided.
+- Check that the client secret file is readable by Bazarr.
