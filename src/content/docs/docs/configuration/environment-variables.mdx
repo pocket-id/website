@@ -98,7 +98,7 @@ Most setups leave TLS to the [reverse proxy](/docs/setup/reverse-proxy).
 | ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `TRUST_PROXY`       | `false` | `true` trusts every proxy, or list the IPs and CIDR ranges to trust; without it, every request seems to come from the proxy |
 | `TRUSTED_PLATFORM`  | none    | Take the client IP from this one header, like `CF-Connecting-IP`                                                            |
-| `PROXY_PROTOCOL`    | `false` | Accept the PROXY protocol from these addresses, in the same format as `TRUST_PROXY`                                         |
+| `PROXY_PROTOCOL`    | `false` | Require the PROXY protocol from these proxies, in the same format as `TRUST_PROXY`; other clients can connect directly      |
 | `LOCAL_IPV6_RANGES` | none    | Comma-separated IPv6 ranges that count as your local network                                                                |
 
 ## Security
