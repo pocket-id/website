@@ -2763,10 +2763,15 @@
             "maxLength": 50,
             "minLength": 1,
             "type": "string"
+          },
+          "resource": {
+            "maxLength": 350,
+            "type": "string"
           }
         },
         "required": [
-          "name"
+          "name",
+          "resource"
         ],
         "type": "object"
       },
@@ -2966,6 +2971,7 @@
             "type": "string"
           },
           "redirectPath": {
+            "maxLength": 2048,
             "type": "string"
           }
         },
@@ -4128,6 +4134,10 @@
                     "maxLength": 50,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "resource": {
+                    "maxLength": 350,
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -4150,6 +4160,10 @@
                   "name": {
                     "maxLength": 50,
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "resource": {
+                    "maxLength": 350,
                     "type": "string"
                   }
                 },
@@ -10024,22 +10038,30 @@
         "security": [
           {
             "apiKey": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2ClientCredentials": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "session": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           }
         ],
@@ -10206,22 +10228,30 @@
         "security": [
           {
             "apiKey": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2ClientCredentials": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "session": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           }
         ],
@@ -10279,22 +10309,30 @@
         "security": [
           {
             "apiKey": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2ClientCredentials": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "session": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           }
         ],
@@ -10337,22 +10375,30 @@
         "security": [
           {
             "apiKey": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "oauth2ClientCredentials": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           },
           {
             "session": [
-              "clients:write"
+              "clients:write",
+              "users:read",
+              "groups:read"
             ]
           }
         ],
