@@ -27,7 +27,7 @@ The following is the minimal configuration needed to set up Pocket ID OIDC with 
 
 ### Option A: Configuration file (recommended)
 
-1. Add the following to your `config.yaml`, replacing values from Step 6:
+1. Add the following to your `config.yaml`, replacing the values with the ones you copied above:
 ```yaml
 social_backends:
   - 'allauth.socialaccount.providers.openid_connect'
@@ -48,7 +48,7 @@ social_providers:
 
 ### Option B: Environment variables
 
-1. Add the following lines to your InvenTree `.env`, replacing the values from Step 7:
+1. Add the following lines to your InvenTree `.env`, replacing the values with the ones you copied above:
    ```bash
    INVENTREE_SOCIAL_BACKENDS=allauth.socialaccount.providers.openid_connect
    INVENTREE_SOCIAL_PROVIDERS={"openid_connect": {"SERVERS": [{"id": "pocket-id", "name": "Pocket ID", "server_url": "https://<pocketid-domain.tld>", "APP": {"client_id": "<your_client_id_from_above>", "secret": "<your_client_secret_from_above>"}}]}}

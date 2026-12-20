@@ -23,9 +23,9 @@ Replace `wallos.example.com` with the URL of your [Wallos] instance and `id.exam
    - **Display Name** of your choice (for example `PocketID`)
    - **Client ID**: the **Client ID** from Pocket ID
    - **Client Secret**: the **Client secret** from Pocket ID
-   - **Auth URL**: the **Authorization URL** from Pocket ID
-   - **Token URL**: the **Token URL** from Pocket ID
-   - **User info URL**: the **Userinfo URL** from Pocket ID
+   - **Auth URL**: the **Authorization** from Pocket ID
+   - **Token URL**: the **Token** from Pocket ID
+   - **User info URL**: the **Userinfo** from Pocket ID
 3. _(Optional)_ Enable automatic user creation.
 4. Set **Redirect URL** to `wallos.example.com/index.php`.
 5. Turn the OIDC toggle on.

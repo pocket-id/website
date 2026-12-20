@@ -15,12 +15,13 @@ Any changes other than those explicitly mentioned in this guide could cause issu
 
 ## Create groups in Pocket ID
 
-1. In Pocket ID, open **Administration → User Groups** and click **Add Group** for each of these four groups:
-   - **Friendly Name** `ocis admin users group`, **Name** `ocisAdmin`
-   - **Friendly Name** `ocis space admin user group`, **Name** `ocisSpaceAdmin`
-   - **Friendly Name** `ocis user group`, **Name** `ocisUser`
-   - **Friendly Name** `ocis guest group`, **Name** `ocisGuest`
-2. On each group's page, add a claim under **Custom Claims** with the key `roles` and the group's name as the value, and save:
+1. In Pocket ID, open **Administration → Groups** and click **Add group** for each of these four groups:
+   - **Friendly name** `ocis admin users group`, **Name** `ocisAdmin`
+   - **Friendly name** `ocis space admin user group`, **Name** `ocisSpaceAdmin`
+   - **Friendly name** `ocis user group`, **Name** `ocisUser`
+   - **Friendly name** `ocis guest group`, **Name** `ocisGuest`
+2. Turn on **Custom claims** under **Administration → Configuration → Features**.
+   Then, on each group's **Custom claims** tab, add a claim with the key `roles` and the group's name as the value, and save:
    - `ocisAdmin` group: `roles` = `ocisAdmin`
    - `ocisSpaceAdmin` group: `roles` = `ocisSpaceAdmin`
    - `ocisUser` group: `roles` = `ocisUser`
@@ -29,15 +30,16 @@ Any changes other than those explicitly mentioned in this guide could cause issu
 
 ## Create the client in Pocket ID
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `oCIS`, choose **Public Client** as the client type and add the callback URLs:
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
+2. Enter a name such as `oCIS`, pick **Public** as the **Client type** and enter `https://ocis.example.com/` as the **Callback URL**.
+3. Click **Create client** and copy the **Client ID**.
+4. Under **Redirects**, add the other callback URLs to **Callback URLs**:
    ```
-   https://ocis.example.com/
    https://ocis.example.com/oidc-callback.html
    https://ocis.example.com/oidc-silent-redirect.html
    ```
-3. Click **Create** and copy the **Client ID**.
-4. On the client's **Access** tab, select `ocisAdmin`, `ocisSpaceAdmin`, `ocisUser` and `ocisGuest` under **Allowed User Groups**.
+5. Click **Save**.
+6. On the **Access** tab, tick `ocisAdmin`, `ocisSpaceAdmin`, `ocisUser` and `ocisGuest` under **Allowed groups** and click **Save**.
 
 ## Configure oCIS
 
@@ -106,18 +108,18 @@ directives:
 ## Create the desktop and mobile clients
 
 The client IDs and secrets are hardcoded in the ownCloud desktop and mobile clients.
-You can find these values in the [ownCloud documentation](https://doc.owncloud.com/server/10.15/admin_manual/configuration/user/oidc/oidc.html#client-ids-secrets-and-redirect-uris).
+You can find these values in the [ownCloud documentation](https://doc.owncloud.com/ocis/9.0/developer/apis/http/authorization.html).
 
 Pocket ID doesn't support hardcoded client secrets.
 Because ownCloud implements the optional PKCE extension, you can create the desktop and mobile clients as public clients instead.
 
 For each client below:
 
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter the name and the callback URL from the list, and choose **Public Client** as the client type.
-3. Click **Set custom client ID** and enter the client ID from the list.
-4. Click **Create**.
-5. On the client's **Access** tab, select `ocisAdmin`, `ocisSpaceAdmin`, `ocisUser` and `ocisGuest` under **Allowed User Groups**.
+1. In Pocket ID, open **Administration → Clients** and click **Add client**.
+2. Enter the name from the list, pick **Public** as the **Client type** and enter the callback URL from the list as the **Callback URL**.
+3. Click **Set a custom client ID** and enter the client ID from the list.
+4. Click **Create client**.
+5. On the **Access** tab, tick `ocisAdmin`, `ocisSpaceAdmin`, `ocisUser` and `ocisGuest` under **Allowed groups** and click **Save**.
 
 The clients:
 

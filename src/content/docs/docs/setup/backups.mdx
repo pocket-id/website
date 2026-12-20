@@ -1,0 +1,205 @@
+---
+title: Backups and moving
+description: What to keep safe, how to take a backup you can restore, and how to move Pocket ID to another server or database.
+seoTitle: Back up, restore and migrate Pocket ID (SQLite to PostgreSQL)
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+A Pocket ID backup is two things: your data and your encryption key.
+Lose either one and the other is no use on its own.
+
+## What to back up
+
+<Options>
+	<Option title="Back up" tag="Keep">
+		- The `data` folder: `pocket-id.db`, `francis.db` and `uploads/`
+		- Or, with PostgreSQL, the database plus wherever your uploads live
+		- Your `ENCRYPTION_KEY`
+	</Option>
+	<Option title="Skip" tag="Can go">
+		- The `cache` folder, which Pocket ID downloads or renders again
+		- `uploads/fido/`, the authenticator metadata it downloads again
+	</Option>
+</Options>
+
+Back up the whole `data` folder, not only `pocket-id.db`.
+The admin settings, sign-in sessions and login codes live in `francis.db` right next to it.
+
+Where that data sits depends on your setup:
+
+| Setup | Back up |
+| --- | --- |
+| SQLite, the default | The `data` folder. With the Compose file that's the `pocket-id-data` volume, mounted at `/app/data`. |
+| PostgreSQL | The database and the `data/uploads` folder |
+| PostgreSQL with `FILE_BACKEND=database` | The database. The uploads are stored in it. |
+| PostgreSQL with `FILE_BACKEND=s3` | The database and the bucket |
+| PostgreSQL with `FILE_BACKEND=shared-filesystem` | The database and the shared volume |
+
+With PostgreSQL the settings live in the same database, so a dump covers them.
+
+## Keep the encryption key safe
+
+Pocket ID encrypts its signing keys, SCIM tokens and secret settings with `ENCRYPTION_KEY`.
+It never stores the key, so a backup without it is a backup you can't use.
+Put a copy in your password manager, because if the server dies, the `.env` file usually dies with it.
+
+:::danger[No key, no restore]
+Start Pocket ID on restored data with a different key and it stops right away:
+
+```text
+Failed to run pocket-id error="failed to initialize services: failed to load signing key: error loading signing key: failed to load key: failed to decrypt key: failed to decrypt data"
+```
+:::
+
+## Take a backup
+
+<Options>
+	<Option title="Export" tag="No downtime" when="you want a backup while Pocket ID keeps running, or you plan to move.">
+		One ZIP with the database, the settings and the uploads.
+	</Option>
+	<Option title="Copy the files" when="you already back up volumes or PostgreSQL with your own tools.">
+		Stop Pocket ID, copy the `data` folder or dump the database, then start it again.
+	</Option>
+</Options>
+
+Why stop it first?
+While it runs, SQLite keeps the newest writes in a separate `-wal` file, and a copy can miss them.
+
+### Export
+
+<Tabs syncKey="run">
+<TabItem label="Docker">
+
+```bash
+docker compose run --rm -T pocket-id /app/pocket-id export --path - > pocket-id-export.zip
+```
+
+With `--path -` the ZIP goes to stdout, so it lands on your host instead of inside the container.
+
+</TabItem>
+<TabItem label="Binary">
+
+```bash
+./pocket-id export
+```
+
+Run it from the folder the server runs in, so it finds the same `.env` and `data` folder.
+
+</TabItem>
+</Tabs>
+
+The export reads one consistent snapshot, so it's safe while people sign in.
+A failed export leaves an earlier file with the same name untouched, which makes it a good fit for a nightly job.
+
+| Entry | What it holds |
+| --- | --- |
+| `database.json` | Every table: users, groups, passkeys, clients, APIs, API keys, the audit log and the signing keys (still encrypted) |
+| `francis.bin` | The settings, sign-in sessions, login codes and scheduled job state |
+| `uploads/` | Every uploaded file, such as the logo, background, favicon, profile pictures and client logos |
+
+It leaves out the `ENCRYPTION_KEY`, the `cache` folder and the FIDO metadata.
+
+:::danger
+The ZIP isn't encrypted.
+It holds every user and the whole audit log in plain JSON, so store it as carefully as the database itself.
+:::
+
+## Restore
+
+### From a file copy
+
+Stop Pocket ID, put the `data` folder back (or the database dump and the uploads), and start it again with the same `ENCRYPTION_KEY`.
+
+### From an export
+
+Import replaces all the data of the instance it runs against.
+Before it touches anything, it shows what it's about to erase and asks:
+
+```text
+WARNING: This feature is experimental and may not work correctly. Please create a backup before proceeding and report any issues you encounter.
+
+WARNING: Import will erase all existing data at the following locations:
+Database:      /app/data
+Uploads Path:  /app/data/uploads
+Do you want to continue? [y/N]:
+```
+
+With PostgreSQL it prints the connection string there, password included, so mind who's watching.
+
+<Tabs syncKey="run">
+<TabItem label="Docker">
+
+```bash
+docker compose stop pocket-id
+docker compose run --rm -T pocket-id /app/pocket-id import --yes --path - < pocket-id-export.zip
+docker compose up -d pocket-id
+```
+
+The ZIP comes in on stdin, so the question can't read your answer from there.
+That's what `--yes` is for.
+
+</TabItem>
+<TabItem label="Binary">
+
+```bash
+# Stop the Pocket ID service first, then:
+./pocket-id import --path pocket-id-export.zip
+```
+
+Run it from the folder the server runs in, then start the service again.
+
+</TabItem>
+</Tabs>
+
+It ends with `Import completed successfully.`
+If the archive came from an older v3 release, Pocket ID updates the database on its next start.
+The other flags are on [Command line](/docs/reference/cli#import).
+
+When it doesn't work:
+
+| You see | What it means |
+| --- | --- |
+| `Pocket ID must be stopped first` | An instance is still running. Stop it. Right after a crash the dead instance counts for up to 90 seconds, and `--forcefully-acquire-lock` waits that out for you. |
+| `schema version … is older than the one of Pocket ID v3` | The ZIP came from v2. Import it with v2, then [upgrade to v3](/docs/setup/upgrade-to-v3). |
+| `file … too large` | A file in the ZIP is over 50 MiB. |
+
+Uploads that aren't in the archive stay where they are.
+With `FILE_BACKEND=database` they're erased with the rest of the database.
+
+## Move to another server or database
+
+There's no separate migration command.
+Moving is an export on one side and an import on the other, and that works across databases too: SQLite to PostgreSQL, or back.
+
+<Flow
+	caption="The archive carries everything except the encryption key, so the new setup needs the same ENCRYPTION_KEY."
+	nodes={[
+		{ id: 'old', title: 'Old setup', sub: 'SQLite' },
+		{ id: 'zip', title: 'Archive', mono: 'pocket-id-export.zip', tone: 'key' },
+		{ id: 'new', title: 'New setup', sub: 'PostgreSQL' }
+	]}
+	edges={[
+		{ from: 'old', to: 'zip', label: 'export' },
+		{ from: 'zip', to: 'new', label: 'import', key: true }
+	]}
+/>
+
+<Steps>
+
+1. Export from the old setup, and copy the ZIP to where the new one runs.
+
+2. If Pocket ID already runs on the new setup, stop it.
+
+3. Give the new setup the same `.env`, and change only what you're moving: `DB_CONNECTION_STRING` for [PostgreSQL](/docs/setup/database), `FILE_BACKEND` for other file storage.
+   Leave `ENCRYPTION_KEY` exactly as it was.
+
+4. Import the ZIP with the new settings, using the same Pocket ID version you exported from or a newer one.
+   It creates the tables in the new database and writes the files to the new storage.
+
+5. Start Pocket ID.
+
+</Steps>

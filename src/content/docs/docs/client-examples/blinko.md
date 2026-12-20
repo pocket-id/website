@@ -23,9 +23,9 @@ client:
      This must match the end of the callback URL you added in Pocket ID.
    - **Provider Name**: `Pocket ID` (or your preferred display name).
    - **Provider Icon**: _(Optional)_ an icon string, such as `streamline-ultimate:touch-id-bold`.
-5. Paste the **OIDC Discovery URL** from Pocket ID into the **WellKnown URL** field, for example `https://id.example.com/.well-known/openid-configuration`.
+5. Paste the **Discovery URL** from Pocket ID into the **WellKnown URL** field, for example `https://id.example.com/.well-known/openid-configuration`.
    The authorization, token and userinfo URLs are fetched automatically.
-   If they aren't, copy them from the client's page in Pocket ID under **Show more details**.
+   If they aren't, copy them from the client's page in Pocket ID after clicking **Show all endpoints**.
    The scopes are `openid email profile groups`.
 6. Enter the **Client ID** and the **Client secret** from Pocket ID.
 7. Save the settings and sign in with Pocket ID to test it.

@@ -41,7 +41,7 @@ This feature requires the OIDC server to provide a claim in the ID token with an
    - BookStack_Admin
    - BookStack_Editor
    - BookStack_Viewer
-2. In Pocket ID, open **Administration → User Groups** and create matching groups with **Add Group** (**Friendly Name** and **Name**):
+2. In Pocket ID, open **Administration → Groups** and create matching groups with **Add group** (**Friendly name** and **Name**):
    - BookStack Admin (`bookstack_admin`)
    - BookStack Editor (`bookstack_editor`)
    - BookStack Viewer (`bookstack_viewer`)

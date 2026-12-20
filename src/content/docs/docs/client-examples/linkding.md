@@ -18,7 +18,7 @@ For more details, see the [Linkding documentation](https://linkding.link/install
 
 1. Add the following environment variables to your Linkding `.env` file.
    Replace `<client-id>` and `<client-secret>` with the **Client ID** and **Client secret** from Pocket ID.
-   The endpoints are listed in Pocket ID under **Show more details** (**Authorization URL**, **Token URL**, **Userinfo URL** and **Certificate URL**).
+   The endpoints are listed in Pocket ID under **Show all endpoints** (**Authorization**, **Token**, **Userinfo** and **JWKS**).
 
    ```ini
    # Enable OIDC in Linkding

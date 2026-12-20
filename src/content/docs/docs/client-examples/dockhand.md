@@ -11,7 +11,8 @@ client:
 
 ::create-client
 
-For a local Docker installation of Dockhand, the callback URL can also use the local IP address with `http` and the Dockhand port, for example `http://192.168.x.xxx:3866/api/auth/oidc/callback`.
+If you reach a local Dockhand over `http` by its IP address and port, use that address in the callback URL instead, for example `http://192.168.x.xxx:3866/api/auth/oidc/callback`.
+Pocket ID refuses plain `http` callback URLs to anything but localhost, so this also needs [`ALLOW_INSECURE_CALLBACK_URLS=true`](/docs/configuration/environment-variables#security) in Pocket ID.
 
 ## Configure Dockhand
 
@@ -30,4 +31,4 @@ For a local Docker installation of Dockhand, the callback URL can also use the l
    | Email claim        | Email claim                             | `email`                                               |
    | Display name claim | Display name claim                      | `name`                                                |
 
-When you access a local Dockhand installation, the **Redirect URI** in the Dockhand SSO / OIDC settings can be `http://192.168.x.xxx:3866/api/auth/oidc/callback` without HTTPS.
+For a local Dockhand over `http`, set **Redirect URI** to the same `http` callback URL you added in Pocket ID.

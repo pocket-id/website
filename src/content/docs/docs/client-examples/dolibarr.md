@@ -28,9 +28,9 @@ The email addresses of the Pocket ID and Dolibarr accounts must match.
    - **Client Id**: the **Client ID** from Pocket ID.
    - **Client secret**: the **Client secret** from Pocket ID.
    - **Scopes**: `openid profile email`
-   - **Authorize URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **User info URL**: the **Userinfo URL** from Pocket ID.
-   - **Logout URL**: the **Logout URL** from Pocket ID.
+   - **Authorize URL**: the **Authorization** URL from Pocket ID.
+   - **Token URL**: the **Token** URL from Pocket ID.
+   - **User info URL**: the **Userinfo** URL from Pocket ID.
+   - **Logout URL**: the **End session** URL from Pocket ID.
 4. In the file `conf.php`, replace the current value of `dolibarr_main_authentication` with `openid_connect,dolibarr`.
 5. Log out and sign in with Pocket ID to test it.

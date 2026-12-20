@@ -26,7 +26,7 @@
 	border-radius: 999px;
 	font-family: var(--font-mono);
 	font-size: 0.6875rem;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	text-transform: uppercase;
 	background: var(--sl-color-gray-6);
@@ -86,7 +86,7 @@
 .api-name {
 	font-family: var(--font-mono);
 	font-size: 0.8125rem;
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--sl-color-white);
 }
 .api-type {
@@ -181,12 +181,32 @@
 	margin-top: 0.75rem;
 	padding: 0.75rem 0.875rem;
 	border: 1px solid var(--surface-border);
-	border-radius: 0.875rem;
+	border-radius: var(--radius);
 	background: var(--surface);
-	box-shadow: var(--surface-shadow);
 }
 .api-endpoint .api-path {
 	padding-top: 0.0625rem;
+}
+/* The scope a route requires sits right under the endpoint bar, with the credentials that can hold it in the type face */
+.api-access {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.625rem;
+	margin: 0.625rem 0 0;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+.api-access code {
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--sl-color-white);
+}
+.api-access span {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
 }
 .api-guide {
 	margin: 0.75rem 0 0;
@@ -234,7 +254,7 @@
 	margin-bottom: 0.5rem;
 	padding: 0.75rem 0.875rem;
 	border: 1px solid var(--surface-border);
-	border-radius: 0.875rem;
+	border-radius: var(--radius);
 }
 .api-status {
 	display: flex;
@@ -257,7 +277,7 @@
 .api-status b {
 	font-family: var(--font-mono);
 	font-size: 0.75rem;
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--sl-color-white);
 }
 .api-status span {
@@ -271,9 +291,8 @@
 	list-style: none;
 	overflow: hidden;
 	border: 1px solid var(--surface-border);
-	border-radius: 0.875rem;
+	border-radius: var(--radius);
 	background: var(--surface);
-	box-shadow: var(--surface-shadow);
 }
 .api-index > li {
 	margin: 0;

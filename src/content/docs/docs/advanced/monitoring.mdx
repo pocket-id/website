@@ -1,0 +1,245 @@
+---
+title: Audit log and monitoring
+description: See who signed in from where, check that Pocket ID is up, and send its logs, traces and metrics to your own tools.
+seoTitle: Audit log, SIEM forwarding, health checks, logs and OpenTelemetry
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+Pocket ID keeps a record of every sign-in and every change to accounts, apps and groups.
+Admins see all of it in one place.
+
+<Screenshot name="audit-log" alt="The admin audit log with filter chips on top and a day of sign-ins, client changes and group changes" caption="Administration → Audit log. Each row says what happened, who did it and what it was about." />
+
+## Who did what
+
+There are two views of the same log.
+
+| Page | Who sees it | Where | What's on it |
+| --- | --- | --- | --- |
+| **Activity** | Everyone | **Account → Activity** | The **Devices** they're signed in on, and a **History** of sign-ins and changes to their own account |
+| **Audit log** | Admins | **Administration → Audit log** | Everything, for everyone, with filters |
+
+A person's **History** only holds entries *about* them.
+So when you, as an admin, add Alex to the Family group, that entry shows up in Alex's history, not in yours.
+
+Click any row for the **IP address**, **Approximate location**, **Device** and the **Raw data** as JSON.
+On the admin page, the **Location and device** and **IP address** columns stay hidden until you turn them on with the sliders button at the end of the header row.
+
+### Narrow it down
+
+Each filter on the admin page is a chip that starts at **Any**.
+
+| Filter | What it does |
+| --- | --- |
+| **Date** | **Last 24 hours**, the last 7, 30 or 90 days, or a **Custom range**, all in your browser's time zone |
+| **User** | Entries about that person *and* things that person did |
+| **Event** | One kind of event, like **Sign-in** or **Client updated** |
+| **App** | Entries that name that client, like Immich |
+| **Network** | **Internal networks** shows only addresses from your LAN or Tailscale |
+
+### What gets recorded
+
+- Sign-ins of every kind, and apps people authorize
+- Passkeys, login codes, email changes, API keys and signed-out devices
+- Accounts created, deleted, disabled or enabled, and admin rights granted or taken away
+- Changes to apps, client secrets, groups and group members
+
+Failed sign-in attempts aren't recorded.
+Neither are changes to the configuration, or edits to a name or username.
+
+**Performed by** says who did it and how, like "via API key Terraform".
+When no person did it, it shows the app that did, or **LDAP sync**, **Command line**, **Static API key** or **System**.
+
+### The New browser badge
+
+A sign-in gets a yellow **New browser** badge when the person has signed in before, but never with this browser on this operating system.
+Browser updates don't count.
+It only compares against sign-ins still in the log, so a browser that hasn't been used for longer than the retention period gets flagged again.
+
+### How long entries stay
+
+Pocket ID deletes entries older than 90 days, once a day.
+Deleting a user doesn't: their entries stay, with the username they had.
+Change that with `AUDIT_LOG_RETENTION_DAYS`:
+
+```env title=".env"
+AUDIT_LOG_RETENTION_DAYS=365
+```
+
+There's no way to keep entries forever.
+If you need them longer, [send them to a SIEM](#send-the-audit-log-to-a-siem) or pull them through the [REST API](/docs/api) (`GET /api/admin/audit-logs`).
+
+:::caution
+Lowering the number deletes the older entries on the next daily run, and there's no getting them back.
+:::
+
+## Where sign-ins come from
+
+Entries carry an approximate location, and so do the signed-in devices and the sign-in notification email.
+
+| Location | Why |
+| --- | --- |
+| Zürich, Switzerland | A public address, found in the GeoLite database |
+| LAN, Internal Network | A private, loopback or link-local address, or an IPv6 address in `LOCAL_IPV6_RANGES` |
+| Tailscale, Internal Network | An address in `100.64.0.0/10` |
+| **Unknown** | A public address Pocket ID couldn't look up, usually because there's no database yet |
+
+Out of the box, there's no database.
+MaxMind's GeoLite2 City database is free, but it needs a license key.
+
+<Steps>
+
+1. Create a free account at MaxMind and generate a license key.
+
+2. Add it to your `.env` and restart Pocket ID:
+
+   ```env title=".env"
+   MAXMIND_LICENSE_KEY=your-license-key
+   ```
+
+3. Check the log for `GeoLite2 City database successfully refreshed`.
+
+</Steps>
+
+Pocket ID keeps the database in its [cache folder](/docs/setup/installation#what-the-two-volumes-hold) and downloads a fresh one every 14 days.
+The location is looked up when the entry is written, so older entries stay **Unknown**.
+
+:::caution[Every sign-in from LAN?]
+Then Pocket ID sees your reverse proxy's address instead of the visitor's.
+Set `TRUST_PROXY` as shown in [See your visitors' real IP](/docs/setup/reverse-proxy#see-your-visitors-real-ip).
+:::
+
+### Other ways to get a location
+
+- **Behind Cloudflare:** set `CLOUDFLARE_LOCATION_HEADERS=true` and `TRUSTED_PLATFORM=CF-Connecting-IP`.
+  Pocket ID then reads Cloudflare's `CF-IPCountry` and `CF-IPCity` headers instead of GeoLite.
+  Only do this when *every* request comes through Cloudflare, because the headers are trusted as sent.
+- **No internet access:** put a `GeoLite2-City.mmdb` file at `GEOLITE_DB_PATH` yourself.
+  Pocket ID picks up a new or replaced file without a restart.
+
+## Is it up?
+
+Pocket ID has two health endpoints.
+Both are public and not rate-limited.
+
+| Endpoint | Answers `204` | Use it for |
+| --- | --- | --- |
+| `/healthz` | Once Pocket ID serves requests. Before that, and while a replica shuts down in [high availability](/docs/advanced/high-availability#health-checks-and-shutdown), it answers `503`. | Readiness, load balancers, Docker |
+| `/livez` | As soon as the process runs, also during a long database migration | Liveness |
+
+The Helm chart already uses both.
+
+The Docker image has no curl, so a Compose health check uses the built-in `healthcheck` command instead.
+The image already runs it every 90 seconds, and this is how you tune it:
+
+```yaml title="docker-compose.yml"
+services:
+  pocket-id:
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 1m30s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+```
+
+The command exits with `1` when `/healthz` fails or takes more than 5 seconds.
+Its flags are in the [command line reference](/docs/reference/cli#healthcheck).
+
+## Logs
+
+Pocket ID logs to standard output, so `docker compose logs pocket-id` shows them.
+Most requests get one line each, with the method, path, status and duration.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. `debug` also logs every SQL statement. |
+| `LOG_JSON` | `false` | One JSON object per line, for log collectors |
+| `LOG_QUERY_ARGS` | `false` | Adds SQL parameter values to debug logs and traces. They can contain personal data and secrets, so leave it off unless you're chasing a bug. |
+
+Every response carries an `X-Request-ID` header, and every error response has a `request_id` in its body.
+When someone sends you an error, search the log for that ID.
+
+## OpenTelemetry
+
+Pocket ID can export traces, metrics and logs with OpenTelemetry.
+It's all off until you set the standard `OTEL_*` variables.
+
+| Variable | Values | What it does |
+| --- | --- | --- |
+| `OTEL_TRACES_EXPORTER` | `otlp`, `console`, `none` | Exports traces |
+| `OTEL_METRICS_EXPORTER` | `otlp`, `prometheus`, `console`, `none` | Exports metrics |
+| `OTEL_LOGS_EXPORTER` | `otlp`, `console`, `none` | Exports logs, on top of standard output |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | A URL | Your collector, for all three |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | A URL | A separate full URL for traces |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (default), `grpc` | How Pocket ID talks to the collector |
+| `OTEL_EXPORTER_PROMETHEUS_HOST` | Default `localhost` | Where the Prometheus endpoint listens |
+| `OTEL_EXPORTER_PROMETHEUS_PORT` | Default `9464` | Its port |
+
+For a collector, it looks like this:
+
+```env title=".env"
+OTEL_TRACES_EXPORTER=otlp
+OTEL_METRICS_EXPORTER=otlp
+OTEL_LOGS_EXPORTER=otlp
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+```
+
+Traces cover API requests, database statements and outgoing requests, plus page views and API calls in the browser.
+With traces on, every request log line also carries a `trace_id`.
+
+<Flow
+	caption="The browser sends its spans to Pocket ID, which passes them on, so your collector never has to be reachable from browsers."
+	nodes={[
+		{ id: 'browser', title: 'Browser', sub: 'page views, API calls' },
+		{ id: 'pid', title: 'Pocket ID', tone: 'key' },
+		{ id: 'collector', title: 'Collector', mono: 'otel-collector:4318' }
+	]}
+	edges={[
+		{ from: 'browser', to: 'pid', label: 'spans' },
+		{ from: 'pid', to: 'collector', label: 'OTLP', key: true }
+	]}
+/>
+
+Pocket ID forwards browser spans over OTLP/HTTP, usually port 4318.
+If you export over gRPC to a gRPC-only port, server traces arrive but browser traces don't.
+
+### Prometheus
+
+`OTEL_METRICS_EXPORTER=prometheus` starts a separate `/metrics` endpoint on port 9464.
+In a container, set `OTEL_EXPORTER_PROMETHEUS_HOST=0.0.0.0` and publish the port, or Prometheus can't reach it.
+
+:::caution
+The `/metrics` endpoint has no authentication.
+Keep port 9464 on your internal network.
+:::
+
+The metrics are about HTTP requests and Pocket ID's internals.
+For counts of users or sign-ins, the audit log is the place to look.
+
+## Send the audit log to a SIEM
+
+Pocket ID can stream every audit log entry to an HTTP collector, like Splunk, Elastic, Datadog, Loki or Vector.
+Set the collector's URL, and its key if it needs one, then restart Pocket ID:
+
+```env title=".env"
+AUDIT_LOG_STREAM_URL=https://splunk.example.com:8088/services/collector/raw
+AUDIT_LOG_STREAM_KEY=Splunk 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+```
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `AUDIT_LOG_STREAM_URL` | none | The `http` or `https` URL that Pocket ID POSTs the entries to |
+| `AUDIT_LOG_STREAM_KEY` | none | Sent as is, so include the scheme, like `Bearer …` or `Splunk …` |
+| `AUDIT_LOG_STREAM_AUTH_HEADER` | `Authorization` | The header the key goes in, like `DD-API-KEY` for Datadog |
+| `AUDIT_LOG_STREAM_FORMAT` | `ndjson` | `ndjson` sends one entry per line, `json` sends one object with the entries in `events` |
+
+Entries go out in batches within seconds.
+Each one carries the event, who did it, the IP address and location, and the same **Raw data** as the admin page.
+
+- **Only new entries are sent.** The stream starts at the newest entry when you first turn it on.
+- **Nothing gets lost.** While the collector is down or rejects a batch, Pocket ID sends it again, waiting up to 5 minutes between tries. Unsent entries are kept for up to 30 days past the retention period. A few can arrive twice, so deduplicate on `id`.
+- **On PostgreSQL, an open transaction holds entries back.** Pocket ID sends an entry only once every transaction that started before it has ended, so a session left idle in a transaction delays the stream.

@@ -1,17 +1,17 @@
 ---
 title: MeshCentral
 description: Sign in to the MeshCentral device manager with Pocket ID.
+client:
+  callbackUrls:
+    - https://meshcentral.example.com/auth-oidc-callback
+  values:
+    - clientId
+    - clientSecret
 ---
 
 Replace `meshcentral.example.com` with the domain of your MeshCentral instance and `id.example.com` with the domain of your Pocket ID instance.
 
-## Create the client in Pocket ID
-
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `MeshCentral`.
-3. Click **Create** and copy the **Client ID** and the **Client secret**.
-   The client secret is only shown once.
-4. On the client's **Access** tab, select the groups that may sign in under **Allowed User Groups**, or choose **All Users**.
+::create-client
 
 ## Configure MeshCentral
 

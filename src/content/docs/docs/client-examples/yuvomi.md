@@ -16,9 +16,11 @@ Replace `yuvomi.example.com` with the URL of your Yuvomi instance and `id.exampl
 
 ## Configure email verification in Pocket ID
 
-1. In Pocket ID, open **Administration → Application Configuration → Email**.
-2. Enable **Emails verified by default**.
-3. Open each user under **Administration → Users** and verify their email address.
+1. In Pocket ID, open **Administration → Configuration → Email**.
+2. Under **Email addresses**, turn on **Treat new addresses as verified** and click **Save**.
+   This only applies to addresses set from now on.
+3. Open each existing user under **Administration → Users**, tick **Email address is verified** and click **Save**.
+   The checkbox only shows while **Email verification** isn't **Off**.
    Pocket ID then sends `email_verified: true` for that user.
 
 ## Configure Yuvomi

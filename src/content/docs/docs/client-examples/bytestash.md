@@ -3,7 +3,10 @@ title: ByteStash
 description: Sign in to the ByteStash code snippet manager with Pocket ID.
 client:
   callbackUrls:
-    - https://bytestash.example.com/api/oauth/openid
+    - https://bytestash.example.com/api/auth/oidc/callback
+  logoutCallbackUrls:
+    - https://bytestash.example.com/auth/logout_callback
+  pkce: true
   values:
     - clientId
     - clientSecret

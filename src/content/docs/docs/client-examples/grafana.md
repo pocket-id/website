@@ -23,8 +23,8 @@ client:
    - **Client secret**: the **Client secret** from Pocket ID.
    - **Auth style**: `Auto Detect`
    - **Scopes**: `openid`, `email` and `profile`
-   - **Auth URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
+   - **Auth URL**: the **Authorization** endpoint from Pocket ID.
+   - **Token URL**: the **Token** endpoint from Pocket ID.
    - Leave **API URL** and **Sign out redirect URL** empty.
    - Leave **Allow sign up** and **Auto login** disabled.
 4. Under **User mapping**:

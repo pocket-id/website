@@ -48,7 +48,7 @@ OG_OIDC_ADMIN_GROUP=opengist-admins
 To grant admin privileges to specific users, configure the `admin-group` parameter.
 Users who belong to this group in Pocket ID have admin access in Opengist.
 
-1. In Pocket ID, open **Administration → User Groups**, click **Add Group** and create a group with the **Name** `opengist-admins` (or your preferred name).
+1. In Pocket ID, open **Administration → Groups**, click **Add group** and create a group with the **Name** `opengist-admins` (or your preferred name).
 2. Add the users who should have admin privileges to this group.
 3. Configure Opengist to use this group as shown in the examples above.
 

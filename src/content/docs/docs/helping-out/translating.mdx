@@ -1,0 +1,95 @@
+---
+title: Translating
+description: Translate Pocket ID and its emails into your language on Crowdin, or ask for a language that isn't there yet.
+seoTitle: Translate Pocket ID on Crowdin
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Flow from '../../../../components/diagrams/Flow.astro';
+
+Every translation happens on [Crowdin](https://crowdin.com/project/pocket-id), never in a pull request.
+You translate there, a bot brings your work into the code, and the next release ships it.
+
+<Flow
+	caption="A bot pulls the translations from Crowdin every Monday and again before each release."
+	nodes={[
+		{ id: 'crowdin', title: 'Crowdin', sub: 'you translate' },
+		{ id: 'repo', title: 'Pocket ID repo', sub: 'main branch' },
+		{ id: 'app', title: 'Pocket ID', sub: 'in your language', tone: 'key' }
+	]}
+	edges={[
+		{ from: 'crowdin', to: 'repo', label: 'every Monday' },
+		{ from: 'repo', to: 'app', label: 'next release', key: true }
+	]}
+/>
+
+## Translate on Crowdin
+
+<Steps>
+
+1. Open the [Pocket ID project on Crowdin](https://crowdin.com/project/pocket-id) and sign in.
+
+2. Pick your language.
+
+3. Open one of the two files and work through the strings.
+
+</Steps>
+
+| File | What's in it |
+| --- | --- |
+| `frontend/messages/en.json` | Everything you see in the app |
+| `backend/resources/i18n/email/en.json` | The emails Pocket ID sends, such as login codes and invitations |
+
+Some of the existing translations are automatic, so a native speaker reading them over helps a lot.
+
+## Keep the placeholders intact
+
+Some strings carry bits that Pocket ID fills in or turns into formatting.
+Translate the words around them and leave the bits alone.
+
+| You see | What it is | What to do |
+| --- | --- | --- |
+| `{appName}`, `{count}` | A value filled in later | Keep it as is, and move it wherever your grammar needs it |
+| `<b>{name}</b>` | Bold text | Keep both tags |
+| `<link>Crowdin</link>` | A link in the app | Keep the tags, translate the words between them |
+| `{#link}{loginLink}{/link}` | A link in an email | Keep the tags exactly |
+| `{count, plural, one {# day} other {# days}}` | A plural | Translate the words in the inner braces and keep the rest |
+
+Your language may need more plural forms than English.
+Arabic uses six:
+
+```json
+"days_count": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+```
+
+In the app's strings, a straight `'` right before a `{` turns the placeholder into plain text.
+Use the typographic `’` there instead.
+
+:::caution[Email links must match]
+If an email string is missing, or its link tags don't match the English one, Pocket ID sends that string in English.
+:::
+
+## Ask for a new language
+
+Pocket ID speaks 27 languages today.
+If yours isn't on Crowdin yet, ask for it on GitHub.
+
+<Steps>
+
+1. Open a [🌐 Language request](https://github.com/pocket-id/pocket-id/issues/new?template=language-request.yml) issue.
+
+2. Put the English name of the language in the title, like `🌐 Language Request: Swiss German`.
+
+3. Fill in **🌐 Language Name (native)**, like `Schweizerdeutsch`, and **🌐 ISO 639-1 Language Code**, like `de-CH`.
+
+4. Submit the issue.
+
+</Steps>
+
+Once the language is on Crowdin, you can start translating.
+Pocket ID also needs a small code change before it offers the new language in the picker and in emails.
+
+## See your work
+
+Everyone picks their own language at **My account → Preferences → Language**.
+Emails go out in the recipient's language, so your translation reaches their inbox too.

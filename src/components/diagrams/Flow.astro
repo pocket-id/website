@@ -1,0 +1,120 @@
+---
+// A left-to-right chain of boxes, for explanations that are a path rather than a conversation: where a request travels, where data goes, what happens in what order
+// Edges join each node to the next unless listed, and a zone draws a region such as "Your server" around a run of neighbouring nodes
+import Figure from '../Figure.astro';
+import { dg, dgBox, dgSub, dgTitle } from './classes';
+
+export type FlowNode = { id: string; title: string; sub?: string; mono?: string; tone?: 'key' | 'muted' | 'danger' };
+export type FlowEdge = { from: string; to: string; label?: string; key?: boolean; dashed?: boolean };
+
+interface Props {
+	nodes: FlowNode[];
+	edges?: FlowEdge[];
+	zones?: { label: string; from: string; to: string }[];
+	caption: string;
+}
+const { nodes, zones = [], caption } = Astro.props;
+const edges: FlowEdge[] = Astro.props.edges ?? nodes.slice(1).map((n, i) => ({ from: nodes[i].id, to: n.id }));
+
+// Boxes share the width evenly, and the gaps grow when edges carry labels so the text fits between them
+const width = 680;
+const labelled = edges.some((e) => e.label);
+const gap = labelled ? (nodes.length > 4 ? 64 : 84) : 36;
+const boxW = (width - 4 - gap * (nodes.length - 1)) / nodes.length;
+const boxH = nodes.some((n) => n.sub && n.mono) ? 72 : 58;
+const top = zones.length ? 40 : labelled ? 18 : 4;
+const height = top + boxH + (zones.length ? 16 : 4);
+const index = (id: string) => {
+	const i = nodes.findIndex((n) => n.id === id);
+	if (i === -1) throw new Error(`Unknown node ${id}`);
+	return i;
+};
+const x = (id: string) => 2 + index(id) * (boxW + gap);
+const mid = top + boxH / 2;
+
+// Edges between neighbours are straight, edges that skip nodes arc below the boxes with their label under the arc
+const path = (e: FlowEdge) => {
+	const a = index(e.from);
+	const b = index(e.to);
+	const forward = b > a;
+	const x1 = forward ? x(e.from) + boxW : x(e.from);
+	const x2 = forward ? x(e.to) - 2 : x(e.to) + boxW + 2;
+	if (Math.abs(b - a) === 1) return { d: `M${x1},${mid} L${x2},${mid}`, lx: (x1 + x2) / 2, ly: mid - 8 };
+	const y = top + boxH + 2;
+	const sx = x(e.from) + boxW / 2;
+	const ex = x(e.to) + boxW / 2;
+	return { d: `M${sx},${y} C${sx},${y + 30} ${ex},${y + 30} ${ex},${y + 2}`, lx: (sx + ex) / 2, ly: y + 38 };
+};
+const arcs = edges.some((e) => Math.abs(index(e.to) - index(e.from)) > 1);
+const fullHeight = height + (arcs ? 46 : 0);
+
+let hash = 0;
+for (const char of caption) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+const uid = `flow-${(hash >>> 0).toString(36)}`;
+---
+
+<Figure caption={caption}>
+	<svg viewBox={`0 0 ${width} ${fullHeight}`} role="img" aria-label={caption} style={`min-width: ${Math.min(36, nodes.length * 9)}rem`}>
+		<defs>
+			<marker id={`${uid}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+				<path d="M0,0 L10,5 L0,10 z" class={dg.arrowhead} />
+			</marker>
+			<marker id={`${uid}-k`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+				<path d="M0,0 L10,5 L0,10 z" class={dg.arrowheadKey} />
+			</marker>
+		</defs>
+
+		{
+			zones.map((z) => (
+				<g>
+					<rect class={dg.zone} x={x(z.from) - 10} y={top - 32} width={x(z.to) + boxW - x(z.from) + 20} height={boxH + 44} rx="12" />
+					<text class={dg.zoneLabel} x={x(z.from)} y={top - 14}>
+						{z.label}
+					</text>
+				</g>
+			))
+		}
+
+		{
+			nodes.map((n) => {
+				const key = n.tone === 'key';
+				const lines = [n.sub, n.mono].filter(Boolean).length;
+				const titleY = mid + 4 - lines * 8;
+				return (
+					<g>
+						<rect class={dgBox(n.tone)} x={x(n.id)} y={top} width={boxW} height={boxH} rx="8" />
+						<text class={dgTitle(key)} x={x(n.id) + boxW / 2} y={titleY} text-anchor="middle">
+							{n.title}
+						</text>
+						{n.sub && (
+							<text class={dgSub(key)} x={x(n.id) + boxW / 2} y={titleY + 17} text-anchor="middle">
+								{n.sub}
+							</text>
+						)}
+						{n.mono && (
+							<text class={dg.mono} x={x(n.id) + boxW / 2} y={titleY + (n.sub ? 33 : 17)} text-anchor="middle">
+								{n.mono}
+							</text>
+						)}
+					</g>
+				);
+			})
+		}
+
+		{
+			edges.map((e) => {
+				const p = path(e);
+				return (
+					<g>
+						<path d={p.d} class={e.key ? dg.edgeKey : e.dashed ? dg.edgeDashed : dg.edge} marker-end={`url(#${uid}-${e.key ? 'k' : 'a'})`} />
+						{e.label && (
+							<text class={e.key ? dg.edgeLabelKey : dg.edgeLabel} x={p.lx} y={p.ly} text-anchor="middle">
+								{e.label}
+							</text>
+						)}
+					</g>
+				);
+			})
+		}
+	</svg>
+</Figure>

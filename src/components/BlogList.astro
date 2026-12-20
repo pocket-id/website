@@ -1,0 +1,86 @@
+---
+// Every post under src/content/docs/blog, newest first
+// The newest one leads as a large card with its cover screenshot, and older ones follow as rows with the date in its own column
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { screen } from './figure';
+
+const [latest, ...older] = (await getCollection('docs', (e) => e.id.startsWith('blog/'))).sort(
+	(a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0)
+);
+const day = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+const display = 'font-[family-name:var(--font-display)] font-normal tracking-[-0.01em] text-fg';
+const readMore = 'inline-flex items-center gap-1.5 text-sm font-medium text-fg [&>svg]:size-4 [&>svg]:transition-transform group-hover:[&>svg]:translate-x-0.5';
+---
+
+<div class="not-content mt-4 mb-12">
+	{
+		latest && (
+			<a
+				href={`/${latest.id}`}
+				class="group grid overflow-hidden rounded-3xl border border-surface-border bg-dg-card no-underline transition-colors hover:border-gray-4 md:grid-cols-[1.15fr_1fr]"
+			>
+				{latest.data.cover && (
+					<div class="flex items-center justify-center overflow-hidden border-b border-surface-border bg-dg-zone p-5 sm:p-8 md:border-r md:border-b-0">
+						<Image
+							src={screen(latest.data.cover, 'light')}
+							alt=""
+							class="h-auto w-full rounded-xl border border-surface-border shadow-sm transition-transform duration-500 group-hover:scale-[1.02] dark:hidden"
+							widths={[640, 1280]}
+							sizes="(min-width: 50rem) 36rem, 100vw"
+							loading="eager"
+						/>
+						<Image
+							src={screen(latest.data.cover, 'dark')}
+							alt=""
+							class="h-auto w-full rounded-xl border border-surface-border shadow-sm transition-transform duration-500 group-hover:scale-[1.02] light:hidden"
+							widths={[640, 1280]}
+							sizes="(min-width: 50rem) 36rem, 100vw"
+							loading="eager"
+						/>
+					</div>
+				)}
+				<div class="flex flex-col justify-center gap-4 p-6 sm:p-10">
+					<p class="flex items-center gap-2 text-sm text-gray-3">
+						<span class="rounded-full border border-surface-border px-2.5 py-0.5 text-xs font-medium text-fg">Latest</span>
+						{latest.data.date && <time datetime={isoDay(latest.data.date)}>{day.format(latest.data.date)}</time>}
+					</p>
+					<h2 class:list={[display, 'm-0! text-3xl leading-tight sm:text-4xl']}>{latest.data.title}</h2>
+					{latest.data.description && <p class="text-base leading-relaxed text-gray-3">{latest.data.description}</p>}
+					<span class:list={[readMore, 'mt-2']}>
+						Read the post <ArrowRight />
+					</span>
+				</div>
+			</a>
+		)
+	}
+
+	{
+		older.length > 0 && (
+			<section class="mt-16">
+				<h2 class:list={[display, 'm-0! mb-2! text-2xl']}>Earlier posts</h2>
+				<ul class="m-0 list-none p-0">
+					{older.map((p) => (
+						<li class="border-t border-surface-border first:border-t-0">
+							<a href={`/${p.id}`} class="group grid gap-2 py-7 no-underline md:grid-cols-[11rem_1fr] md:gap-8">
+								<span class="pt-1 text-sm text-gray-3">
+									{p.data.date && <time datetime={isoDay(p.data.date)}>{day.format(p.data.date)}</time>}
+								</span>
+								<span class="flex flex-col gap-2">
+									<span class:list={[display, 'text-xl leading-snug sm:text-2xl']}>{p.data.title}</span>
+									{p.data.description && <span class="leading-relaxed text-gray-3">{p.data.description}</span>}
+									<span class:list={[readMore, 'mt-1']}>
+										Read the post <ArrowRight />
+									</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</div>

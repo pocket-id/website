@@ -1,0 +1,34 @@
+---
+// The logos of the brand kit, each on the background it is made for, with links to its files from src/pages/brand/[file].ts
+const logos = [
+	{ name: 'wordmark', color: 'white', alt: 'Pocket ID wordmark in white' },
+	{ name: 'wordmark', color: 'black', alt: 'Pocket ID wordmark in black' },
+	{ name: 'icon', color: 'white', alt: 'Pocket ID icon in white' },
+	{ name: 'icon', color: 'black', alt: 'Pocket ID icon in black' }
+];
+---
+
+<div class="not-content my-6 grid gap-4 sm:grid-cols-2">
+	{
+		logos.map(({ name, color, alt }) => {
+			const file = `/brand/pocket-id-${name}-${color}`;
+			return (
+				<div
+					class:list={[
+						'relative flex aspect-[2/1] items-center justify-center rounded-2xl border border-surface-border',
+						color === 'white' ? 'bg-[#0a0a0a] text-[#a1a1a1]' : 'bg-[#f5f5f5] text-[#5e5e5e]'
+					]}
+				>
+					<img src={`${file}.svg`} alt={alt} class={name === 'wordmark' ? 'h-10' : 'h-14'} />
+					<div class="absolute right-3 bottom-3 flex gap-3 text-xs font-medium">
+						{['svg', 'png'].map((type) => (
+							<a href={`${file}.${type}`} download class="text-current no-underline hover:underline">
+								.{type}
+							</a>
+						))}
+					</div>
+				</div>
+			);
+		})
+	}
+</div>

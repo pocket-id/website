@@ -69,8 +69,9 @@ const icons = (name: string) => [
 		place-items: center;
 		width: 3.5rem;
 		height: 3.5rem;
+		border: 1px solid var(--surface-border);
 		border-radius: 1rem;
-		background-color: var(--surface-muted);
+		background-color: var(--surface);
 		color: var(--sl-color-white);
 	}
 	.app-tile img {
@@ -92,17 +93,17 @@ const icons = (name: string) => [
 	h1 {
 		margin: 0;
 		font-family: var(--font-display);
-		font-size: clamp(2.25rem, 4vw, 3rem);
+		font-size: clamp(2.25rem, 4vw, 3.25rem);
 		font-weight: 400;
-		line-height: 1.05;
-		letter-spacing: -0.015em;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
 		color: var(--sl-color-white);
 		text-wrap: balance;
 	}
 	.page-lead {
 		margin: 1rem 0 0;
 		max-width: 40rem;
-		font-size: var(--sl-text-lg);
+		font-size: 1.1875rem;
 		line-height: 1.55;
 		color: var(--sl-color-gray-3);
 		text-wrap: pretty;

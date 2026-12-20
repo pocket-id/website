@@ -1,6 +1,12 @@
 ---
 title: FileBrowser Quantum
 description: Sign in to the FileBrowser Quantum file manager with Pocket ID.
+client:
+  callbackUrls:
+    - https://filebrowser.example.com/api/auth/oidc/callback
+  values:
+    - clientId
+    - clientSecret
 ---
 
 ## Requirements
@@ -10,18 +16,12 @@ description: Sign in to the FileBrowser Quantum file manager with Pocket ID.
 
 ## Create groups in Pocket ID
 
-1. _(Optional)_ To limit access to specific users, open **Administration → User Groups** in Pocket ID, click **Add Group** and create a group with the **Name** `filebrowser`.
+1. _(Optional)_ To limit access to specific users, open **Administration → Groups** in Pocket ID, click **Add group** and create a group with the **Name** `filebrowser`.
    Add the users who may sign in to it.
 2. _(Optional)_ To grant admin privileges based on group, create a second group with the **Name** `filebrowser_admin` and add the admin users to it.
    Copy the group name for the FileBrowser Quantum configuration.
 
-## Create the client in Pocket ID
-
-1. In Pocket ID, open **Administration → OIDC Clients** and click **Add OIDC Client**.
-2. Enter a name such as `FileBrowser Quantum`.
-3. Click **Create** and copy the **Client ID** and the **Client secret**.
-   The client secret is only shown once.
-4. On the client's **Access** tab, select the `filebrowser` group under **Allowed User Groups**, or choose **All Users**.
+::create-client
 
 ## Configure FileBrowser Quantum
 

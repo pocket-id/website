@@ -1,0 +1,28 @@
+---
+// A capture of the app in the reader's theme, from the light and dark pair that the capture script saves under one name
+// The captures are taken at twice their size, so the two widths cover standard and high-density screens
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	name: string;
+	alt: string;
+	// How wide the capture is shown, as an img sizes value
+	sizes: string;
+	class?: string;
+}
+const { name, alt, sizes, class: className } = Astro.props;
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/landing/*.png', { eager: true });
+const pick = (theme: 'light' | 'dark') => shots[`../../assets/landing/${name}-${theme}.png`].default;
+const themes = [
+	{ src: pick('light'), hide: 'dark:hidden' },
+	{ src: pick('dark'), hide: 'light:hidden' }
+];
+---
+
+{
+	themes.map(({ src, hide }) => (
+		<Image {src} {alt} {sizes} widths={[src.width / 2, src.width]} class:list={[className, hide]} />
+	))
+}

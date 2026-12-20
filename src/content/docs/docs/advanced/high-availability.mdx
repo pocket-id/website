@@ -1,0 +1,200 @@
+---
+title: High availability
+description: Run several Pocket ID replicas behind a load balancer, so one can crash or be updated while the others keep everyone signed in.
+seoTitle: Pocket ID high availability with several replicas and Helm
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Flow from '../../../../components/diagrams/Flow.astro';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
+
+One Pocket ID is enough for most homelabs.
+But when it's the only way into everything your team uses, a restart shouldn't lock anyone out.
+Set `HA_ENABLED=true`, and several replicas serve the same instance side by side.
+
+<Flow
+	caption="Every replica serves requests, and they all share one database and one file storage."
+	nodes={[
+		{ id: 'lb', title: 'Load balancer', sub: 'or reverse proxy', mono: 'GET /healthz' },
+		{ id: 'pid', title: 'Pocket ID', sub: 'several replicas', mono: 'HA_ENABLED=true', tone: 'key' },
+		{ id: 'pg', title: 'PostgreSQL', sub: 'one database' },
+		{ id: 'files', title: 'Uploaded files', sub: 'shared by all', mono: 'FILE_BACKEND' }
+	]}
+	edges={[
+		{ from: 'lb', to: 'pid', label: 'port 1411', key: true },
+		{ from: 'pid', to: 'pg' },
+		{ from: 'pid', to: 'files' }
+	]}
+/>
+
+## What the replicas share
+
+Each replica is an ordinary Pocket ID.
+What makes them one instance is what they share.
+
+| Every replica needs | Why |
+| --- | --- |
+| `HA_ENABLED=true` | Without it, Pocket ID allows only one replica per database. |
+| The same PostgreSQL database | It holds the users, the settings and the sign-in sessions, and it's how the replicas find each other. SQLite can't be shared, so it's refused. |
+| The same file storage | Logos and profile pictures have to be there no matter which replica serves them. The default `filesystem` is refused. |
+| The same `ENCRYPTION_KEY` | It decrypts the signing keys in the database, and the replicas derive the certificates they trust each other with from it. |
+
+So every replica gets the same `.env`:
+
+```env title=".env"
+APP_URL=https://id.example.com
+HA_ENABLED=true
+DB_CONNECTION_STRING=postgres://pocket-id:password@postgres:5432/pocket-id
+FILE_BACKEND=database
+ENCRYPTION_KEY=<the same key everywhere>
+```
+
+The cache folder doesn't need to be shared.
+
+### Pick a file storage
+
+<Options columns={3}>
+	<Option title="database" tag="Helm default" when="you want nothing else to run.">
+		The files live in Postgres and come along with every database backup.
+	</Option>
+	<Option title="s3" when="you already have a bucket, on AWS or anything S3-compatible.">
+		Set `S3_BUCKET` and the other `S3_` variables.
+	</Option>
+	<Option title="shared-filesystem" when="every replica mounts the same folder, like a ReadWriteMany volume.">
+		Pocket ID can't check that for you, so the setting is your word for it.
+	</Option>
+</Options>
+
+The variables for each are on [Database and storage](/docs/setup/database#pick-where-uploaded-files-go).
+
+## How replicas find each other
+
+There's no list of peers to configure.
+Each replica registers its address in the database, and the others talk to it directly over **UDP port 1414**, with mutual TLS.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CLUSTER_PORT` | `1414` | The UDP port this replica listens on for the others. |
+| `CLUSTER_ADDRESS` | Detected | The address this replica listens on, and the one the others dial. |
+
+You usually set neither.
+Pocket ID picks the machine's own address, and a container or pod normally has exactly one.
+If it has several, Pocket ID won't guess, so set `CLUSTER_ADDRESS` to the one the other replicas can reach.
+
+:::caution[Open UDP 1414 between the replicas]
+The load balancer only needs port 1411, but the replicas need UDP 1414 to each other.
+A firewall or Kubernetes NetworkPolicy has to allow it between them.
+:::
+
+Together, they behave like one Pocket ID:
+
+- Scheduled jobs run once for the cluster, not once per replica.
+- A setting you save on one replica applies to all of them.
+- A sign-in on one replica is valid on the others.
+- Rate limits count across the whole cluster.
+
+## Health checks and shutdown
+
+Point the load balancer's readiness check at `/healthz`, and a liveness check at `/livez`.
+What each one answers is on [Audit log and monitoring](/docs/advanced/monitoring#is-it-up).
+
+When a replica is told to stop, `/healthz` turns to `503` right away, but the replica keeps serving for 5 more seconds.
+That gives the load balancer time to move traffic elsewhere.
+The whole shutdown fits in Kubernetes' default 30 seconds.
+
+## Turn it on
+
+All replicas have to agree on `HA_ENABLED`, and Pocket ID won't let the setting change while any replica is running.
+
+<Steps>
+
+1. Move to PostgreSQL and a shared file storage, if you're not on them yet.
+   [Backups and moving](/docs/setup/backups#move-to-another-server-or-database) shows how with export and import.
+
+2. Stop every running Pocket ID.
+
+3. Set `HA_ENABLED=true` on every replica.
+
+4. Start the replicas behind a load balancer that checks `/healthz`.
+
+</Steps>
+
+If a replica refuses to start, the log says why:
+
+| Error | Fix |
+| --- | --- |
+| `high-availability mode requires a PostgreSQL database` | Switch to Postgres. |
+| `FILE_BACKEND=filesystem can't be used with HA_ENABLED…` | Set `FILE_BACKEND` to `database`, `s3` or `shared-filesystem`. |
+| `failed to detect the address the other replicas reach this one at…` | Set `CLUSTER_ADDRESS`. |
+| `it appears that there's already one instance of Pocket ID running…` | Neither this replica nor the running one has `HA_ENABLED=true`. |
+| `host was configured with a different max hosts value than the rest of the cluster` | The replicas disagree on `HA_ENABLED`. Stop them all and give them the same value. |
+
+## Update one replica at a time
+
+Replace the replicas one by one, and nobody notices.
+
+- The first new replica migrates the database as it starts.
+  Replicas that start at the same time wait for it, then find nothing left to do.
+- The older replicas keep running on the newer schema until you replace them.
+- Admins who land on an old replica in the meantime see the banner **Database from a newer version**.
+  It goes away once every replica runs the new version.
+
+:::caution[Leave ALLOW_DOWNGRADE unset]
+With `ALLOW_DOWNGRADE=true`, an old replica that restarts rolls back the migrations the new one just made.
+Only set it when you really mean to go back, as described in [Updating](/docs/setup/upgrading#go-back-to-an-older-version).
+:::
+
+The commands `import`, `key-rotate` and `encryption-key-rotate` refuse to run while any replica is up, so [stop them all first](/docs/reference/cli#stop-pocket-id-or-force-it).
+
+## On Kubernetes, use the Helm chart
+
+The Helm chart sets up most of this page for you.
+It runs two replicas with `HA_ENABLED=true`, sets `CLUSTER_ADDRESS` to the pod IP, wires up both health checks and replaces the pods one at a time on an upgrade.
+It doesn't install Postgres, so bring your own.
+
+<Steps>
+
+1. Create a Secret with the encryption key and the database connection string:
+
+   ```bash
+   kubectl create secret generic pocket-id-secrets \
+     --from-literal=ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+     --from-literal=DB_CONNECTION_STRING=postgres://pocket-id:password@postgres:5432/pocket-id
+   ```
+
+2. Install the chart:
+
+   ```bash
+   helm install pocket-id oci://ghcr.io/pocket-id/charts/pocket-id \
+     --set appUrl=https://id.example.com \
+     --set existingSecret=pocket-id-secrets \
+     --set ingress.enabled=true \
+     --set ingress.className=nginx \
+     --set ingress.tlsSecretName=pocket-id-tls
+   ```
+
+   The ingress expects a TLS certificate for the host in `pocket-id-tls`, for example from cert-manager.
+
+3. Open `https://id.example.com` and [create your admin account](/docs/setup/first-admin).
+
+4. Back up the encryption key, because the data can't be read without it:
+
+   ```bash
+   kubectl get secret pocket-id-secrets -o jsonpath='{.data.ENCRYPTION_KEY}' | base64 -d
+   ```
+
+</Steps>
+
+| Value | Default | What it's for |
+| --- | --- | --- |
+| `appUrl` | (required) | The public URL, such as `https://id.example.com`. |
+| `ENCRYPTION_KEY`, `DB_CONNECTION_STRING` | (required) | Through `existingSecret`, `secretEnv` or `extraEnv`. |
+| `replicaCount` | `2` | How many replicas run. |
+| `env.FILE_BACKEND` | `database` | `database`, `s3` or `shared-filesystem`. With `shared-filesystem` the chart mounts a ReadWriteMany volume in every replica. |
+
+Don't set `APP_URL`, `HA_ENABLED` or `CLUSTER_ADDRESS` yourself.
+The chart sets them, and refuses to install if you put them in `env`, `secretEnv` or `extraEnv`.
+
+To upgrade, run `helm upgrade` with the values you installed with, from a values file or with `--reuse-values`.
+Since old replicas run fine on the newer schema, `helm rollback` is safe too.

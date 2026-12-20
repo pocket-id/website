@@ -36,11 +36,11 @@ Don't turn on **PKCE**, as Kasm doesn't support it.
      This can be enabled _after_ setup is complete.
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
-   - **Authorization URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **User Info URL**: the **Userinfo URL** from Pocket ID.
+   - **Authorization URL**: the **Authorization** endpoint from Pocket ID.
+   - **Token URL**: the **Token** endpoint from Pocket ID.
+   - **User Info URL**: the **Userinfo** endpoint from Pocket ID.
    - **Scope**: The following values can be entered: [`openid, email, profile, groups`].
-     These values can be found by opening the **OIDC Discovery URL** in a web browser and looking for the `scopes_supported` string.
+     These values can be found by opening the **Discovery URL** from Pocket ID in a web browser and looking for the `scopes_supported` string.
    - **Username attribute**: `preferred_username`
    - **Groups attribute**: `groups`
    - **Redirect URL**: This value is pre-populated and doesn't need to be changed.

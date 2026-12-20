@@ -19,8 +19,8 @@ For installation instructions for different operating systems, see https://githu
 
 ## Collect user and audience information
 
-1. Open the client in Pocket ID and click **OIDC Data Preview** at the top of the page.
-2. Select the user and copy the `aud` and `sub` values.
+1. Open the client in Pocket ID and click **Data preview** at the top of the page.
+2. Pick the **Person** and copy the `aud` and `sub` values.
 
 ## Configure the provider on the server
 

@@ -22,7 +22,34 @@ export default defineConfig({
 		'/docs/advanced/nginx-reverse-proxy': { status: 308, destination: '/docs/setup/reverse-proxy' },
 		// Addresses of the SvelteKit site that search engines still have indexed
 		'/docs/changelog': { status: 308, destination: '/changelog' },
-		'/api.md': { status: 308, destination: '/docs/api' }
+		'/api.md': { status: 308, destination: '/docs/api' },
+		// Pages that the v3 rewrite merged into others
+		'/docs/configuration/allowed-groups': {
+			status: 308,
+			destination: '/docs/setup/connect-an-app#who-can-sign-in'
+		},
+		'/docs/configuration/appdashboard': {
+			status: 308,
+			destination: '/docs/guides/clients#show-the-app-on-my-apps'
+		},
+		'/docs/configuration/analytics': { status: 308, destination: '/docs/advanced/hardening' },
+		// Pages named after OIDC clients before they became clients
+		'/docs/guides/oidc-clients': { status: 308, destination: '/docs/guides/clients' },
+		'/docs/guides/oidc-client-authentication': {
+			status: 308,
+			destination: '/docs/guides/client-authentication'
+		},
+		'/docs/advanced/custom-keys': { status: 308, destination: '/docs/advanced/hardening' },
+		'/docs/setup/data-export-import': { status: 308, destination: '/docs/setup/backups' },
+		'/docs/setup/major-releases/migrate-v1': {
+			status: 308,
+			destination: '/docs/setup/upgrade-to-v3'
+		},
+		'/docs/setup/major-releases/migrate-v2': {
+			status: 308,
+			destination: '/docs/setup/upgrade-to-v3'
+		},
+		'/docs/advanced/mcp': { status: 308, destination: '/docs/guides/mcp' }
 	},
 	env: {
 		schema: {
@@ -57,7 +84,7 @@ export default defineConfig({
 					optionalLinks: [
 						{
 							label: 'OpenAPI spec',
-							url: `${site}/swagger.json`,
+							url: `${site}/openapi.json`,
 							description: 'every route of the Pocket ID REST API with its parameters and schemas'
 						}
 					]
@@ -74,11 +101,9 @@ export default defineConfig({
 			},
 			customCss: ['./src/styles/global.css'],
 			components: {
-				// Adds the notice for preview deployments of unreleased versions
-				Banner: './src/components/overrides/Banner.astro',
 				// Puts the main sections next to the title and search on the right
 				Header: './src/components/overrides/Header.astro',
-				// Adds the current release next to the social links
+				// Adds a preview label or the current release next to the social links
 				SocialIcons: './src/components/overrides/SocialIcons.astro',
 				// Shows the title in the brand's display face and the description below it
 				PageTitle: './src/components/overrides/PageTitle.astro',
@@ -90,16 +115,13 @@ export default defineConfig({
 				shiki: { langAlias: { env: 'dotenv', conf: 'nginx', cfg: 'ini', Yaml: 'yaml' } },
 				styleOverrides: {
 					borderRadius: '0.75rem',
-					borderColor: 'var(--sl-color-hairline)',
+					borderColor: 'transparent',
 					codeBackground: 'var(--code-bg)',
 					codeFontSize: '0.8125rem',
 					codeLineHeight: '1.65',
 					frames: {
 						shadowColor: 'transparent',
-						editorBackground: 'var(--code-bg)',
-						terminalBackground: 'var(--code-bg)',
 						editorTabBarBackground: 'var(--code-chrome)',
-						editorActiveTabBackground: 'var(--code-bg)',
 						editorTabBarBorderBottomColor: 'var(--sl-color-hairline)',
 						terminalTitlebarBackground: 'var(--code-chrome)',
 						terminalTitlebarDotsForeground: 'transparent',
@@ -114,61 +136,91 @@ export default defineConfig({
 			editLink: { baseUrl: 'https://github.com/pocket-id/website/edit/main/' },
 			lastUpdated: false,
 			sidebar: [
-				// The sidebar follows a reader's path: get it running, manage who gets in, connect apps, run it in production, look things up
+				// Every group starts folded except the one holding the current page, so the sidebar doesn't compete with the page
+				// The sidebar follows a reader's path: get it running, bring people in, connect apps, build on it, run it in production, look things up
 				{
 					label: 'Getting started',
+					collapsed: true,
 					items: [
 						'docs/introduction',
 						'docs/setup/installation',
 						'docs/setup/reverse-proxy',
+						'docs/setup/first-admin',
 						'docs/setup/connect-an-app'
 					]
 				},
 				{
-					label: 'Users and access',
+					label: 'People',
+					collapsed: true,
 					items: [
 						'docs/setup/user-management',
 						'docs/guides/sign-in-methods',
-						'docs/configuration/allowed-groups',
-						'docs/configuration/appdashboard',
-						'docs/configuration/ldap',
-						'docs/configuration/scim'
+						'docs/configuration/email',
+						'docs/configuration/ldap'
 					]
 				},
 				{
-					label: 'Apps and APIs',
+					label: 'Apps',
+					collapsed: true,
 					items: [
-						'docs/guides/scopes-and-claims',
+						// The guides for each app are reached from the overview and the header, since listing about a hundred of them would bury the rest of the sidebar
+						{ label: 'Client examples', link: '/docs/client-examples' },
+						'docs/guides/clients',
 						'docs/advanced/callback-url-wildcards',
-						'docs/guides/oidc-client-authentication',
-						'docs/guides/client-id-metadata-documents',
-						'docs/guides/apis',
-						'docs/guides/proxy-services'
+						'docs/guides/scopes-and-claims',
+						'docs/guides/proxy-services',
+						'docs/configuration/scim',
+						'docs/guides/client-authentication',
+						'docs/guides/client-id-metadata-documents'
 					]
+				},
+				{
+					label: 'APIs and automation',
+					collapsed: true,
+					items: [
+						'docs/guides/apis',
+						'docs/api',
+						'docs/guides/terraform',
+						'docs/guides/mcp',
+						{ label: 'API endpoints', link: '/docs/api/endpoints' }
+					]
+				},
+				{
+					label: 'Make it yours',
+					collapsed: true,
+					items: ['docs/configuration/appearance', 'docs/configuration/features']
 				},
 				{
 					label: 'Self-hosting',
+					collapsed: true,
 					items: [
-						'docs/configuration/environment-variables',
+						'docs/setup/upgrade-to-v3',
 						'docs/setup/upgrading',
-						'docs/setup/data-export-import',
+						'docs/setup/backups',
+						'docs/setup/database',
+						'docs/advanced/high-availability',
 						'docs/advanced/hardening',
-						'docs/advanced/custom-keys',
-						'docs/configuration/analytics'
+						'docs/advanced/monitoring'
 					]
 				},
 				{
 					label: 'Troubleshooting',
+					collapsed: true,
 					items: ['docs/troubleshooting/common-issues', 'docs/troubleshooting/account-recovery']
 				},
-				// The guides for each app are reached from the overview and the header, since listing nearly a hundred of them would bury the rest of the sidebar
-				{ label: 'Client examples', link: '/docs/client-examples' },
 				{
 					label: 'Reference',
-					items: ['docs/api', { label: 'API endpoints', link: '/docs/api/endpoints' }, 'changelog']
+					collapsed: true,
+					items: [
+						'docs/configuration/environment-variables',
+						'docs/reference/cli',
+						'docs/reference/oidc',
+						'changelog'
+					]
 				},
 				{
 					label: 'Helping out',
+					collapsed: true,
 					items: [
 						'docs/helping-out/contributing',
 						'docs/helping-out/development',
@@ -179,6 +231,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Community',
+					collapsed: true,
 					items: [
 						{ label: 'Demo', link: 'https://demo.pocket-id.org', attrs: { target: '_blank' } },
 						{ label: 'Discord', link: 'https://discord.gg/8wudU9KaxM', attrs: { target: '_blank' } }
