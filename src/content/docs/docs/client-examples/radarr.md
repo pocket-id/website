@@ -12,17 +12,15 @@ client:
 ---
 
 :::note
-OIDC support was recently added to Radarr v7, however it may have some issues as it is still in beta.
-Check the announcement on the [Radarr GitHub page](https://github.com/Radarr/Radarr/releases) for more information.
+Native OIDC authentication is supported in Radarr v7.0.3 and later
 :::
 
 ::create-client
 
 ## Configure Radarr
 
-:::note
-OIDC authentication in Radarr is limited to a **single user** and `OidcUserIdentifier` is required to allow that single user to authenticate with the matching email address or subject identifier.
-For more information on configuring Radarr, see the [Radarr docs](https://wiki.servarr.com/radarr/settings#host).
+:::caution
+Password login is disabled while OIDC authentication is enabled, and it is limited to a **single user**.
 :::
 
 ### Via the web interface
@@ -40,6 +38,7 @@ For more information on configuring Radarr, see the [Radarr docs](https://wiki.s
 | OIDC Client Secret      | The **Client secret** from Pocket ID                                       |
 | OIDC User               | The **User ID** from Pocket ID, or the user's verified email               |
 | OIDC Scopes             | `openid email profile`                                                     |
+| OIDC Provider Name      | `Pocket ID` (optional)                                                     |
 | Trusted Networks        | The IP address of your reverse proxy (e.g. Caddy, Nginx, Traefik, etc.)    |
 
 4. Click on **Save Changes** and restart Radarr.
@@ -58,18 +57,20 @@ For more information on configuring Radarr, see the [Radarr docs](https://wiki.s
 <OidcClientId>client-id</OidcClientId>
 <OidcClientSecret>client-secret</OidcClientSecret>
 <OidcUserIdentifier>user-id</OidcUserIdentifier>
+<OidcProviderName>Pocket ID</OidcProviderName>
 <TrustedNetworks>trusted-ip-address</TrustedNetworks>
 ```
 3. Restart Radarr.
 4. Click on Login and you will be redirected to Pocket ID for authentication.
 
-## Troubleshooting
+For more information on configuring Radarr, see the [Radarr docs](https://wiki.servarr.com/radarr/settings#host).
 
-- Check that the Trusted Networks is set correctly in Radarr, otherwise the login will fail.
-- Check that Allowed Hosts is set correctly in Radarr
-- If you use the email as the OIDC User, check that it is verified in Pocket ID.
+## Troubleshooting
 
 :::danger
 If for some reason you can't log in, you'll need to manually modify the `config.xml` file, and change the `AuthenticationMethod` back to `Forms` to disable OIDC login.
 :::
 
+- Check that the Trusted Networks is set correctly in Radarr, otherwise the login will fail.
+- Check that Allowed Hosts is set correctly in Radarr
+- If you use the email as the OIDC User, check that it is verified in Pocket ID.
