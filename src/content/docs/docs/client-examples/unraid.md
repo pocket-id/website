@@ -3,7 +3,7 @@ title: Unraid
 description: Sign in to your Unraid server with Pocket ID.
 client:
   callbackUrls:
-    - http://unraid.example.com/graphql/api/auth/oidc/callback
+    - https://unraid.example.com/graphql/api/auth/oidc/callback
   values:
     - clientId
     - clientSecret

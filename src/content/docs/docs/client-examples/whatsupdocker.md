@@ -8,6 +8,7 @@ client:
   values:
     - clientId
     - clientSecret
+    - discoveryUrl
 ---
 
 ## Requirements
@@ -17,8 +18,7 @@ client:
 
 ::create-client
 
-On the clients **Access** tab, select the groups that may able to sign in under **Allowed User Groups**. 
-This group will be mapped later to grant admin permissions in WUD.
+The group you tick under **Allowed groups** is mapped later to grant admin permissions in WUD.
 
 ## Configure WUD
 
@@ -28,10 +28,10 @@ This group will be mapped later to grant admin permissions in WUD.
 ```
 WUD_AUTH_OIDC_POCKETID_CLIENTID=<Client ID>
 WUD_AUTH_OIDC_POCKETID_CLIENTSECRET=<Client Secret>
-WUD_AUTH_OIDC_POCKETID_DISCOVERY=<OIDC Discovery URL>
+WUD_AUTH_OIDC_POCKETID_DISCOVERY=<Discovery URL>
 WUD_AUTH_OIDC_POCKETID_ADMINGROUP=<OIDC group>
 ```
-> The OIDC group is the group that you've selected in the "Access" tab in PocketID OIDC Clients settings.
+> The OIDC group is the group that you've ticked on the client's **Access** tab in Pocket ID.
 > Users within this group will have admin permissions in WUD.
 
 3. Start the WUD container: `docker compose up`

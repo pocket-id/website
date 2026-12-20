@@ -47,13 +47,13 @@ Follow the steps marked with the emoji for the setup that suits you:
 
 ⚡ only:
 
-1. In Pocket ID, open **Administration → User Groups** and click **Add Group**.
+1. In Pocket ID, open **Administration → Groups** and click **Add group**.
 2. Add the two groups `jellyfin_admins` and `jellyfin_users`.
 
 ::create-client
 
 Replace `<PROVIDER>` with the provider name you set in Jellyfin; this example uses `PocketID`.
-⚡ On the **Access** tab, select the groups `jellyfin_admins` and `jellyfin_users`.
+⚡ On the **Access** tab, tick `jellyfin_admins` and `jellyfin_users` under **Allowed groups**.
 
 ## Configure Jellyfin
 

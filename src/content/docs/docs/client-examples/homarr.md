@@ -12,7 +12,7 @@ client:
 
 ## Create a group in Pocket ID
 
-1. In Pocket ID, open **Administration → User Groups** and click **Add Group**.
+1. In Pocket ID, open **Administration → Groups** and click **Add group**.
 2. Create a group called `homarr_admin` (or your preferred admin group name).
 
 ::create-client

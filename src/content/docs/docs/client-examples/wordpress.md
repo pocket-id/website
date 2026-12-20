@@ -19,7 +19,7 @@ Other plugins should work about the same.
 2. Search for `OpenID Connect Generic Client` by `Jonathan Daggerhart`, then click **Install** and **Activate**.
 3. Go to **Settings → OpenID Connect Client**.
 4. At the top, you'll find a **Quick Setup**.
-   Enter the **OIDC Discovery URL** from Pocket ID and click **Load Configuration**.
+   Enter the **Discovery URL** from Pocket ID and click **Load Configuration**.
 5. Fill out the following fields:
    - **Login Type**: `OpenID connect button on login form`.
      _Do **NOT** change this until you've successfully tested your new OIDC login!_

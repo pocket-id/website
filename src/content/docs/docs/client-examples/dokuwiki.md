@@ -27,10 +27,10 @@ client:
 6. In the **oauthgeneric** plugin settings, fill in the fields:
    - **key**: the **Client ID** from Pocket ID.
    - **secret**: the **Client secret** from Pocket ID.
-   - **authurl**: the **Authorization URL** from Pocket ID.
-   - **tokenurl**: the **Token URL** from Pocket ID.
-   - **userurl**: the **Userinfo URL** from Pocket ID.
-   - **logouturl**: the **Logout URL** from Pocket ID.
+   - **authurl**: the **Authorization** URL from Pocket ID.
+   - **tokenurl**: the **Token** URL from Pocket ID.
+   - **userurl**: the **Userinfo** URL from Pocket ID.
+   - **logouturl**: the **End session** URL from Pocket ID.
    - **authmethod**: `Bearer Header`.
    - **scopes**: `openid, profile, email, groups`.
    - **needs-state**: on.

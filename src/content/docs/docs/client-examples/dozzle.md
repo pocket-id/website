@@ -33,9 +33,10 @@ Dozzle supports OIDC natively, so there is no need for a middleware proxy anymor
        DOZZLE_AUTH_OIDC_CLIENT_SECRET: <client-secret>
    ```
 2. Dozzle requires a custom claim to allow login.
-   For each user you want to grant access to Dozzle:
+   If you haven't yet, turn on **Custom claims** under **Administration → Configuration → Features** in Pocket ID.
+   Then, for each user you want to grant access to Dozzle:
    - In Pocket ID, open **Administration → Users** and click the user.
-   - Under **Custom Claims**, add the key `dozzle_roles` with a value such as `all,^shell`.
+   - On the **Custom claims** tab, click **Add custom claim**, enter the **Key** `dozzle_roles` with a **Value** such as `all,^shell` and click **Save**.
      This grants full access to the user, minus the ability to attach a shell to containers, for security reasons.
      For the possible values of `dozzle_roles`, see the [Dozzle docs](https://dozzle.dev/guide/authentication/oidc#roles).
 3. Restart your Docker Compose stack, and make sure the container is recreated to pick up the environment changes.

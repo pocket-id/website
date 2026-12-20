@@ -15,7 +15,9 @@ extend-ignore-re = [
 	# GitHub commit URLs with hashes
 	"github\\.com/[^/]+/[^/]+/commit/[a-f0-9]{7,40}",
 	# GitHub usernames (after @ sign)
-	"@[A-Za-z0-9_-]+"
+	"@[A-Za-z0-9_-]+",
+	# Code points and ranges in @font-face unicode-range
+	"U\\+[0-9A-Fa-f?]+(-[0-9A-Fa-f]+)?"
 ]
 
 [default.extend-words]

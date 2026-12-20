@@ -18,7 +18,7 @@ client:
 1. Click **Start using OpenID**.
 2. Fill in the fields:
    - **OpenID Provider**: choose `Other`.
-   - **Provider URL**: the **OIDC Discovery URL** from Pocket ID, or the Pocket ID URL (`https://id.example.com`).
+   - **Provider URL**: the **Discovery URL** from Pocket ID, or the Pocket ID URL (`https://id.example.com`).
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
 3. Click **OK** and you will be redirected to the login page.

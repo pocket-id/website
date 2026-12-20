@@ -1,0 +1,34 @@
+---
+title: Brand kit
+description: Guidelines and assets for presenting the Pocket ID brand consistently.
+editUrl: false
+template: splash
+---
+
+import Download from '@lucide/astro/icons/download';
+import BrandLogos from '../../components/BrandLogos.astro';
+import Screenshot from '../../components/Screenshot.astro';
+
+{/* One line, so MDX doesn't wrap the label in a paragraph */}
+<div class="not-content"><a href="/brand/pocket-id-brand-assets.zip" download class="inline-flex h-10 items-center gap-2 rounded-full bg-fg px-5 text-sm font-medium text-[var(--sl-color-black)] no-underline"><Download class="size-4" />Download all assets</a></div>
+
+## Naming
+
+"Pocket ID" is the brand name: two words, with a capital "P" and "ID" in capitals.
+Don't write it as "PocketID", "Pocket Id", "pocketid" or any other variation.
+The lowercase `pocket-id` only appears in code, like the Docker image.
+
+## Logo
+
+Use the wordmark where people may not know Pocket ID yet, and the icon on its own where space is tight.
+Don't alter these files in any way.
+
+<BrandLogos />
+
+## Screenshots
+
+Use this screenshot of the sign-in screen when presenting Pocket ID.
+Download it in the [light](/brand/pocket-id-screenshot-light.jpg) or the [dark](/brand/pocket-id-screenshot-dark.jpg) theme.
+
+<Screenshot name="sign-in" alt="The Pocket ID sign-in screen: Sign in to Pocket ID with a passkey on the left, a mountain photo on the right" />
+

@@ -1,7 +1,6 @@
 ---
 // A card per maintainer that links to their GitHub Sponsors page
 import Heart from '@lucide/astro/icons/heart';
-import { button } from './landing/button';
 
 const maintainers = [
 	{ name: 'Elias Schneider', login: 'stonith404', role: 'Creator and maintainer', avatar: 'https://avatars.githubusercontent.com/u/58886915?v=4' },
@@ -12,7 +11,7 @@ const maintainers = [
 <ul class="not-content m-0 mt-6 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
 	{
 		maintainers.map((m) => (
-			<li class="m-0 flex flex-col gap-4 rounded-2xl border border-surface-border bg-surface p-4 [box-shadow:var(--surface-shadow)]">
+			<li class="m-0 flex flex-col gap-4 rounded-2xl border border-surface-border bg-surface p-4">
 				<span class="flex items-center gap-3">
 					<img src={m.avatar} alt="" width="44" height="44" class="size-11 shrink-0 rounded-full" />
 					<span class="flex min-w-0 flex-col">
@@ -20,7 +19,7 @@ const maintainers = [
 						<span class="truncate text-sm text-gray-3">{m.role}</span>
 					</span>
 				</span>
-				<a href={`https://github.com/sponsors/${m.login}`} target="_blank" rel="noopener" class:list={[button.secondary, 'h-10 text-sm']} aria-label={`Sponsor ${m.name} on GitHub`}>
+				<a href={`https://github.com/sponsors/${m.login}`} target="_blank" rel="noopener" class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-surface-muted px-5 text-sm leading-none font-medium text-fg no-underline transition-all duration-200 hover:bg-gray-6 active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0" aria-label={`Sponsor ${m.name} on GitHub`}>
 					<Heart />
 					Sponsor
 				</a>

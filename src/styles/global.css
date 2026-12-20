@@ -11,34 +11,68 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
-/* Fonts: Geist for text and Geist Mono for code, as in the app, and Gloock for the brand's display type */
+/* Fonts: DM Sans for text, Young Serif for display type and JetBrains Mono for code, as in the app */
+/* Extended Latin comes in files of its own, which only load on pages that use those letters */
 @font-face {
-	font-family: 'Geist';
+	font-family: 'DM Sans';
 	font-style: normal;
-	font-weight: 100 900;
+	font-weight: 100 1000;
 	font-display: swap;
-	src: url('/fonts/Geist/geist.woff2') format('woff2');
+	src: url('/fonts/DMSans-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-	font-family: 'Geist Mono';
+	font-family: 'DM Sans';
 	font-style: normal;
-	font-weight: 100 900;
+	font-weight: 100 1000;
 	font-display: swap;
-	src: url('/fonts/Geist/geist-mono.woff2') format('woff2');
+	src: url('/fonts/DMSans-latin-ext.woff2') format('woff2');
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+		U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-	font-family: 'Gloock';
+	font-family: 'DM Sans';
+	font-style: italic;
+	font-weight: 100 1000;
+	font-display: swap;
+	src: url('/fonts/DMSans-Italic-latin.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Young Serif';
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	src: url('/fonts/Gloock-Regular.woff') format('woff');
+	src: url('/fonts/YoungSerif-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Young Serif';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/YoungSerif-latin-ext.woff2') format('woff2');
+	unicode-range:
+		U+0100-02AF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+		U+A720-A7FF;
+}
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-weight: 400 500;
+	font-display: swap;
+	src: url('/fonts/JetBrainsMono-latin.woff2') format('woff2');
 }
 
 /* Tokens that are the same in both themes, emitted even when no utility uses them because the Starlight overrides read them too */
 @theme static {
-	--font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	--font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-	--font-display: 'Gloock', Georgia, serif;
+	--font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--font-display: 'Young Serif', ui-serif, Georgia, serif;
 
 	--animate-marquee: marquee 120s linear infinite;
 }
@@ -66,17 +100,12 @@
 /* Tokens that flip with the theme, inlined into the utilities so they follow data-theme wherever they are used */
 @theme inline {
 	--color-fg: var(--sl-color-white);
-	--color-page: var(--sl-color-black);
 	--color-gray-1: var(--sl-color-gray-1);
-	--color-gray-2: var(--sl-color-gray-2);
 	--color-gray-3: var(--sl-color-gray-3);
 	--color-gray-4: var(--sl-color-gray-4);
-	--color-gray-5: var(--sl-color-gray-5);
 	--color-gray-6: var(--sl-color-gray-6);
 	--color-gray-7: var(--sl-color-gray-7);
-	--color-hairline: var(--sl-color-hairline);
 	--color-surface: var(--surface);
-	--color-surface-raised: var(--surface-raised);
 	--color-surface-muted: var(--surface-muted);
 	--color-surface-border: var(--surface-border);
 
@@ -94,7 +123,7 @@
 }
 
 /*
- * The docs follow the app: shadcn's neutral grays without any hue, hairline borders and a black-and-white accent like the logo
+ * The docs follow the app's Mono theme: black on white with gray fills and hairlines, and the inverse in the dark theme
  * Starlight flips its palette between themes, so "white" is the text color and "black" the page in both blocks
  */
 :root {
@@ -102,60 +131,54 @@
 	--sl-font-mono: var(--font-mono);
 	--sl-line-height-headings: 1.2;
 
-	/* Dark theme, from the app's .dark tokens */
-	--sl-color-white: #fafafa;
-	--sl-color-gray-1: #e5e5e5;
-	--sl-color-gray-2: #d4d4d4;
+	/* Dark theme, from the app's .dark tokens on its default dark surface, where fills and lines are white ink at a low strength */
+	--sl-color-white: #ededed;
+	--sl-color-gray-1: #ededed;
+	--sl-color-gray-2: #d6d6d6;
 	--sl-color-gray-3: #a1a1a1;
-	--sl-color-gray-4: #5c5c5c;
-	--sl-color-gray-5: #404040;
+	--sl-color-gray-4: #666666;
+	--sl-color-gray-5: #3d3d3d;
 	--sl-color-gray-6: #262626;
-	--sl-color-gray-7: #171717;
-	--sl-color-black: #0a0a0a;
+	--sl-color-gray-7: #1c1c1c;
+	--sl-color-black: #111111;
 	--sl-color-accent-low: #262626;
-	--sl-color-accent: #e5e5e5;
-	--sl-color-accent-high: #fafafa;
-	--sl-color-bg-nav: #0a0a0a;
-	--sl-color-bg-sidebar: #0a0a0a;
-	--sl-color-hairline-light: rgba(255, 255, 255, 0.07);
-	--sl-color-hairline: rgba(255, 255, 255, 0.1);
-	--sl-color-hairline-shade: rgba(255, 255, 255, 0.1);
-	--surface: #171717;
-	--surface-raised: #1f1f1f;
+	--sl-color-accent: #ededed;
+	--sl-color-accent-high: #ededed;
+	--sl-color-bg-nav: #111111;
+	--sl-color-bg-sidebar: #161616;
+	--sl-color-hairline-light: #2e2e2e;
+	--sl-color-hairline: #2e2e2e;
+	--sl-color-hairline-shade: #2e2e2e;
+	--surface: #111111;
 	--surface-muted: #262626;
-	--surface-border: rgba(255, 255, 255, 0.1);
-	--surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-	--surface-shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
-	--code-bg: #121212;
-	--code-chrome: #171717;
+	--surface-border: #2e2e2e;
+	--code-bg: #0a0a0a;
+	--code-chrome: #1c1c1c;
 }
 
 :root[data-theme='light'] {
 	--sl-color-white: #0a0a0a;
-	--sl-color-gray-1: #171717;
-	--sl-color-gray-2: #404040;
-	--sl-color-gray-3: #737373;
+	--sl-color-gray-1: #0a0a0a;
+	--sl-color-gray-2: #262626;
+	--sl-color-gray-3: #5e5e5e;
 	--sl-color-gray-4: #a3a3a3;
-	--sl-color-gray-5: #d4d4d4;
-	--sl-color-gray-6: #e5e5e5;
+	--sl-color-gray-5: #d6d6d6;
+	--sl-color-gray-6: #eeeeee;
 	--sl-color-gray-7: #f5f5f5;
 	--sl-color-black: #ffffff;
-	--sl-color-accent-low: #f5f5f5;
-	--sl-color-accent: #171717;
+	--sl-color-accent-low: #f2f2f2;
+	--sl-color-accent: #0a0a0a;
 	--sl-color-accent-high: #0a0a0a;
 	--sl-color-bg-nav: #ffffff;
 	--sl-color-bg-sidebar: #fafafa;
-	--sl-color-hairline-light: rgba(0, 0, 0, 0.06);
-	--sl-color-hairline: rgba(0, 0, 0, 0.09);
-	--sl-color-hairline-shade: rgba(0, 0, 0, 0.09);
+	--sl-color-hairline-light: #e8e8e8;
+	--sl-color-hairline: #e8e8e8;
+	--sl-color-hairline-shade: #e8e8e8;
 	--surface: #ffffff;
-	--surface-raised: #ffffff;
-	--surface-muted: #f5f5f5;
-	--surface-border: rgba(0, 0, 0, 0.09);
-	--surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-	--surface-shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
-	--code-bg: #fafafa;
-	--code-chrome: #f5f5f5;
+	--surface-muted: #f2f2f2;
+	--surface-border: #e8e8e8;
+	--code-bg: #f5f5f5;
+	--code-chrome: #eeeeee;
 }
 
 /*
@@ -169,17 +192,17 @@
 	--dg-line: var(--sl-color-gray-3);
 	--dg-edge: var(--sl-color-hairline);
 	--dg-card: var(--surface);
-	--dg-zone: #131313;
-	--dg-key: #fafafa;
-	--dg-on-key: #0a0a0a;
-	--dg-key-line: #fafafa;
-	--dg-danger: #f87171;
+	--dg-zone: #1c1c1c;
+	--dg-key: #ededed;
+	--dg-on-key: #000000;
+	--dg-key-line: #ededed;
+	--dg-danger: #f45a56;
 }
 :root[data-theme='light'] {
 	--dg-zone: #f5f5f5;
 	--dg-line: var(--sl-color-gray-4);
-	--dg-key: #171717;
-	--dg-on-key: #fafafa;
-	--dg-key-line: #171717;
-	--dg-danger: #dc2626;
+	--dg-key: #0a0a0a;
+	--dg-on-key: #ffffff;
+	--dg-key-line: #0a0a0a;
+	--dg-danger: #d73337;
 }

@@ -18,10 +18,10 @@ const {
 		{ id: 'phone', title: 'Your phone', sub: 'has the passkey' }
 	]}
 	messages={[
-		{ from: 'new', to: 'pid', label: 'Sign in with another device' },
+		{ from: 'new', to: 'pid', label: 'Use another device' },
 		{ from: 'pid', to: 'new', label: 'QR code and code' },
 		{ from: 'phone', to: 'pid', label: 'scans the QR code' },
-		{ from: 'pid', to: 'phone', label: 'shows the device and location' },
+		{ from: 'pid', to: 'phone', label: 'shows the code and location' },
 		{ from: 'phone', to: 'pid', label: 'approves with the passkey', key: true },
 		{ from: 'pid', to: 'new', label: 'signed in', key: true }
 	]}

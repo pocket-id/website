@@ -28,7 +28,7 @@ Cloudflare needs to be able to reach your Pocket ID instance and vice versa for 
 6. Fill in the fields:
    - **App ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
-   - **Auth URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **Certificate URL**: the **Certificate URL** from Pocket ID.
+   - **Auth URL**: the **Authorization** URL from Pocket ID.
+   - **Token URL**: the **Token** URL from Pocket ID.
+   - **Certificate URL**: the **JWKS** URL from Pocket ID.
 7. Save the new login method and test it in Cloudflare.

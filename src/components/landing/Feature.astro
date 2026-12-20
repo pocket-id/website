@@ -1,0 +1,31 @@
+---
+// One showcase row of the features section: the feature's name and two lines next to a wide stage that holds a real piece of the app
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+
+interface Props {
+	title: string;
+	text: string;
+	// Where the docs explain the feature
+	href?: string;
+	// Puts the stage on the left, so the rows alternate
+	flip?: boolean;
+}
+const { title, text, href, flip = false } = Astro.props;
+---
+
+<article class="reveal grid items-center gap-x-[clamp(2rem,5vw,5rem)] gap-y-7 lg:grid-cols-12">
+	<div class:list={['lg:col-span-4', flip && 'lg:order-last']}>
+		<h3 class="font-display text-[clamp(1.75rem,2.7vw,2.375rem)] leading-[1.1] tracking-[-0.02em] text-ink text-balance">{title}</h3>
+		<p class="mt-4 text-[1.0625rem] leading-[1.55] text-ink-muted text-pretty">{text}</p>
+		{
+			href && (
+				<a href={href} class="mt-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-tray px-4 text-sm font-medium text-ink transition-colors hover:bg-chip">
+					Read the docs <ArrowRight class="size-4" />
+				</a>
+			)
+		}
+	</div>
+	<div class="stage aspect-[4/5] sm:aspect-[16/11] lg:col-span-8">
+		<slot />
+	</div>
+</article>

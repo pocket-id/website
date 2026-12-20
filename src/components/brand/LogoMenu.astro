@@ -1,0 +1,105 @@
+---
+// Wraps the logo in the header so right-clicking it opens a menu that leads to the brand kit instead of the browser's, as on Resend's site
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Copy from '@lucide/astro/icons/copy';
+import Palette from '@lucide/astro/icons/palette';
+---
+
+<div class="contents" data-logo-menu>
+	<slot />
+	<div popover="manual" class="logo-menu">
+		<a href="/" target="_blank"><ArrowUpRight class="icon" /><span>Open Link in New Tab</span></a>
+		<hr />
+		<button type="button" data-copy><Copy class="icon" /><span>Copy Logo as SVG</span></button>
+		<a href="/brand"><Palette class="icon" /><span>Go to Brand Kit</span></a>
+	</div>
+</div>
+
+<style>
+	.logo-menu {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		min-width: 13rem;
+		padding: 0.25rem;
+		border: 1px solid var(--surface-border);
+		border-radius: 0.75rem;
+		background: var(--surface);
+		color: var(--sl-color-white);
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+		font-size: 0.875rem;
+	}
+	.logo-menu > :not(hr) {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		width: 100%;
+		padding: 0.5rem 0.625rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.logo-menu > :hover,
+	.logo-menu > :focus-visible {
+		background: var(--surface-muted);
+		outline: none;
+	}
+	.logo-menu hr {
+		margin: 0.25rem -0.25rem;
+		border: 0;
+		border-top: 1px solid var(--surface-border);
+	}
+	.icon {
+		width: 1rem;
+		height: 1rem;
+		color: var(--sl-color-gray-3);
+	}
+</style>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-logo-menu]')) {
+		const menu = root.querySelector<HTMLElement>('[popover]')!;
+
+		// Open the menu at the pointer, kept inside the window, and leave the browser's menu to clicks inside it
+		root.addEventListener('contextmenu', (event) => {
+			if (menu.contains(event.target as Node)) return;
+			event.preventDefault();
+			menu.showPopover();
+			menu.style.left = `${Math.min(event.clientX, innerWidth - menu.offsetWidth - 8)}px`;
+			menu.style.top = `${Math.min(event.clientY, innerHeight - menu.offsetHeight - 8)}px`;
+		});
+
+		// The menu closes itself, since an automatic popover would close on the release of the right button that opened it on macOS
+		document.addEventListener('pointerdown', (event) => {
+			if (!menu.contains(event.target as Node)) menu.hidePopover();
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') menu.hidePopover();
+		});
+
+		const copy = menu.querySelector<HTMLButtonElement>('[data-copy]')!;
+		copy.addEventListener('click', async () => {
+			// Copy the wordmark the header shows, in the color on screen, as a promise because Safari only allows writing to the clipboard during the click
+			const color = document.documentElement.dataset.theme === 'dark' ? 'white' : 'black';
+			const svg = fetch(`/brand/pocket-id-wordmark-${color}.svg`)
+				.then((response) => response.text())
+				.then((text) => new Blob([text], { type: 'text/plain' }));
+			await navigator.clipboard.write([new ClipboardItem({ 'text/plain': svg })]);
+
+			// Confirm the copy in the item before the menu closes
+			const label = copy.querySelector('span')!;
+			const text = label.textContent;
+			label.textContent = 'Copied';
+			setTimeout(() => {
+				menu.hidePopover();
+				label.textContent = text;
+			}, 800);
+		});
+		for (const link of menu.querySelectorAll('a')) link.addEventListener('click', () => menu.hidePopover());
+	}
+</script>

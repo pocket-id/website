@@ -1,0 +1,184 @@
+---
+title: Federated client credentials
+description: Let a CI job or a Kubernetes workload authenticate as a client with a token from its own platform, so there's no client secret to store.
+seoTitle: Federated client credentials for GitHub Actions and Kubernetes
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '../../../../components/Screenshot.astro';
+import FederatedCredentialsFlow from '../../../../components/diagrams/FederatedCredentialsFlow.astro';
+
+A client secret is a password, and passwords get copied around: into a CI variable, a Kubernetes secret, someone's notes.
+Meanwhile, most platforms already hand their workloads a signed token that says who they are.
+A federated credential tells Pocket ID to accept that token instead of a secret.
+
+<FederatedCredentialsFlow />
+
+## Add a credential
+
+<Steps>
+
+1. Go to **Administration → Configuration → Features** and turn on **Federated client credentials**.
+2. Open the client under **Administration → Clients** and switch to the **Credentials** tab.
+3. Open **Federated credentials from another issuer, like a CI system** and click **Add credential**.
+4. Fill in the fields below, then click **Save** in the bar at the bottom.
+
+</Steps>
+
+<Screenshot name="federated-credential" alt="The Federated client credentials card with one credential for GitHub Actions: Issuer, Subject, an empty Audience, a JWKS URL and Replay protection turned on" />
+
+Client secrets keep working next to it, so you can move a workload over first and delete the secret after.
+
+## What the fields check
+
+Each field is checked against the workload's token, and an empty optional field uses the default.
+
+| Field | Checks | Default |
+| --- | --- | --- |
+| **Issuer** | The token's `iss`, character for character | Required |
+| **Subject** | The token's `sub` | The client ID |
+| **Audience** | The token's `aud` | Your Pocket ID URL, like `https://id.example.com` |
+| **JWKS URL** | The signature, with keys fetched from this URL | `{issuer}/.well-known/jwks.json` |
+| **Public keys** | The signature, with keys you paste as a JWK or JWKS, so Pocket ID never calls the issuer | At least one key |
+| **Replay protection** | The token's `jti`, so each token works only once | On |
+
+You pick either a **JWKS URL** or **Public keys**, and each pasted key needs a key ID (`kid`).
+The token also needs an `exp`, with 30 seconds of leeway for clock drift.
+
+Pocket ID finds the credential by the token's issuer, and only the first credential with that issuer counts.
+So if two repositories need access, give each its own client.
+
+## Send the token instead of a secret
+
+The workload calls the token endpoint like any client, with two fields where the secret would go:
+
+```bash
+curl https://id.example.com/api/oidc/token \
+  -d grant_type=client_credentials \
+  -d client_id=YOUR_CLIENT_ID \
+  -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
+  -d client_assertion="$TOKEN"
+```
+
+- Send `client_id`.
+  Without it, Pocket ID takes the token's `sub` as the client ID, and a CI token rarely has that in it.
+- The client credentials grant needs a **Confidential** client.
+- For a token to one of your APIs, add `resource` and give the client **As itself** access, as in [Protect your own API](/docs/guides/apis).
+- The same two fields also replace the secret when an app with a backend exchanges a sign-in code.
+
+## Set it up for GitHub Actions or Kubernetes
+
+<Tabs>
+<TabItem label="GitHub Actions">
+
+GitHub gives a job a token when the workflow has the `id-token: write` permission.
+Here it's a deploy job in the `jason/orders` repository that calls the Orders API.
+
+| Field | Value |
+| --- | --- |
+| **Issuer** | `https://token.actions.githubusercontent.com` |
+| **Subject** | `repo:jason/orders:ref:refs/heads/main` |
+| **Audience** | Empty |
+| **JWKS URL** | `https://token.actions.githubusercontent.com/.well-known/jwks` |
+| **Replay protection** | On |
+
+The **JWKS URL** has to be set, because GitHub serves its keys at `/.well-known/jwks`, not at the default `/.well-known/jwks.json`.
+Repositories created after July 15, 2026 get a subject with IDs in it, like `repo:jason@123456/orders@456789:ref:refs/heads/main`.
+[GitHub's OIDC reference](https://docs.github.com/en/actions/reference/security/oidc) lists every form.
+
+```yaml title=".github/workflows/deploy.yml"
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get an access token from Pocket ID
+        run: |
+          JWT=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://id.example.com" | jq -r .value)
+
+          ACCESS_TOKEN=$(curl -sf https://id.example.com/api/oidc/token \
+            -d grant_type=client_credentials \
+            -d client_id=${{ vars.POCKET_ID_CLIENT_ID }} \
+            -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
+            -d client_assertion="$JWT" \
+            -d resource=https://api.orders.example.com | jq -r .access_token)
+
+          echo "::add-mask::$ACCESS_TOKEN"
+          echo "ACCESS_TOKEN=$ACCESS_TOKEN" >> "$GITHUB_ENV"
+```
+
+The job asks GitHub for a token with your Pocket ID URL as its audience, which is why **Audience** can stay empty.
+The client ID isn't secret, so a repository variable is fine.
+
+</TabItem>
+<TabItem label="Kubernetes">
+
+Kubernetes signs a token for a pod's service account and mounts it as a file.
+Here it's the `backup` service account in the `orders` namespace.
+First, ask the cluster for its issuer and its keys:
+
+```bash
+kubectl get --raw /.well-known/openid-configuration | jq -r .issuer
+kubectl get --raw /openid/v1/jwks
+```
+
+| Field | Value |
+| --- | --- |
+| **Issuer** | The issuer from the first command, like `https://kubernetes.default.svc.cluster.local` |
+| **Subject** | `system:serviceaccount:orders:backup` |
+| **Audience** | Empty |
+| **Public keys** | The output of the second command |
+| **Replay protection** | Off |
+
+With the keys pasted, Pocket ID never has to reach your cluster's API server.
+Replay protection goes off because the pod reads the same token from its file until Kubernetes refreshes it.
+When the cluster's signing key changes, paste the new keys.
+
+```yaml title="backup.yaml"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backup
+  namespace: orders
+spec:
+  serviceAccountName: backup
+  containers:
+    - name: backup
+      image: alpine
+      volumeMounts:
+        - name: pocket-id
+          mountPath: /var/run/secrets/pocket-id
+          readOnly: true
+  volumes:
+    - name: pocket-id
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+              audience: https://id.example.com
+```
+
+The pod then sends the file as the assertion: `-d client_assertion="$(cat /var/run/secrets/pocket-id/token)"`.
+
+</TabItem>
+</Tabs>
+
+## When it doesn't work
+
+The token endpoint answers `invalid_client` with a vague message on purpose, so nobody can probe which issuers a client trusts.
+The real reason is in Pocket ID's log, next to `Rejected a federated client assertion`.
+
+| Message | What to check |
+| --- | --- |
+| `Invalid client assertion.` | Issuer, subject, audience, keys or expiry. The log says which one. |
+| `Client assertion is missing jti claim, which is required for replay protection.` | The platform sends no `jti`. Turn off **Replay protection**. |
+| `Client assertion has already been used.` | The same token came in twice. Get a fresh one, or turn off **Replay protection** if the platform reuses tokens. |
+| `Client assertion is longer than 16384 bytes.` | Pocket ID refuses tokens over 16 KiB. |

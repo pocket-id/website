@@ -23,7 +23,7 @@ The following example variables are used and should be replaced with your actual
 
 ## Create groups in Pocket ID
 
-In Pocket ID, open **Administration → User Groups** and click **Add Group** to create the following groups.
+In Pocket ID, open **Administration → Groups** and click **Add group** to create the following groups.
 Use these exact values for **Name**, because they're referenced in the TelltaleDNS group map.
 
 | Group name | Maps to TelltaleDNS group | What it does |
@@ -54,7 +54,7 @@ id = "pocketid"
 name = "Pocket-ID"
 issuer = "https://id.example.com"
 client_id = "<<Client ID copied from Pocket ID>>"
-client_secret = "<<Client Secret copied from Pocket ID>>"
+client_secret = "<<Client secret copied from Pocket ID>>"
 scopes=["openid", "profile", "email", "groups"]
 groups_claim = "groups"
 

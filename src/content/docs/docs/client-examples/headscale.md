@@ -15,7 +15,7 @@ client:
 ## Configure Headscale
 
 :::note
-Refer to the example [`config.yaml`](https://github.com/juanfont/headscale/blob/main/config-example.yaml) for full OIDC configuration options.
+Refer to the [Headscale OIDC documentation](https://headscale.net/stable/ref/oidc/) for all OIDC configuration options.
 :::
 
 Add the following to `config.yaml`:

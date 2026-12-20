@@ -17,7 +17,7 @@ Replace `termix.example.com` with the URL of your [Termix](https://termix.site/)
 
 ::create-client
 
-_(Optional)_ To manage Termix admins from Pocket ID, open **Administration → User Groups**, click **Add Group**, create a group named `termix-admin` and add the users that should become admins in Termix.
+_(Optional)_ To manage Termix admins from Pocket ID, open **Administration → Groups**, click **Add group**, create a group named `termix-admin` and add the users that should become admins in Termix.
 
 ## Configure Termix
 
@@ -35,9 +35,9 @@ In the GUI, you can configure multiple OIDC clients.
    - **Display name**: `Pocket ID`
    - **Client ID**: the **Client ID** from Pocket ID
    - **Client Secret**: the **Client secret** from Pocket ID
-   - **Issuer URL**: the **Issuer URL** from Pocket ID
-   - **Authorization URL**: the **Authorization URL** from Pocket ID
-   - **Token URL**: the **Token URL** from Pocket ID
+   - **Issuer URL**: the **Issuer** from Pocket ID
+   - **Authorization URL**: the **Authorization** from Pocket ID
+   - **Token URL**: the **Token** from Pocket ID
    - _(Optional)_ To configure the admins from Pocket ID:
      - Add `groups` to the **Scopes** field, so that it becomes `openid email profile groups`.
      - **Group claim**: `groups`

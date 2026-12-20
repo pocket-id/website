@@ -1,0 +1,186 @@
+---
+title: Database and storage
+description: Choose between SQLite and PostgreSQL, and decide where uploaded files like logos and profile pictures go.
+seoTitle: Pocket ID database and file storage (SQLite, PostgreSQL, S3)
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Options from '../../../../components/Options.astro';
+import Option from '../../../../components/Option.astro';
+
+Out of the box, there's nothing to set.
+Your data and uploads live in the `data` folder, with a `cache` folder next to it:
+
+```text
+/app
+├── data/
+│   ├── pocket-id.db    users, groups, passkeys, apps, audit log
+│   ├── francis.db      admin settings, sign-in sessions, login codes
+│   └── uploads/        your logo, profile pictures, app logos
+└── cache/              files Pocket ID can download or render again
+```
+
+So back up the whole `data` folder, not just `pocket-id.db`.
+The `cache` folder needs no backup.
+[Backups and moving](/docs/setup/backups) has the details.
+
+## Pick a database
+
+So which one should you pick?
+If you're not sure, SQLite.
+
+<Options>
+	<Option title="SQLite" tag="Default" when="you run a single instance, which is most people.">
+		Two files in the `data` folder.
+		Nothing else to run or update.
+	</Option>
+	<Option title="PostgreSQL" when="you run several replicas, use the Helm chart, or already look after a Postgres server.">
+		You bring the server.
+		Pocket ID keeps everything in that one database.
+	</Option>
+</Options>
+
+Several replicas *need* PostgreSQL: with SQLite, Pocket ID refuses to start in [high-availability mode](/docs/advanced/high-availability).
+
+## Connect it
+
+<Tabs syncKey="db">
+<TabItem label="SQLite">
+
+There's nothing to connect.
+`DB_CONNECTION_STRING` defaults to `data`, which is `/app/data` in the Docker image.
+To keep the databases somewhere else, point it at another folder:
+
+```env title=".env"
+DB_CONNECTION_STRING=/srv/pocket-id/data
+```
+
+It names the folder, not the file.
+A value like `data/pocket-id.db` is refused at startup, and the error tells you which folder to set instead.
+A folder you mount into the Docker image has to belong to user `65532:65532`.
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+Set `DB_CONNECTION_STRING` to a URL that starts with `postgres://` or `postgresql://`:
+
+```env title=".env"
+DB_CONNECTION_STRING=postgres://pocketid:change-me@postgres:5432/pocket-id
+```
+
+A `host=… user=…` string doesn't work: Pocket ID reads anything that isn't a URL as a SQLite folder.
+To keep the password out of `.env`, set `DB_CONNECTION_STRING_FILE` to a file that holds the URL, such as a Docker secret.
+
+No server yet?
+Add one to the Compose file:
+
+```yaml title="docker-compose.yml" ins={6-7,13-29,34}
+services:
+  pocket-id:
+    image: pocketid/pocket-id:v3
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_CONNECTION_STRING: postgres://pocketid:change-me@postgres:5432/pocket-id
+    ports:
+      - 1411:1411
+    volumes:
+      - "pocket-id-data:/app/data"
+      - "pocket-id-cache:/app/cache"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pocketid
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: pocket-id
+    volumes:
+      - "postgres-data:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pocketid"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pocket-id-data:
+  pocket-id-cache:
+  postgres-data:
+```
+
+Keep the `pocket-id-data` volume: with the default file storage, uploads still go to `/app/data/uploads`.
+Pocket ID creates its tables on first start, and exits with `failed to ping Postgres database` if it can't reach the server within 10 seconds.
+
+</TabItem>
+</Tabs>
+
+:::danger[Keep SQLite off network drives]
+NFS, SMB and FUSE drives can corrupt a SQLite database.
+On Linux, Pocket ID notices and shows admins the banner **SQLite database on a network drive** on every settings page.
+Put the `data` folder on a local disk, or use PostgreSQL.
+:::
+
+If you know the risk, `DISMISS_SQLITE_STORAGE_WARNING=I accept the risks` hides the banner, nothing more.
+
+## Pick where uploaded files go
+
+Your logo, background, profile pictures and app logos go wherever `FILE_BACKEND` says.
+
+<Options>
+	<Option title="Filesystem" tag="Default" when="you run a single instance.">
+		`FILE_BACKEND=filesystem`.
+		A folder on disk, `data/uploads` unless you set `UPLOAD_PATH`.
+	</Option>
+	<Option title="Database" when="you run several replicas and want one less thing to manage.">
+		`FILE_BACKEND=database`.
+		Each file is a row in Pocket ID's database, so a database backup has them too.
+		The Helm chart uses this.
+	</Option>
+	<Option title="S3" when="you already have object storage, on AWS or any S3-compatible service.">
+		`FILE_BACKEND=s3`.
+		Files go into a bucket, with the settings below.
+	</Option>
+	<Option title="Shared filesystem" when="you run several replicas that all mount the same folder, like a ReadWriteMany volume.">
+		`FILE_BACKEND=shared-filesystem`.
+		Works like `filesystem`, but you promise every replica sees the same `UPLOAD_PATH`.
+	</Option>
+</Options>
+
+With several replicas, each one has to see the same files, so `filesystem` is refused when `HA_ENABLED=true`.
+
+### S3 settings
+
+| Variable | What it does |
+| --- | --- |
+| `S3_BUCKET` | Name of the bucket |
+| `S3_REGION` | Region of the bucket |
+| `S3_ENDPOINT` | Base URL of an S3-compatible service. Leave it empty for AWS. |
+| `S3_ACCESS_KEY_ID` | Access key |
+| `S3_SECRET_ACCESS_KEY` | Secret key. `S3_SECRET_ACCESS_KEY_FILE` reads it from a file instead. |
+| `S3_FORCE_PATH_STYLE` | `true` for `endpoint/bucket/key` URLs, which many S3-compatible services need. Default `false`. |
+| `S3_DISABLE_DEFAULT_INTEGRITY_CHECKS` | `true` for services that reject the default checksums. Default `false`. |
+| `UPLOAD_PATH` | With S3, the key prefix inside the bucket. Empty by default, which is the bucket root. |
+
+```env title=".env"
+FILE_BACKEND=s3
+S3_BUCKET=pocket-id
+S3_REGION=us-east-1
+S3_ENDPOINT=https://s3.example.com
+S3_ACCESS_KEY_ID=pocket-id
+S3_SECRET_ACCESS_KEY=change-me
+S3_FORCE_PATH_STYLE=true
+```
+
+Pocket ID doesn't check the S3 settings when it starts.
+A wrong bucket or key shows up the first time it writes a file, which on a new install is right away, as `failed to store application image`.
+
+## Switch later
+
+Changing `DB_CONNECTION_STRING` or `FILE_BACKEND` doesn't copy anything over.
+Pocket ID looks in the new place and finds it empty.
+
+To move, export from the old setup and import into the new one, with the same `ENCRYPTION_KEY`.
+That works from SQLite to PostgreSQL and back, see [Move to another server or database](/docs/setup/backups#move-to-another-server-or-database).

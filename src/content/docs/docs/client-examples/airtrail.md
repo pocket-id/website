@@ -13,7 +13,7 @@ client:
 1. In AirTrail, open **Settings → OAuth**.
 2. Turn on **Enable OAuth**.
 3. Fill in the fields:
-   - **Issuer URL**: the **OIDC Discovery URL** from Pocket ID.
+   - **Issuer URL**: the **Discovery URL** from Pocket ID.
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
 4. Save the settings and sign in with OAuth to test it.

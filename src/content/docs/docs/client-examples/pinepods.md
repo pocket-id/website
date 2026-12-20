@@ -28,9 +28,9 @@ Only admin users can configure OIDC/SSO settings.
    - **Provider Name**: `Pocket ID`
    - **Client ID**: the **Client ID** from Pocket ID.
    - **Client Secret**: the **Client secret** from Pocket ID.
-   - **Authorization URL**: the **Authorization URL** from Pocket ID.
-   - **Token URL**: the **Token URL** from Pocket ID.
-   - **User Info URL**: the **Userinfo URL** from Pocket ID.
+   - **Authorization URL**: the **Authorization** from Pocket ID.
+   - **Token URL**: the **Token** from Pocket ID.
+   - **User Info URL**: the **Userinfo** from Pocket ID.
 3. _(Optional)_ Change the button text, for example to `Login with Pocket ID`.
 
 ### Using environment variables
@@ -46,9 +46,9 @@ Example config using a `.env` file:
 OIDC_PROVIDER_NAME: "Pocket ID"
 OIDC_CLIENT_ID: "<client-id>"
 OIDC_CLIENT_SECRET: "<client-secret>"
-OIDC_AUTHORIZATION_URL: "https://id.example.com/oauth2/authorize"
-OIDC_TOKEN_URL: "https://id.example.com/oauth2/token"
-OIDC_USER_INFO_URL: "https://id.example.com/oauth2/userinfo"
+OIDC_AUTHORIZATION_URL: "https://id.example.com/authorize"
+OIDC_TOKEN_URL: "https://id.example.com/api/oidc/token"
+OIDC_USER_INFO_URL: "https://id.example.com/api/oidc/userinfo"
 
 # Optional OIDC Customization
 OIDC_BUTTON_TEXT: "Login with Pocket ID"

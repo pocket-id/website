@@ -29,7 +29,7 @@ More detailed information on the available OIDC features, such as group assignme
      {
        name: "openid_connect",
        label: "Pocket ID",
-       icon: "https://id.example.com/api/application-images/logo",
+       icon: "https://id.example.com/api/application-assets/logo",
        args: {
          name: "openid_connect",
          scope: ["openid","profile","email"],

@@ -1,48 +1,138 @@
 ---
-title: Upgrading
-seoTitle: Upgrade Pocket ID to a new release
-description: Update Pocket ID with Docker Compose or the binary, and what to check before a major release.
+title: Updating
+description: Keep Pocket ID current with Docker Compose, the binary or Helm, and go back a version when you have to.
+seoTitle: Update Pocket ID to a new version
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Pocket ID migrates its database on its own when a new version starts.
-Within a major version, such as 2.x, upgrades don't need any changes to your setup.
+An update is a new image or binary and a restart.
+Pocket ID migrates its own database when it starts, so there's nothing for you to run.
+Coming from v2 is a bigger step, with [its own guide](/docs/setup/upgrade-to-v3).
 
-Read the [changelog](/changelog) before you upgrade, and back up the `data` folder, or your PostgreSQL database, so you can go back if something goes wrong.
-[Data export and import](/docs/setup/data-export-import) can create the backup.
+## Know when there's a new version
+
+When a release is out, admins see **Update available** in the navigation.
+It links to the release on GitHub, so you can read what changed before you pull it.
+Pocket ID never updates itself.
+`VERSION_CHECK_DISABLED=true` turns the check off if you'd rather Pocket ID didn't ask GitHub.
+
+## Update
+
+Each tab starts with a backup, taken while the old version is still in place.
+If the new one misbehaves, that's your undo, see [Restore](/docs/setup/backups#restore).
 
 <Tabs syncKey="install">
 <TabItem label="Docker Compose">
 
-The `v2` image tag follows the latest 2.x release, so pulling it gets the update:
+<Steps>
 
-```bash
-docker compose pull
-docker compose up -d
-```
+1. Back up, before you pull anything:
 
-To stay on one version, use a full version tag such as `ghcr.io/pocket-id/pocket-id:v2.17.0`, and change it to upgrade.
+   ```bash
+   docker compose run --rm -T pocket-id /app/pocket-id export --path - > pocket-id-export.zip
+   ```
+
+2. Pull the new image and recreate the container:
+
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+3. Follow the log until Pocket ID is up:
+
+   ```bash
+   docker compose logs -f pocket-id
+   ```
+
+</Steps>
+
+The image tag in `docker-compose.yml` decides how far a pull takes you:
+
+| Tag | A pull gets you |
+| --- | --- |
+| `v3` | every v3 release, never the next major version |
+| `v3.0` | patch releases of 3.0 |
+| `v3.0.0` | that exact release, until you change the tag |
+| `latest` | every release, including the next major version |
 
 </TabItem>
 <TabItem label="Binary">
 
-Stop Pocket ID, replace the binary with the one for your system from the [latest release](https://github.com/pocket-id/pocket-id/releases/latest), and start it again:
+<Steps>
 
-```bash
-curl -fL -o pocket-id https://github.com/pocket-id/pocket-id/releases/latest/download/pocket-id_linux_amd64
-chmod +x pocket-id
-./pocket-id
-```
+1. Back up, from the folder you normally start Pocket ID in:
+
+   ```bash
+   ./pocket-id export --path backup.zip
+   ```
+
+2. Stop Pocket ID.
+
+3. Download the new binary over the old one, with your platform in place of `linux_amd64`:
+
+   ```bash
+   curl -fL -o pocket-id https://github.com/pocket-id/pocket-id/releases/latest/download/pocket-id_linux_amd64
+   chmod +x pocket-id
+   ```
+
+4. Start it again, from the same folder as before.
+
+</Steps>
+
+The folder matters.
+Pocket ID looks for `data`, `cache` and `.env` in the folder you start it from, so starting it somewhere else gives you a fresh, empty install.
+
+</TabItem>
+<TabItem label="Kubernetes">
+
+<Steps>
+
+1. Back up from a running replica:
+
+   ```bash
+   kubectl exec deployment/pocket-id -- /app/pocket-id export --path - > pocket-id-export.zip
+   ```
+
+2. Upgrade the release with the values you installed it with:
+
+   ```bash
+   helm upgrade pocket-id oci://ghcr.io/pocket-id/charts/pocket-id --reuse-values
+   ```
+
+</Steps>
+
+The chart version is the Pocket ID version, so `--version` picks a release.
 
 </TabItem>
 </Tabs>
 
-Pocket ID refuses to start an older version on a database that a newer one already migrated, unless you set `ALLOW_DOWNGRADE=true`.
+On start, the new version migrates the database and logs `Applied database migration` for each step.
+Until it's done, every page answers *Pocket ID is starting*, so give it a moment.
+With several replicas, replace them [one at a time](/docs/advanced/high-availability#update-one-replica-at-a-time).
 
-## Major releases
+## Go back to an older version
 
-A major release can change settings or behavior, so it comes with a migration guide:
+Start an older v3 release on the database and it runs, but admins see a banner: **Database from a newer version**.
+The newer database changes stay, and those can make some requests fail.
 
-- [Migrate to v2](/docs/setup/major-releases/migrate-v2), from 1.x
-- [Migrate to v1](/docs/setup/major-releases/migrate-v1), from 0.x
+To roll the database back as well:
+
+<Steps>
+
+1. Take a backup.
+
+2. Set `ALLOW_DOWNGRADE=true`.
+
+3. Start the older version.
+   It undoes the database changes it doesn't know, newest first, and logs `Rolled back database migration` for each.
+
+4. Remove `ALLOW_DOWNGRADE` again, so an older replica can't undo a newer one's changes during a later rolling update.
+
+</Steps>
+
+:::caution
+Rolling back a database change can delete the data that change added.
+And there's no way from v3 back to v2: for that, restore the backup you took before the upgrade.
+:::

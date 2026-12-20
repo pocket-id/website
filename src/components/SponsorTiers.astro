@@ -12,7 +12,7 @@ const byTier = (tier: Tier) => (sponsors ?? []).filter((s) => s.tier === tier);
 const label = (s: Sponsor) => s.name ?? s.login;
 
 const card =
-	'flex h-full flex-col items-center gap-2 rounded-2xl border border-surface-border bg-surface p-4 text-center no-underline [box-shadow:var(--surface-shadow)] transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-gray-4';
+	'flex h-full flex-col items-center gap-2 rounded-2xl border border-surface-border bg-surface p-4 text-center no-underline transition-colors hover:bg-gray-7';
 const heading = 'm-0 mb-3 text-sm font-medium text-gray-3';
 
 // Gold and silver sponsors get a card, the others an avatar, and past sponsors a smaller, faded one

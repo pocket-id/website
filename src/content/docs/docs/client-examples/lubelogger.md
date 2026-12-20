@@ -28,17 +28,17 @@ client:
 2. Enter the following values from Pocket ID.
    Leave all others empty or at their defaults.
 
-   | LubeLogger         | Pocket ID value         |
-   | ------------------ | ----------------------- |
-   | OIDC Provider      | `Pocket ID`             |
-   | OIDC Client ID     | **Client ID**           |
-   | OIDC Client Secret | **Client secret**       |
-   | OIDC Auth URL      | **Authorization URL**   |
-   | OIDC Token URL     | **Token URL**           |
-   | OIDC UserInfo URL  | **Userinfo URL**        |
-   | OIDC JWKS URL      | **Certificate URL**     |
-   | OIDC Logout URL    | **Logout URL**          |
-   | OIDC USE PKCE      | `True`                  |
+   | LubeLogger         | Pocket ID value   |
+   | ------------------ | ----------------- |
+   | OIDC Provider      | `Pocket ID`       |
+   | OIDC Client ID     | **Client ID**     |
+   | OIDC Client Secret | **Client secret** |
+   | OIDC Auth URL      | **Authorization** |
+   | OIDC Token URL     | **Token**         |
+   | OIDC UserInfo URL  | **Userinfo**      |
+   | OIDC JWKS URL      | **JWKS**          |
+   | OIDC Logout URL    | **End session**   |
+   | OIDC USE PKCE      | `True`            |
 
 3. Click **Next**.
 4. Enable OIDC for Root User.

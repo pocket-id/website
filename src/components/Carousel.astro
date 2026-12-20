@@ -1,0 +1,98 @@
+---
+// Several screenshots in one card that readers swipe or click through, each with its own caption
+// Slides share one frame so the card keeps its height, and a narrow capture sits on a tinted stage like in Screenshot
+import { Image } from 'astro:assets';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import { card, figcaption, screen } from './figure';
+
+interface Props {
+	label: string;
+	slides: { name: string; alt: string; caption: string; narrow?: boolean }[];
+}
+const { label, slides } = Astro.props;
+
+const button =
+	'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-surface-border text-gray-3 transition-colors hover:text-fg disabled:cursor-default disabled:opacity-40 disabled:hover:text-gray-3 [&>svg]:size-4';
+---
+
+<figure class={card} data-carousel aria-roledescription="carousel" aria-label={label}>
+	<div
+		class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+		tabindex="0"
+		data-carousel-track
+	>
+		{
+			slides.map((s, i) => (
+				<div
+					class:list={[
+						'flex aspect-[16/10] w-full shrink-0 snap-center items-center justify-center',
+						s.narrow && 'bg-dg-zone p-4 sm:p-8'
+					]}
+					role="group"
+					aria-roledescription="slide"
+					aria-label={`${i + 1} of ${slides.length}`}
+				>
+					<Image
+						src={screen(s.name, 'light')}
+						alt={s.alt}
+						class="h-full w-full object-contain dark:hidden"
+						widths={[800, 1600]}
+						sizes="(min-width: 50rem) 46rem, 100vw"
+						loading={i === 0 ? 'eager' : 'lazy'}
+					/>
+					<Image
+						src={screen(s.name, 'dark')}
+						alt={s.alt}
+						class="h-full w-full object-contain light:hidden"
+						widths={[800, 1600]}
+						sizes="(min-width: 50rem) 46rem, 100vw"
+						loading={i === 0 ? 'eager' : 'lazy'}
+					/>
+				</div>
+			))
+		}
+	</div>
+	<figcaption class:list={[figcaption, 'flex items-center gap-3']}>
+		<span class="min-w-0 flex-1" aria-live="polite">
+			{slides.map((s, i) => <span data-carousel-caption hidden={i !== 0}>{s.caption}</span>)}
+		</span>
+		<span class="shrink-0 tabular-nums" data-carousel-count>1 / {slides.length}</span>
+		<button type="button" class={button} aria-label="Previous screenshot" data-carousel-prev disabled>
+			<ChevronLeft />
+		</button>
+		<button type="button" class={button} aria-label="Next screenshot" data-carousel-next>
+			<ChevronRight />
+		</button>
+	</figcaption>
+</figure>
+
+<script>
+	// Follows the scroll position, so swiping, the arrow keys and the buttons all move the caption and counter along
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+	for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+		const track = carousel.querySelector<HTMLElement>('[data-carousel-track]')!;
+		const captions = carousel.querySelectorAll<HTMLElement>('[data-carousel-caption]');
+		const count = carousel.querySelector<HTMLElement>('[data-carousel-count]')!;
+		const prev = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+		const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
+
+		const current = () => Math.round(track.scrollLeft / track.clientWidth);
+		const update = () => {
+			const index = current();
+			captions.forEach((c, i) => (c.hidden = i !== index));
+			count.textContent = `${index + 1} / ${captions.length}`;
+			prev.disabled = index === 0;
+			next.disabled = index === captions.length - 1;
+		};
+		const go = (step: number) =>
+			track.scrollTo({
+				left: (current() + step) * track.clientWidth,
+				behavior: still.matches ? 'instant' : 'smooth'
+			});
+
+		track.addEventListener('scroll', update, { passive: true });
+		prev.addEventListener('click', () => go(-1));
+		next.addEventListener('click', () => go(1));
+	}
+</script>

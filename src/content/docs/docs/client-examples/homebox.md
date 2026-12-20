@@ -9,7 +9,7 @@ client:
     - clientSecret
 ---
 
-See the [HomeBox OIDC documentation](https://homebox.software/en/configure/oidc) for more configuration options.
+See the [HomeBox OIDC documentation](https://homebox.software/en/quick-start/configure/oidc/) for more configuration options.
 
 ::create-client
 

@@ -19,7 +19,7 @@ Replace `synology.example.com` with the URL of your Synology instance and `id.ex
 5. Set **Profile** to `OIDC`.
 6. Set **Account type** to `Domain/LDAP/local`.
 7. Set **Name** to `PocketID`.
-8. Paste the **OIDC Discovery URL** from Pocket ID into the **Well-known URL** field.
+8. Paste the **Discovery URL** from Pocket ID into the **Well-known URL** field.
 9. Paste the **Client ID** from Pocket ID into the **Application ID** field.
 10. Paste the **Client secret** from Pocket ID into the **Application secret** field.
 11. Set **Redirect URL** to `https://synology.example.com`.
