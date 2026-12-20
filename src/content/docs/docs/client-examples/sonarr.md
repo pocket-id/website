@@ -19,9 +19,8 @@ Check the announcement on the [Sonarr forums](https://forums.sonarr.tv/t/sonarr-
 
 ## Configure Sonarr
 
-:::note
-OIDC authentication in Sonarr is limited to a **single user** and `OidcUserIdentifier` is required to allow that single user to authenticate with the matching email address or subject identifier.
-For more information on configuring Sonarr, see the [Sonarr docs](https://wiki.servarr.com/sonarr/settings#host).
+:::caution
+Password login is disabled while OIDC authentication is enabled, and it is limited to a **single user**.
 :::
 
 ### Via the web interface
@@ -39,6 +38,7 @@ For more information on configuring Sonarr, see the [Sonarr docs](https://wiki.s
 | OIDC Client Secret      | The **Client secret** from Pocket ID                                       |
 | OIDC User               | The user's verified **Email** from Pocket ID                               |
 | OIDC Scopes             | `openid email profile`                                                     |
+| OIDC Provider Name      | `Pocket ID` (optional)                                                     |
 | Trusted Networks        | The IP address of your reverse proxy (e.g. Caddy, Nginx, Traefik, etc.)    |
 
 4. Click on **Save Changes** and restart Sonarr.
@@ -57,22 +57,24 @@ For more information on configuring Sonarr, see the [Sonarr docs](https://wiki.s
 <OidcClientId>client-id</OidcClientId>
 <OidcClientSecret>client-secret</OidcClientSecret>
 <OidcUserIdentifier>verified-email@example.com</OidcUserIdentifier>
+<OidcProviderName>Pocket ID</OidcProviderName>
 <TrustedNetworks>trusted-ip-address</TrustedNetworks>
 ```
 3. Restart Sonarr.
 4. Click on Login and you will be redirected to Pocket ID for authentication.
 
 :::note
-The User Identifier (`OidcUserIdentifier`) can be changed for the subject identifier (`sub`) of the user from Pocket ID.
+The User Identifier (`OidcUserIdentifier`) can be changed to the subject identifier (`sub`) of the user from Pocket ID instead.
 :::
 
-## Troubleshooting
+For more information on configuring Sonarr, see the [Sonarr docs](https://wiki.servarr.com/sonarr/settings#host).
 
-- Check that the Trusted Networks is set correctly in Sonarr, otherwise the login will fail.
-- Check that Allowed Hosts is set correctly in Sonarr
-- Check that the email is verified in Pocket ID.
+## Troubleshooting
 
 :::danger
 If for some reason you can't log in, you'll need to manually modify the `config.xml` file, and change the `AuthenticationMethod` back to `Forms` to disable OIDC login.
 :::
 
+- Check that the Trusted Networks is set correctly in Sonarr, otherwise the login will fail.
+- Check that Allowed Hosts is set correctly in Sonarr.
+- Check that the email is verified in Pocket ID.
