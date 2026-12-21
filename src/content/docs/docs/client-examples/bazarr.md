@@ -9,6 +9,7 @@ client:
     - clientId
     - clientSecret
     - issuerUrl
+    - userId
 ---
 
 :::note
@@ -35,7 +36,7 @@ Local password login is disabled while OIDC authentication is enabled.
 | Issuer URL                    | `https://id.example.com`                                                                                    |
 | OIDC Client ID                | The **Client ID** from Pocket ID                                                                            |
 | Redirect URI                  | `https://bazarr.example.com/auth/oidc/callback`                                                             |
-| Allowed subjects              | The exact `sub` values of the accounts that may administer this instance. At least one subject is required. |
+| Allowed subjects              | The **User ID** from Pocket ID of each account that may administer this instance. At least one is required. |
 | Client secret file (optional) | Path to a file containing the **Client secret** from Pocket ID                                              |
 
 4. Click on **Save** and restart Bazarr.
@@ -61,7 +62,7 @@ auth:
   oidc_client_id: client-id
   oidc_redirect_uri: https://bazarr.example.com/auth/oidc/callback
   oidc_allowed_subjects:
-    - sub-identifier
+    - user-id
   oidc_client_secret_file: '/path/to/oidc_secret.env' # Optional
 ```
 

@@ -13,7 +13,8 @@ const values = {
 	tokenUrl: 'Token',
 	userinfoUrl: 'Userinfo',
 	logoutUrl: 'End session',
-	certificateUrl: 'JWKS'
+	certificateUrl: 'JWKS',
+	userId: 'User ID'
 } as const;
 
 // The secret sits above the connection details, which show these three right away and the others behind "Show all endpoints"
@@ -58,7 +59,9 @@ export function createClientMarkdown(title: string, client: ClientExample) {
 	const wanted =
 		client.values ??
 		(client.public ? ['clientId', 'discoveryUrl'] : ['clientId', 'clientSecret', 'discoveryUrl']);
-	const copied = wanted.filter((key) => !(client.public && key === 'clientSecret'));
+	const copied = wanted.filter(
+		(key) => key !== 'userId' && !(client.public && key === 'clientSecret')
+	);
 	const visible = copied
 		.filter((key) => shownByDefault.includes(key))
 		.map((key) => `the ${bold(values[key])}`);
@@ -124,6 +127,11 @@ export function createClientMarkdown(title: string, client: ClientExample) {
 					`On the ${bold('Access')} tab, tick the groups that may sign in under ${bold('Allowed groups')} and click ${bold('Save')}, or pick ${bold('All users')}.`
 				]
 	];
+	if (wanted.includes('userId'))
+		steps.push([
+			`Open ${bold('Administration → Users')} and open a user who should sign in to ${title}.`,
+			`Click ${bold('More actions')} (⋯) and ${bold('Copy user ID')}, which is the subject (${code('sub')}) the app asks for.`
+		]);
 
 	// Lines after the first of a step are indented to stay inside its list item, and no blank lines keep the list as tight as a written one
 	const items = steps.map((lines, i) =>

@@ -8,6 +8,7 @@ client:
   values:
     - clientId
     - clientSecret
+    - userId
 ---
 
 :::note
@@ -37,7 +38,7 @@ For more information on configuring Radarr, see the [Radarr docs](https://wiki.s
 | OIDC Authority          | `https://id.example.com`                                                   |
 | OIDC Client ID          | The **Client ID** from Pocket ID                                           |
 | OIDC Client Secret      | The **Client secret** from Pocket ID                                       |
-| OIDC User               | The user's verified **Email** from Pocket ID                               |
+| OIDC User               | The **User ID** from Pocket ID, or the user's verified email               |
 | OIDC Scopes             | `openid email profile`                                                     |
 | Trusted Networks        | The IP address of your reverse proxy (e.g. Caddy, Nginx, Traefik, etc.)    |
 
@@ -56,21 +57,17 @@ For more information on configuring Radarr, see the [Radarr docs](https://wiki.s
 <OidcAuthority>https://id.example.com</OidcAuthority>
 <OidcClientId>client-id</OidcClientId>
 <OidcClientSecret>client-secret</OidcClientSecret>
-<OidcUserIdentifier>verified-email@example.com</OidcUserIdentifier>
+<OidcUserIdentifier>user-id</OidcUserIdentifier>
 <TrustedNetworks>trusted-ip-address</TrustedNetworks>
 ```
 3. Restart Radarr.
 4. Click on Login and you will be redirected to Pocket ID for authentication.
 
-:::note
-The User Identifier (`OidcUserIdentifier`) can be changed for the subject identifier (`sub`) of the user from Pocket ID.
-:::
-
 ## Troubleshooting
 
 - Check that the Trusted Networks is set correctly in Radarr, otherwise the login will fail.
 - Check that Allowed Hosts is set correctly in Radarr
-- Check that the email is verified in Pocket ID.
+- If you use the email as the OIDC User, check that it is verified in Pocket ID.
 
 :::danger
 If for some reason you can't log in, you'll need to manually modify the `config.xml` file, and change the `AuthenticationMethod` back to `Forms` to disable OIDC login.

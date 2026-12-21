@@ -75,7 +75,7 @@ Where the app's OIDC settings are, and what goes in each field.
 | `customClientId` | A client ID the app insists on |
 | `launchUrl` | The **Launch URL** that My apps opens |
 | `allowedGroups` | Groups the guide created for the app, otherwise the reader picks |
-| `values` | What the reader copies: `clientId`, `clientSecret`, `discoveryUrl`, `issuerUrl`, `authorizationUrl`, `tokenUrl`, `userinfoUrl`, `logoutUrl` or `certificateUrl` (by default the client ID, secret and discovery URL) |
+| `values` | What the reader copies: `clientId`, `clientSecret`, `discoveryUrl`, `issuerUrl`, `authorizationUrl`, `tokenUrl`, `userinfoUrl`, `logoutUrl`, `certificateUrl` or `userId` (by default the client ID, secret and discovery URL) |
 
 A missing or broken `client` fails the build and says what's wrong.
 When a label changes in Pocket ID, fix it once in `src/lib/client-example.ts` and every guide follows.
