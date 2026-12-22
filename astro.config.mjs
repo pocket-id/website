@@ -49,7 +49,12 @@ export default defineConfig({
 			status: 308,
 			destination: '/docs/setup/upgrade-to-v3'
 		},
-		'/docs/advanced/mcp': { status: 308, destination: '/docs/guides/mcp' }
+		'/docs/advanced/mcp': { status: 308, destination: '/docs/guides/mcp' },
+		// Pingvin Share is archived and lives on as the fork Pingvin Share X
+		'/docs/client-examples/pingvin': {
+			status: 308,
+			destination: '/docs/client-examples/pingvin-share-x'
+		}
 	},
 	env: {
 		schema: {

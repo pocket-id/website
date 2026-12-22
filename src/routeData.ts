@@ -85,6 +85,31 @@ export const onRequest = defineRouteMiddleware((context) => {
 		});
 	}
 
+	// Search results and news feeds take a blog post's date, author and image from its structured data
+	if (route.id.startsWith('blog/')) {
+		const organization = {
+			'@type': 'Organization',
+			name: siteTitle,
+			url: new URL('/', context.site).href
+		};
+		const post = {
+			'@context': 'https://schema.org',
+			'@type': 'BlogPosting',
+			headline: entry.data.title,
+			description: entry.data.description,
+			image: new URL(`/og/${route.id}.jpg`, context.site).href,
+			url: new URL(`/${route.id}`, context.site).href,
+			datePublished: entry.data.date?.toISOString(),
+			author: organization,
+			publisher: organization
+		};
+		head.push({
+			tag: 'script',
+			attrs: { type: 'application/ld+json' },
+			content: JSON.stringify(post)
+		});
+	}
+
 	// Pages are built as .html files but served without the extension, which the canonical address has to match
 	for (const tag of head) {
 		if (tag.tag === 'link' && tag.attrs?.rel === 'canonical' && typeof tag.attrs.href === 'string')
