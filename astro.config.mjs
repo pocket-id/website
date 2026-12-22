@@ -41,6 +41,7 @@ export default defineConfig({
 		},
 		'/docs/advanced/custom-keys': { status: 308, destination: '/docs/advanced/hardening' },
 		'/docs/setup/data-export-import': { status: 308, destination: '/docs/setup/backups' },
+		'/docs/setup/migrate-to-v1': { status: 308, destination: '/docs/setup/upgrade-to-v3' },
 		'/docs/setup/major-releases/migrate-v1': {
 			status: 308,
 			destination: '/docs/setup/upgrade-to-v3'

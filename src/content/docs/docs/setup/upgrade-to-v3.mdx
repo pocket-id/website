@@ -24,6 +24,7 @@ Your clients don't need any change, unless one uses a plain http callback URL.
   There's no way back from v3 to v2 except restoring it.
 - **Keep your `ENCRYPTION_KEY` exactly as it is.**
   The upgrade uses it to encrypt the stored SMTP and LDAP passwords.
+  If you don't have one yet, see [Coming from v1](#coming-from-v1).
 - **Plan on internet access for the first start**, or read [without internet access](#without-internet-access) first.
 
 :::caution[`latest` is v3 now]
@@ -264,6 +265,19 @@ The [endpoint reference](/docs/api/endpoints) has the new paths.
 </SetupQuiz>
 
 Every variable is in [Environment variables](/docs/configuration/environment-variables).
+
+## Coming from v1
+
+You can go straight to v3, without installing v2 in between.
+On top of the changes above, these came with v2:
+
+- `ENCRYPTION_KEY` is required.
+  If you don't have one, generate it with `openssl rand -base64 32` and add it to your `.env`.
+- Signing keys always live in the database.
+  If yours were files in `data/keys`, Pocket ID creates new ones and people may have to sign in again.
+  Remove `KEYS_STORAGE` and `KEYS_PATH`, and delete the folder after the upgrade.
+- Remove `DB_PROVIDER`, because Pocket ID reads the database type from `DB_CONNECTION_STRING`.
+- Rename `LDAP_ATTRIBUTE_ADMIN_GROUP` to `LDAP_ADMIN_GROUP_NAME`.
 
 ## Going back to v2
 
