@@ -13,7 +13,8 @@ They're all here for the day you need one.
 APP_URL=https://id.example.com
 # Generate the key with: openssl rand -base64 32
 ENCRYPTION_KEY=your-random-key
-TRUST_PROXY=true
+# The IP address or range of your reverse proxy
+TRUST_PROXY=172.18.0.0/16
 ```
 
 - Pocket ID reads them once at start, so a change needs a restart.
@@ -96,7 +97,7 @@ Most setups leave TLS to the [reverse proxy](/docs/setup/reverse-proxy).
 
 | Variable            | Default | Description                                                                                                                 |
 | ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `TRUST_PROXY`       | `false` | `true` trusts every proxy, or list the IPs and CIDR ranges to trust; without it, every request seems to come from the proxy |
+| `TRUST_PROXY`       | `false` | IPs and ranges of your proxies; `true` trusts anyone and [isn't safe](/docs/setup/reverse-proxy#see-your-visitors-real-ip)  |
 | `TRUSTED_PLATFORM`  | none    | Take the client IP from this one header, like `CF-Connecting-IP`                                                            |
 | `PROXY_PROTOCOL`    | `false` | Require the PROXY protocol from these proxies, in the same format as `TRUST_PROXY`; other clients can connect directly      |
 | `LOCAL_IPV6_RANGES` | none    | Comma-separated IPv6 ranges that count as your local network                                                                |
