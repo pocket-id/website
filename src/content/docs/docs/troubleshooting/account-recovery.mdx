@@ -81,6 +81,9 @@ What you find there depends on what your admin turned on.
 Once you're in, click **Add passkey**, on the page that asks for one or under **My account → Passkeys**.
 If none of these work, ask an admin for a login code.
 
+Admins who lost all their passkeys can't add a new one after signing in with a code they requested by email, because access to their inbox would then be enough to take over the account.
+They need a code from another admin or [from the command line](#the-only-admin-is-locked-out).
+
 ## The only admin is locked out
 
 When no admin can sign in, the server makes the login link instead.
@@ -125,7 +128,6 @@ Use the following URL to sign in once: https://id.example.com/lc/…
 Open it, click **Sign in**, and add a passkey straight away.
 
 :::caution[Add the passkey within 10 minutes]
-An admin who signed in with a login code can add a passkey only in the first 10 minutes.
-After that, Pocket ID asks for an existing passkey, which you don't have.
+After signing in with this link, an admin can add a passkey only in the first 10 minutes.
 If you miss the window, run the command again.
 :::
