@@ -45,8 +45,8 @@ Each field is checked against the workload's token, and an empty optional field 
 You pick either a **JWKS URL** or **Public keys**, and each pasted key needs a key ID (`kid`).
 The token also needs an `exp`, with 30 seconds of leeway for clock drift.
 
-Pocket ID finds the credential by the token's issuer, and only the first credential with that issuer counts.
-So if two repositories need access, give each its own client.
+Pocket ID finds the credential by the token's issuer and subject.
+So if two repositories need the same access, add one credential for each to the same client, and use separate clients only when their access should differ.
 
 ## Send the token instead of a secret
 
