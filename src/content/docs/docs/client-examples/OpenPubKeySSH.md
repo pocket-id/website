@@ -28,7 +28,7 @@ For installation instructions for different operating systems, see https://githu
    Ubuntu is used in this example, but other Linux distributions, Windows Server and Windows 11 are supported as well.
 2. Edit the providers file, located at `/etc/opk/providers` by default on Linux.
 3. Add the following line to the bottom of the file:
-   ```
+   ```text
    https://id.example.com <AUD_GUID> 24h
    ```
    - Replace `<AUD_GUID>` with the `aud` value you copied above.

@@ -34,7 +34,7 @@ Any changes other than those explicitly mentioned in this guide could cause issu
 2. Enter a name such as `oCIS`, pick **Public** as the **Client type** and enter `https://ocis.example.com/` as the **Callback URL**.
 3. Click **Create client** and copy the **Client ID**.
 4. Under **Redirects**, add the other callback URLs to **Callback URLs**:
-   ```
+   ```text
    https://ocis.example.com/oidc-callback.html
    https://ocis.example.com/oidc-silent-redirect.html
    ```

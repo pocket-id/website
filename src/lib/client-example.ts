@@ -52,7 +52,7 @@ function list(items: string[]) {
 // A single URL fits on the line, several go in a block below it
 function urls(intro: string, items: string[]) {
 	if (items.length === 1) return [`${intro} ${code(items[0])}.`];
-	return [`${intro}:`, '```', ...items, '```'];
+	return [`${intro}:`, '```text', ...items, '```'];
 }
 
 export function createClientMarkdown(title: string, client: ClientExample) {

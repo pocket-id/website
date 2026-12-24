@@ -3,9 +3,9 @@ import starlight from '@astrojs/starlight';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField } from 'astro/config';
-import starlightLlmsTxt from 'starlight-llms-txt';
 import { clientExamples } from './src/lib/client-example.ts';
 import { sharedHead } from './src/sharedHead.ts';
+import { sidebar } from './src/sidebar.ts';
 
 const site = 'https://pocket-id.org';
 
@@ -19,6 +19,7 @@ export default defineConfig({
 		'/docs': { status: 308, destination: '/docs/introduction' },
 		'/sponsors': { status: 308, destination: '/docs/helping-out/sponsors' },
 		'/sitemap.xml': { status: 308, destination: '/sitemap-index.xml' },
+		'/llms-small.txt': { status: 308, destination: '/llms-full.txt' },
 		'/docs/advanced/nginx-reverse-proxy': { status: 308, destination: '/docs/setup/reverse-proxy' },
 		// Addresses of the SvelteKit site that search engines still have indexed
 		'/docs/changelog': { status: 308, destination: '/changelog' },
@@ -82,20 +83,6 @@ export default defineConfig({
 		clientExamples(),
 		starlight({
 			title: 'Pocket ID',
-			plugins: [
-				// AI assistants read the docs as plain Markdown from /llms.txt and the files it links to
-				starlightLlmsTxt({
-					promote: ['docs/introduction', 'docs/setup/**', 'docs/configuration/**'],
-					demote: ['docs/client-examples/**', 'changelog'],
-					optionalLinks: [
-						{
-							label: 'OpenAPI spec',
-							url: `${site}/openapi.json`,
-							description: 'every route of the Pocket ID REST API with its parameters and schemas'
-						}
-					]
-				})
-			],
 			description:
 				'Pocket ID is the most user-friendly OpenID Connect Certified™ and OAuth 2.0 provider that lets users sign in to your applications with passkeys.',
 			favicon: '/favicon.svg',
@@ -141,109 +128,7 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/pocket-id/pocket-id' }],
 			editLink: { baseUrl: 'https://github.com/pocket-id/website/edit/main/' },
 			lastUpdated: false,
-			sidebar: [
-				// Every group starts folded except the one holding the current page, so the sidebar doesn't compete with the page
-				// The sidebar follows a reader's path: get it running, bring people in, connect apps, build on it, run it in production, look things up
-				{
-					label: 'Getting started',
-					collapsed: true,
-					items: [
-						'docs/introduction',
-						'docs/setup/installation',
-						'docs/setup/reverse-proxy',
-						'docs/setup/first-admin',
-						'docs/setup/connect-an-app'
-					]
-				},
-				{
-					label: 'People',
-					collapsed: true,
-					items: [
-						'docs/setup/user-management',
-						'docs/guides/sign-in-methods',
-						'docs/configuration/email',
-						'docs/configuration/ldap'
-					]
-				},
-				{
-					label: 'Apps',
-					collapsed: true,
-					items: [
-						// The guides for each app are reached from the overview and the header, since listing about a hundred of them would bury the rest of the sidebar
-						{ label: 'Client examples', link: '/docs/client-examples' },
-						'docs/guides/clients',
-						'docs/advanced/callback-url-wildcards',
-						'docs/guides/scopes-and-claims',
-						'docs/guides/proxy-services',
-						'docs/configuration/scim',
-						'docs/guides/client-authentication',
-						'docs/guides/client-id-metadata-documents'
-					]
-				},
-				{
-					label: 'APIs and automation',
-					collapsed: true,
-					items: [
-						'docs/guides/apis',
-						'docs/api',
-						'docs/guides/terraform',
-						'docs/guides/mcp',
-						{ label: 'API endpoints', link: '/docs/api/endpoints' }
-					]
-				},
-				{
-					label: 'Make it yours',
-					collapsed: true,
-					items: ['docs/configuration/appearance', 'docs/configuration/features']
-				},
-				{
-					label: 'Self-hosting',
-					collapsed: true,
-					items: [
-						'docs/setup/upgrade-to-v3',
-						'docs/setup/upgrading',
-						'docs/setup/backups',
-						'docs/setup/database',
-						'docs/advanced/high-availability',
-						'docs/advanced/hardening',
-						'docs/advanced/monitoring'
-					]
-				},
-				{
-					label: 'Troubleshooting',
-					collapsed: true,
-					items: ['docs/troubleshooting/common-issues', 'docs/troubleshooting/account-recovery']
-				},
-				{
-					label: 'Reference',
-					collapsed: true,
-					items: [
-						'docs/configuration/environment-variables',
-						'docs/reference/cli',
-						'docs/reference/oidc',
-						'changelog'
-					]
-				},
-				{
-					label: 'Helping out',
-					collapsed: true,
-					items: [
-						'docs/helping-out/contributing',
-						'docs/helping-out/development',
-						'docs/helping-out/documentation',
-						'docs/helping-out/translating',
-						'docs/helping-out/sponsors'
-					]
-				},
-				{
-					label: 'Community',
-					collapsed: true,
-					items: [
-						{ label: 'Demo', link: 'https://demo.pocket-id.org', attrs: { target: '_blank' } },
-						{ label: 'Discord', link: 'https://discord.gg/8wudU9KaxM', attrs: { target: '_blank' } }
-					]
-				}
-			]
+			sidebar
 		})
 	]
 });

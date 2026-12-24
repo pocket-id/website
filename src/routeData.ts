@@ -1,5 +1,6 @@
 // Starlight route middleware that fills in what search engines read from a docs page's head, see routeMiddleware in astro.config.mjs
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
+import { hasMarkdown } from './lib/markdown';
 
 // Replaces the content of a title or meta tag Starlight already set, or adds the tag when it is missing
 function setTag(
@@ -59,6 +60,13 @@ export const onRequest = defineRouteMiddleware((context) => {
 		);
 		setTag(head, 'meta', { property: 'og:image:alt' }, seoTitle ?? entry.data.title);
 	}
+
+	// AI assistants prefer the page as Markdown, which the endpoint reference doesn't have since it's rendered from the API spec and has no body
+	if (hasMarkdown(route.id) && entry.body)
+		head.push({
+			tag: 'link',
+			attrs: { rel: 'alternate', type: 'text/markdown', href: `/${route.id}.md` }
+		});
 
 	// Breadcrumbs let search results show where a page sits instead of its bare address
 	if (route.id.startsWith('docs/')) {

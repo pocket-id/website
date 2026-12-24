@@ -53,7 +53,7 @@ This is the client for the OpenCloud web frontend.
 3. Click **Create client** and copy the **Client ID** (a UUID).
    You need it to [configure OpenCloud](#configure-opencloud).
 4. Under **Redirects**, add the other callback URLs to **Callback URLs**:
-   ```
+   ```text
    https://opencloud.example.com/oidc-callback.html
    https://opencloud.example.com/oidc-silent-redirect.html
    ```

@@ -25,7 +25,7 @@ The group you tick under **Allowed groups** is mapped later to grant admin permi
 1. Edit your docker compose file (e.g. docker-compose.yml) of WUD
 2. Set environment variables for your container:
 
-```
+```env
 WUD_AUTH_OIDC_POCKETID_CLIENTID=<Client ID>
 WUD_AUTH_OIDC_POCKETID_CLIENTSECRET=<Client Secret>
 WUD_AUTH_OIDC_POCKETID_DISCOVERY=<Discovery URL>

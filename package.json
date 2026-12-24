@@ -20,7 +20,6 @@
 		"fflate": "^0.8.4",
 		"satori": "^0.64.3",
 		"sharp": "^0.35.6",
-		"starlight-llms-txt": "^0.12.0",
 		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {

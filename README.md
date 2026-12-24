@@ -26,7 +26,8 @@ Formatting, linting and type checks run with [Vite+](https://viteplus.dev): `pnp
 | `src/content/docs/docs/` | The documentation pages, one Markdown file per page                        |
 | `src/pages/index.astro`  | The landing page                                                           |
 | `src/components/`        | Diagrams, screenshots, the API reference and the landing page's components |
-| `astro.config.mjs`       | Site settings and the sidebar                                              |
+| `src/sidebar.ts`         | The sidebar                                                                |
+| `astro.config.mjs`       | Site settings and the redirects                                            |
 
 ### API reference
 

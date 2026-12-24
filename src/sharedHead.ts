@@ -41,6 +41,11 @@ export const sharedHead = (site: URL | string): HeadTag[] => [
 			crossorigin: 'anonymous'
 		}
 	})),
+	// AI assistants find the index of every page here
+	{
+		tag: 'link',
+		attrs: { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }
+	},
 	// Umami counts page views without cookies
 	{
 		tag: 'script',

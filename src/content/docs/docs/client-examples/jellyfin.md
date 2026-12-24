@@ -72,7 +72,7 @@ Replace `<PROVIDER>` with the provider name you set in Jellyfin; this example us
    - **Roles**:
      - 😊 -> [ ] (if you have a group for Jellyfin users, use that group, e.g. `jellyfin_users`)
      - ⚡ -> add both groups, one per line:
-       ```
+       ```text
        jellyfin_users
        jellyfin_admins
        ```

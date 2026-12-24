@@ -25,9 +25,10 @@ The rules for pull requests are on [Contributing](/docs/helping-out/contributing
 | `src/content/docs/docs/client-examples/` | One guide per app |
 | `src/assets/screens/` | The screenshots, a `-light` and a `-dark` file each |
 | `src/components/` | Screenshot, the diagrams and the other components |
-| `astro.config.mjs` | The sidebar and the redirects |
+| `src/sidebar.ts` | The sidebar |
+| `astro.config.mjs` | The redirects |
 
-A new page needs an entry in `sidebar` in `astro.config.mjs`, and a page that moves needs one in `redirects`.
+A new page needs an entry in `src/sidebar.ts`, and a page that moves needs one in `redirects` in `astro.config.mjs`.
 Client examples don't, since the [overview](/docs/client-examples) lists their folder by itself.
 Two pages are never edited by hand: the [changelog](/changelog), which a workflow writes from each release, and the [endpoint reference](/docs/api/endpoints), which comes from `src/generated/openapi.json`.
 

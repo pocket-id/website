@@ -1,0 +1,23 @@
+{
+	"specVersion": "0.9",
+	"host": {
+		"displayName": "Pocket ID",
+		"documentationUrl": "https://pocket-id.org/docs/introduction"
+	},
+	"entries": [
+		{
+			"identifier": "urn:air:pocket-id.org:docs",
+			"displayName": "Pocket ID documentation",
+			"type": "text/plain",
+			"url": "https://pocket-id.org/llms.txt",
+			"description": "An index of every documentation page, including setup guides for about a hundred apps, with links to each page as Markdown."
+		},
+		{
+			"identifier": "urn:air:pocket-id.org:rest-api:openapi",
+			"displayName": "Pocket ID REST API",
+			"type": "application/openapi+json",
+			"url": "https://pocket-id.org/openapi.json",
+			"description": "The REST API that every self-hosted Pocket ID instance serves, for managing its users, groups and clients."
+		}
+	]
+}
