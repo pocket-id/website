@@ -12,13 +12,12 @@ import Stats from "../components/landing/Stats.astro";
 import StatsGrid from "../components/landing/StatsGrid.astro";
 import Testimonials from "../components/landing/Testimonials.astro";
 import TopBanners from "../components/TopBanners.astro";
+import { description, features, moreFeatures } from "../lib/landing";
 import { githubStars } from "../lib/release";
 import { sharedHead } from "../sharedHead";
 import "../styles/landing.css";
 
 const title = "Pocket ID | Easy Self-Hosted OIDC Provider with Passkeys";
-const description =
-  "Pocket ID is an easy-to-use, self-hosted OpenID Connect Certified™ and OAuth 2.0 provider. Users sign in to your apps with passkeys instead of passwords.";
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);
 
@@ -62,50 +61,6 @@ const headline = [
   },
 ];
 
-// The features that are told in a line each, below the ones that get a stage
-const more = [
-  {
-    title: "LDAP sync",
-    text: "Pull in users and groups from LDAP or Active Directory, and keep them in sync.",
-    href: "/docs/configuration/ldap",
-  },
-  {
-    title: "SCIM provisioning",
-    text: "Accounts in your apps get created and removed as you change them in Pocket ID.",
-    href: "/docs/configuration/scim",
-  },
-  {
-    title: "Claim mappings",
-    text: "Decide which claims each app gets, and in which token.",
-    href: "/docs/guides/scopes-and-claims",
-  },
-  {
-    title: "Low resource usage",
-    text: "It's a single binary with SQLite built in. If you'd rather use PostgreSQL, that works too.",
-    href: "/docs/setup/installation",
-  },
-  {
-    title: "Machine-to-machine",
-    text: "Background jobs and other services can get a token for your APIs, with no user involved.",
-    href: "/docs/guides/apis#get-a-token",
-  },
-  {
-    title: "REST API",
-    text: "Got an API key? Then you can manage users, groups and clients through the API.",
-    href: "/docs/api",
-  },
-  {
-    title: "Terraform provider",
-    text: "Manage your users, groups, clients and settings as code, with Terraform or OpenTofu.",
-    href: "/docs/guides/terraform",
-  },
-  {
-    title: "Federated client credentials",
-    text: "Workloads running on Kubernetes, GitLab CI or Azure can authenticate with no client secret at all.",
-    href: "/docs/guides/client-authentication",
-  },
-];
-
 // Structured data gives search results the site's name and describes the software behind it
 const structuredData = {
   "@context": "https://schema.org",
@@ -117,6 +72,15 @@ const structuredData = {
       url: canonical.href,
       description,
       inLanguage: "en",
+      publisher: { "@id": `${site.origin}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${site.origin}/#organization`,
+      name: "Pocket ID",
+      url: canonical.href,
+      logo: new URL("/img/logo.png", site).href,
+      sameAs: ["https://github.com/pocket-id"],
     },
     {
       "@type": "SoftwareApplication",
@@ -324,11 +288,7 @@ const sheet = "piece absolute rounded-2xl";
             "mt-[clamp(3.5rem,7vw,6rem)] flex flex-col gap-[clamp(4rem,8vw,7rem)]",
           ]}
         >
-          <Feature
-            title="Passkeys instead of passwords"
-            text="There are no passwords in Pocket ID. Users sign in from their device, their password manager or a security key with a passkey."
-            href="/docs/guides/sign-in-methods"
-          >
+          <Feature {...features.passkeys}>
             <Shot
               name="passkeys"
               alt="The passkeys of an account, a MacBook Pro and an iPhone, above an Add passkey button"
@@ -337,11 +297,7 @@ const sheet = "piece absolute rounded-2xl";
             />
           </Feature>
 
-          <Feature
-            title="Easy to use"
-            text="Pocket ID is made to be simple, both for the people who sign in and for whoever sets it up."
-            flip
-          >
+          <Feature {...features.easy} flip>
             <Shot
               name="ui"
               alt="The settings of the client Nextcloud: its logo, name, launch URL, client type and callback URLs"
@@ -350,11 +306,7 @@ const sheet = "piece absolute rounded-2xl";
             />
           </Feature>
 
-          <Feature
-            title="Access by group"
-            text="Limit a client to a few user groups. Anyone outside those groups can't sign in to it."
-            href="/docs/setup/connect-an-app#who-can-sign-in"
-          >
+          <Feature {...features.access}>
             <Shot
               name="access"
               alt="The Who can sign in setting of a client, limited to the groups Admins and Family"
@@ -363,12 +315,7 @@ const sheet = "piece absolute rounded-2xl";
             />
           </Feature>
 
-          <Feature
-            title="My apps"
-            text="The My apps page shows each user the apps they have access to. The ones they've pinned sit on top."
-            href="/docs/guides/clients#show-the-app-on-my-apps"
-            flip
-          >
+          <Feature {...features.apps} flip>
             <div class="phone absolute top-[10%] left-1/2 w-[min(19rem,58%)] -translate-x-1/2 text-[0.9rem]">
               <Shot
                 name="apps-phone"
@@ -378,11 +325,7 @@ const sheet = "piece absolute rounded-2xl";
             </div>
           </Feature>
 
-          <Feature
-            title="Access tokens for your APIs"
-            text="Define an API and its permissions. Clients then get tokens that only allow what they were granted."
-            href="/docs/guides/apis"
-          >
+          <Feature {...features.api}>
             <Shot
               name="api"
               alt="The permissions of an API called Orders API: read:orders and write:orders"
@@ -391,11 +334,7 @@ const sheet = "piece absolute rounded-2xl";
             />
           </Feature>
 
-          <Feature
-            title="Audit log"
-            text="Every sign-in gets logged with its device, IP address and rough location. You can look at the log for one user, or for the whole instance."
-            flip
-          >
+          <Feature {...features.audit} flip>
             <Shot
               name="audit"
               alt="The audit log, listing the latest sign-ins and the login codes behind them with who performed them"
@@ -412,7 +351,7 @@ const sheet = "piece absolute rounded-2xl";
             "reveal mt-[clamp(4.5rem,9vw,8rem)] grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4",
           ]}
         >
-          {more.map((f) => {
+          {moreFeatures.map((f) => {
             // A feature without a docs page is plain text rather than a link that leads nowhere
             const Item = f.href ? "a" : "div";
             return (

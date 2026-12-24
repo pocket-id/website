@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField } from 'astro/config';
+import { agentRoutes } from './src/lib/agent-routes.ts';
 import { clientExamples } from './src/lib/client-example.ts';
 import { sharedHead } from './src/sharedHead.ts';
 import { sidebar } from './src/sidebar.ts';
@@ -81,6 +82,8 @@ export default defineConfig({
 	integrations: [
 		// Writes the "Create the client in Pocket ID" section of client examples from their frontmatter
 		clientExamples(),
+		// Serves the landing and not-found pages as Markdown to AI assistants that ask for it
+		agentRoutes(),
 		starlight({
 			title: 'Pocket ID',
 			description:
