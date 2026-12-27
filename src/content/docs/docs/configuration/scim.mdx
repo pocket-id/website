@@ -113,11 +113,11 @@ This is the part SCIM is really for.
 | Trigger | What happens |
 | --- | --- |
 | **Sync now** | This client syncs right away |
-| A change in Pocket ID | A sync runs 5 minutes after the last change, so a batch of edits becomes one sync |
+| A change in Pocket ID | A sync runs 5 minutes after the first change, so a batch of edits becomes one sync |
 | Every hour | Every client with provisioning on syncs, as a safety net |
 
 A change is anything that touches people: a user is created, edited, disabled or deleted, an email gets verified, a group or its members change, or a client's allowed groups change.
-A finished [LDAP sync](/docs/configuration/ldap) counts too, so a change in your directory flows on to your apps.
+An [LDAP sync](/docs/configuration/ldap) that changed something counts too, so a change in your directory flows on to your apps.
 
 ## When a sync fails
 
@@ -128,7 +128,7 @@ One account the app refuses doesn't stop the rest, but the run as a whole counts
 | *SCIM sync failed. Check the server logs for more information.* | **Sync now** didn't fully work. The log line `SCIM request failed` has the app's HTTP status and answer. |
 | The **Synced** date stops moving, or stays at **Never synced** | Background syncs are failing. The log line `SCIM sync failed, will try again on the next run` says why. |
 | *connection to … is blocked because it is a private or reserved address* in the log | Add the endpoint's host to `OUTBOUND_ALLOWED_HOSTS_SCIM`, keeping `private,loopback` in the list. |
-| *Enter the token again when you change the endpoint* | Pocket ID won't send the saved token to a different server, so paste it again. |
+| *Enter the token again when you change the endpoint or turn off certificate checks* | Paste the token again, so the saved one isn't sent to the wrong server. |
 
 ## Turn it off
 

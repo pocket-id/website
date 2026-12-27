@@ -162,7 +162,7 @@ If a changed filter or **Base DN** matches nobody, everyone it used to match is 
 - Right away when you enable LDAP, and whenever you click **Sync now**.
 - Every hour after that. The interval is fixed, and a restart doesn't trigger an extra sync.
 
-If you also use [SCIM provisioning](/docs/configuration/scim), each LDAP sync schedules a SCIM sync, so directory changes reach those apps too.
+If you also use [SCIM provisioning](/docs/configuration/scim), an LDAP sync that changed something schedules a SCIM sync, so directory changes reach those apps too.
 
 ## When something's off
 
@@ -173,9 +173,10 @@ A failed hourly sync only shows up in the server log, as `LDAP sync failed, will
 | --- | --- |
 | **Last sync failed** with *An unknown error occurred* | The connection, bind or search failed. The server log has the real reason. |
 | Someone is missing | Look for a log line starting with *Skipping*. Usual causes: no **User ID**, a username Pocket ID doesn't accept, or a local account that already has that username. Rename or delete the local one first. |
+| A group is missing | Another group in Pocket ID already has its name. Rename or delete that one first. |
 | Groups have no members | **Group members**, and whether those people match the **User search filter** |
-| Nobody is an admin | **Admin group** is empty, or that group doesn't match the **Group search filter** |
-| *Enter the password again when you change the server* | You changed **Server URL**. Type the **Bind password** again, so the stored one isn't sent to a new server. |
+| Nobody is an admin | **Admin group** is empty, that group doesn't match the **Group search filter**, or several groups have its name |
+| *Enter the password again when you change the server or turn off certificate checks* | Type the **Bind password** again, so the stored one isn't sent to the wrong server. |
 
 ## Turn LDAP off
 
