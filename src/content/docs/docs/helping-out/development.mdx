@@ -29,11 +29,11 @@ In development it's two processes, so the UI reloads the moment you save.
 | Tool | Version |
 | --- | --- |
 | Git | any |
-| Node.js | 24 |
-| pnpm | 11.28.3, other package managers are refused |
-| Go | 1.27.4 |
+| Node.js | 26 |
+| pnpm | 12.30.1, other package managers are refused |
+| Go | 1.27.5 |
 | Docker | only for the end-to-end tests and the Postgres tests |
-| golangci-lint | v2.15.0, only to lint the backend |
+| golangci-lint | v2.16.0, only to lint the backend |
 
 If you'd rather not install all that, the repository has a dev container in `.devcontainer`.
 
@@ -78,6 +78,12 @@ To start over from a fresh install, delete `backend/data`.
 The **Development** launch configuration starts both at once.
 It reads `frontend/.env`, so copy `frontend/.env.development-example` there first.
 :::
+
+## Try a change in the sandbox
+
+`pnpm sandbox up` runs a separate Pocket ID with test data, without Docker, and prints its URLs.
+It never touches your development database, and `pnpm sandbox down` stops it and deletes its data.
+Run `pnpm sandbox` to see what else it can do, like taking screenshots or running single end-to-end tests.
 
 ## Build tags
 
