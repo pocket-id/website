@@ -37,12 +37,12 @@ The same document is also served at `/.well-known/oauth-authorization-server` fo
 | Userinfo | GET, POST | `https://id.example.com/api/oidc/userinfo` |
 | End session | GET, POST | `https://id.example.com/api/oidc/end-session` |
 | Introspection | POST | `https://id.example.com/api/oidc/introspect` |
+| Revocation | POST | `https://id.example.com/api/oidc/revoke` |
 | Pushed authorization requests (PAR) | POST | `https://id.example.com/api/oidc/par` |
 | Device authorization | POST | `https://id.example.com/api/oidc/device/authorize` |
 | Device page (for people) | browser | `https://id.example.com/device` |
 
 The authorization endpoint sits at `/authorize`, not under `/api`.
-There's no token revocation endpoint.
 
 ### Browser URLs and server URLs
 
@@ -52,7 +52,7 @@ If your apps reach Pocket ID over an internal address, set [`INTERNAL_APP_URL`](
 | Base | Endpoints |
 | --- | --- |
 | `APP_URL`, always | issuer, authorization, end session, device authorization |
-| `INTERNAL_APP_URL`, when set | token, userinfo, introspection, PAR, JWKS |
+| `INTERNAL_APP_URL`, when set | token, userinfo, introspection, revocation, PAR, JWKS |
 
 ## What Pocket ID supports
 
@@ -61,7 +61,7 @@ There's no implicit flow, no hybrid flow and no password grant.
 
 | What | Values |
 | --- | --- |
-| Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials` |
+| Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials`, `urn:ietf:params:oauth:grant-type:token-exchange` |
 | Response types | `code` |
 | Response modes | `query` (default), `fragment`, `form_post` |
 | Client authentication | `client_secret_basic`, `client_secret_post`, `none` for public clients, and a JWT client assertion for [federated credentials](/docs/guides/client-authentication) |
@@ -70,7 +70,7 @@ There's no implicit flow, no hybrid flow and no password grant.
 | Request objects | Unsigned only (`alg: none`), and `request_uri` only takes a URI from the PAR endpoint |
 | Subject type | `public` |
 
-The token, userinfo, introspection and end session endpoints and the three `/.well-known` documents send `Access-Control-Allow-Origin: *`, so a browser-only app can call them directly.
+The token, userinfo, introspection, revocation and end session endpoints and the three `/.well-known` documents send `Access-Control-Allow-Origin: *`, so a browser-only app can call them directly.
 
 ### Who can use which grant
 
@@ -82,6 +82,7 @@ A client registered through a [client ID metadata document](/docs/guides/client-
 | Refresh token | every client |
 | Device code | every client, unless its **Allow device code sign-in** switch is off |
 | Client credentials | confidential clients only |
+| [Token exchange](/docs/guides/apis#call-another-api-for-the-same-person) | the client selected under **Token exchange** on an API |
 
 The device flow is for TVs and command-line tools.
 They show a `user_code` and the address `https://id.example.com/device`, then poll the token endpoint every 5 seconds for up to 15 minutes.
@@ -164,6 +165,23 @@ Introspection takes a `token` form field, either an access or a refresh token.
 
 A client can only introspect its own tokens.
 For anyone else's, and for any token that's no longer valid, the answer is `{"active": false}`.
+
+## Revocation
+
+An app calls the revocation endpoint (RFC 7009) to sign itself out, which suits command-line tools and TVs that used the device flow.
+It sends an access or refresh token in the `token` form field and authenticates like at the token endpoint, so a public client only adds its `client_id`.
+
+```bash
+curl https://id.example.com/api/oidc/revoke \
+  -d client_id=<client ID> \
+  -d token=<refresh token>
+```
+
+Either token ends the whole sign-in it belongs to, with all its access and refresh tokens.
+The person stays signed in to the app on their other devices, the app stays in **My apps**, and no back-channel logout is sent.
+
+The answer is `200` even if the token was already invalid.
+A token of another client is refused with `invalid_grant`.
 
 ## Good to know
 

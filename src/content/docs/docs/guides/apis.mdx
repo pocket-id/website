@@ -185,6 +185,52 @@ If your JWT library needs a specific algorithm, pick it under **Signing algorith
 Don't use Pocket ID's introspection endpoint for this.
 It only tells a client about its *own* tokens, so a token issued to the Orders App looks inactive to any other client.
 
+## Call another API for the same person
+
+Sometimes your API needs a second API to answer.
+An MCP server for OpenCloud, for example, gets a token from the AI app and then has to read files in OpenCloud for the same person.
+It must not pass that token on, so it exchanges it for one that's meant for OpenCloud (OAuth 2.0 Token Exchange, RFC 8693).
+
+<Steps>
+
+1. Create a [client](/docs/guides/clients) with a client secret for the MCP server, and one API each for the MCP server and OpenCloud.
+2. On the client's **Access** tab, pick under [Who can sign in](/docs/setup/connect-an-app#who-can-sign-in) who may use the MCP server, because a new client lets nobody in.
+3. Open the MCP server's API and select its client under **General → Advanced → Token exchange**.
+4. Open the OpenCloud API, add the same client on the **Clients** tab and turn on **On behalf of people**.
+5. Give the AI app access to the MCP server's API as usual, **On behalf of people**.
+
+</Steps>
+
+:::caution[Nobody is asked for consent]
+The person only allows the AI app to use the MCP server.
+From there on, the MCP server reaches every API you gave it **On behalf of people**, for everyone who may use its client.
+APIs have no groups of their own, so limit the MCP server's client to the same groups as OpenCloud.
+:::
+
+The MCP server then sends the token it received to the token endpoint, along with its own client ID and secret:
+
+```bash
+curl https://id.example.com/api/oidc/token \
+  -u "<client id>:<client secret>" \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d subject_token=<the token it received> \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+  -d resource=https://cloud.example.com
+```
+
+- `audience` works like `resource`, for clients that only know that one.
+- Without `scope`, the new token keeps `openid`, `profile`, `email` and the like from the old one, but gets no permissions. Ask for those by name.
+- The new token lasts an hour at most, and never longer than the old one. There's no refresh token, so exchange again.
+- Pocket ID's own API can't be the target.
+
+If it goes wrong, the `error` says why:
+
+| `error` | Meaning |
+| --- | --- |
+| `invalid_request` | The token expired, was issued for an API of another client, or its user signed out or may not use this client. Pocket ID's log has the reason |
+| `invalid_target` | No API has this resource URI, or the client has no **On behalf of people** access to it |
+| `invalid_scope` | The old token lacks this identity scope, or the permission isn't ticked for the client |
+
 ## Pocket ID is an API too
 
 The **APIs** list always starts with **Pocket ID**, marked **Built-in**, with the resource URI `https://id.example.com/api`.
