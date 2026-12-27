@@ -68,11 +68,6 @@ export default defineConfig({
 				context: 'server',
 				access: 'secret',
 				optional: true
-			}),
-			SPONSORS_GITHUB_TOKEN_KMENDELL: envField.string({
-				context: 'server',
-				access: 'secret',
-				optional: true
 			})
 		}
 	},

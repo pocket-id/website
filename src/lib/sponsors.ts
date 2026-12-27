@@ -1,7 +1,7 @@
-// The GitHub sponsors of both maintainers, fetched whenever the sponsors island renders
+// The GitHub sponsors of the maintainers, fetched whenever the sponsors island renders
 // Each maintainer's sponsorships need their own classic token with the read:user scope, since only they can see the tiers
 // Amounts never leave this file, only the tier they fall into
-import { SPONSORS_GITHUB_TOKEN_KMENDELL, SPONSORS_GITHUB_TOKEN_STONITH404 } from 'astro:env/server';
+import { SPONSORS_GITHUB_TOKEN_STONITH404 } from 'astro:env/server';
 
 export type Tier = 'gold' | 'silver' | 'sponsor' | 'past';
 export type Sponsor = {
@@ -12,11 +12,8 @@ export type Sponsor = {
 	tier: Tier;
 };
 
-const maintainers = [
-	{ login: 'stonith404', token: SPONSORS_GITHUB_TOKEN_STONITH404 },
-	{ login: 'kmendell', token: SPONSORS_GITHUB_TOKEN_KMENDELL }
-];
-// Monthly dollars from which a sponsor counts as gold or silver, summed over both maintainers
+const maintainers = [{ login: 'stonith404', token: SPONSORS_GITHUB_TOKEN_STONITH404 }];
+// Monthly dollars from which a sponsor counts as gold or silver, summed over all maintainers
 const tiers: { name: Tier; from: number }[] = [
 	{ name: 'gold', from: 10 },
 	{ name: 'silver', from: 5 },
@@ -126,7 +123,7 @@ export async function fetchSponsors(): Promise<
 	const fetched = results.filter((r) => r !== undefined);
 	if (fetched.length === 0) return undefined;
 
-	// Someone sponsoring both maintainers appears once, with their monthly amounts added up
+	// Someone sponsoring several maintainers appears once, with their monthly amounts added up
 	const byLogin = new Map<string, Omit<Sponsor, 'tier'> & { monthly: number; since: string }>();
 	for (const s of fetched.flat()) {
 		const entity = s.sponsorEntity;
