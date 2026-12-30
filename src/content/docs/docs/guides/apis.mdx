@@ -52,9 +52,8 @@ The **Key** is what apps ask for and what your API checks.
 **Name**, **Description** and the icon are for people on the consent screen.
 Pocket ID keeps a few keys for itself: `openid`, `profile`, `email`, `email_verified`, `groups` and `offline_access`.
 
-:::caution[The resource URI is for good]
-It can't be changed later, because every token already issued carries it.
-To move to a new one, create a new API.
+:::caution[Choose the resource URI carefully]
+You can change it later, but every app then has to ask for the new one, your API has to expect it, and people have to sign in to those apps again.
 Renaming a permission's key is risky too: Pocket ID treats it as a new permission, so every app loses the old one.
 :::
 
@@ -184,6 +183,51 @@ If your JWT library needs a specific algorithm, pick it under **Signing algorith
 
 Don't use Pocket ID's introspection endpoint for this.
 It only tells a client about its *own* tokens, so a token issued to the Orders App looks inactive to any other client.
+
+## Call another API for the same person
+
+Sometimes your API needs a second API to answer.
+Take an MCP server for OpenCloud: the AI app gives it a token, but that token is meant for the MCP server, not for OpenCloud.
+So the MCP server exchanges it at Pocket ID for one that OpenCloud accepts, for the same person.
+This is called OAuth 2.0 Token Exchange (RFC 8693).
+
+<Steps>
+
+1. Create a [client](/docs/guides/clients) with a client secret for the MCP server, and under [Who can sign in](/docs/setup/connect-an-app#who-can-sign-in) let in the same people as for OpenCloud.
+2. [Create an API](#create-an-api) for the MCP server and one for OpenCloud.
+3. Open the MCP server's API and pick its client under **General → Advanced → Token exchange**.
+4. Open the OpenCloud API, add the same client on the **Clients** tab and turn on **On behalf of people**.
+5. Give the AI app access to the MCP server's API, also **On behalf of people**.
+
+</Steps>
+
+:::caution[People aren't asked for consent]
+They only allow the AI app to use the MCP server, not what the MCP server does in OpenCloud.
+So only tick the permissions it needs, and let the MCP server check the permissions of the token it received before it acts.
+:::
+
+The MCP server then sends the token it received to the token endpoint, with its own client ID and secret:
+
+```bash
+curl https://id.example.com/api/oidc/token \
+  -u "<client id>:<client secret>" \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d subject_token=<the token it received> \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+  -d resource=https://cloud.example.com
+```
+
+- Add `scope` with everything the new token needs, such as `openid profile read:files`. If you leave it out, the token can still tell OpenCloud who the person is, but it has no permissions.
+- Scopes about the person, like `openid` and `profile`, only work if the AI app asked for them too.
+- The new token lasts an hour at most, and never longer than the old one. There's no refresh token, so exchange again.
+
+If it goes wrong, the `error` says why:
+
+| `error` | Meaning |
+| --- | --- |
+| `invalid_request` | The old token is no longer valid or was issued for another API, or the person may not use the MCP server's client |
+| `invalid_target` | No API has this resource URI, or the client has no **On behalf of people** access to it |
+| `invalid_scope` | The AI app didn't ask for this scope about the person, or the permission isn't ticked for the MCP server's client |
 
 ## Pocket ID is an API too
 

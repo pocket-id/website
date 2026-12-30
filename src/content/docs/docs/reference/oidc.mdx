@@ -61,7 +61,7 @@ There's no implicit flow, no hybrid flow and no password grant.
 
 | What | Values |
 | --- | --- |
-| Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials` |
+| Grant types | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code`, `client_credentials`, `urn:ietf:params:oauth:grant-type:token-exchange` |
 | Response types | `code` |
 | Response modes | `query` (default), `fragment`, `form_post` |
 | Client authentication | `client_secret_basic`, `client_secret_post`, `none` for public clients, and a JWT client assertion for [federated credentials](/docs/guides/client-authentication) |
@@ -82,6 +82,7 @@ A client registered through a [client ID metadata document](/docs/guides/client-
 | Refresh token | every client |
 | Device code | every client, unless its **Allow device code sign-in** switch is off |
 | Client credentials | confidential clients only |
+| [Token exchange](/docs/guides/apis#call-another-api-for-the-same-person) | the client picked under **Token exchange** on an API |
 
 The device flow is for TVs and command-line tools.
 They show a `user_code` and the address `https://id.example.com/device`, then poll the token endpoint every 5 seconds for up to 15 minutes.
