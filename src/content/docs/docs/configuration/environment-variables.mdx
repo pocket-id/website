@@ -26,6 +26,7 @@ TRUST_PROXY=172.18.0.0/16
 | Variable             | Default                 | Description                                                                                                                        |
 | -------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `APP_URL`            | `http://localhost:1411` | The public address, without a path; passkeys only work when it matches the browser's address bar                                   |
+| `PREVIOUS_APP_URL`   | none                    | The old address while you [move to a new domain](/docs/setup/backups#move-to-a-new-domain); HTTPS, without a port or path |
 | `ENCRYPTION_KEY`     | none, required          | At least 16 bytes that protect the signing keys and stored secrets; `ENCRYPTION_KEY_FILE` is read as is, trailing newline included |
 | `INTERNAL_APP_URL`   | `APP_URL`               | The address your apps' servers use for token, userinfo and key requests, when it differs from the public one                       |
 | `STATIC_API_KEY`     | none                    | An admin API key that belongs to no user, sent as `X-API-Key`; at least 16 characters                                              |

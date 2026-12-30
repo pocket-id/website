@@ -1,6 +1,6 @@
 ---
 title: Backups and moving
-description: What to keep safe, how to take a backup you can restore, and how to move Pocket ID to another server or database.
+description: What to keep safe, how to take a backup you can restore, and how to move Pocket ID to another server, database or domain.
 seoTitle: Back up, restore and migrate Pocket ID (SQLite to PostgreSQL)
 ---
 
@@ -201,3 +201,49 @@ Moving is an export on one side and an import on the other, and that works acros
 5. Start Pocket ID.
 
 </Steps>
+
+## Move to a new domain
+
+A passkey only works for the domain it was created on.
+While you move, Pocket ID accepts the passkeys of the old domain too, so people can sign in and create a new one.
+
+Both addresses need HTTPS, and the old one can't have a port.
+
+<Steps>
+
+1. Point the new domain to Pocket ID, and leave the old one as it is.
+   Both have to reach Pocket ID until the move is finished, because browsers ask the old domain whether its passkeys may be used on the new one.
+
+2. Set both addresses and restart Pocket ID:
+
+   ```env title=".env"
+   APP_URL=https://id.example.com
+   PREVIOUS_APP_URL=https://auth.example.com
+   ```
+
+   From now on, the old address redirects to the new one.
+
+3. Sign in at the new address and open **Administration → Configuration → General**.
+   Next to **Address**, click **Continue the move**.
+   The page checks that the old domain still works and guides you through the rest.
+
+4. Replace the old address in every connected app.
+   Nobody can sign in to an app until you do.
+   The client ID and secret stay the same.
+
+5. Wait for people to replace their passkeys.
+   Pocket ID asks them to when they sign in with an old one.
+   The page lists who is left, and with [email](/docs/configuration/email) set up, **Send reminder** writes to them.
+
+6. Remove `PREVIOUS_APP_URL` and restart Pocket ID.
+   The old passkeys stop working now.
+   Then go back to the page and click **Delete old passkeys**.
+   Now you can give up the old domain.
+
+</Steps>
+
+Anyone who didn't create a new passkey in time needs a [login code](/docs/guides/sign-in-methods#login-codes) to sign in.
+As long as you haven't deleted the old passkeys, you can also set `PREVIOUS_APP_URL` again.
+
+If someone's passkey doesn't show up during the move, **Passkey not showing up?** on the sign-in page asks for the one of the other domain.
+Some browsers and password managers can't use a passkey from the old domain at all, and those people need a login code too.

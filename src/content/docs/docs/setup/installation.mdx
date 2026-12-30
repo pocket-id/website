@@ -181,7 +181,8 @@ A passkey belongs to one domain.
 Pocket ID ties every passkey to the host name in `APP_URL`, and every app you connect checks its tokens against that address too.
 
 :::caution[Set the final address before anyone adds a passkey]
-If `APP_URL` moves to another host name later, every saved passkey stops working and every connected app needs the new address.
+If `APP_URL` moves to another host name later, everyone has to replace their passkeys and every connected app needs the new address.
+[Move to a new domain](/docs/setup/backups#move-to-a-new-domain) shows how to do that while the old passkeys keep working.
 Use the real HTTPS address from day one, even if the reverse proxy isn't up yet.
 :::
 
